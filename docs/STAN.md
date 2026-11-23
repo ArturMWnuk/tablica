@@ -38,7 +38,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.4 | Wejście i pisanie | WEJ-01–06, RYS-01, RYS-02, NF-04 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-weryfikacja.md`; WEJ-04 K1 do poprawki; WEJ-05 K3 domknięcie w 1.6, P18; WEJ-02 po R11) | c1ee23b |
 | 1.4-poprawka | Spacja z przeciąganiem po weryfikacji | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-weryfikacja.md`; w Edge suwak grubości i pole wyboru D4 nadal zatrzymują fokus) | 07d4ce6 |
 | 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; W5b i W5c powtórzone przez właściciela: zaliczone) | 1110dc0 |
-| 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora) | bea75b5 |
+| 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16) | OCZEKUJE | |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
@@ -50,7 +50,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.5` (zalecane przed krokiem 1.6), potem `/realizuj-krok 1.6`.
+1. Właściciel: decyzja o kroku 1.5-poprawka (zalecenia z raportu weryfikacji kroku 1.5) i o interpretacjach z tego raportu (punkt 4); potem `/realizuj-krok 1.6`.
 2. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 opisane w dzienniku (F1–F4), Q4 i ostatnia część P2. Pozostaje 13 testów po P12 i P7 po kroku 1.6.
 3. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
 4. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
@@ -64,6 +64,11 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-11-23: Weryfikacja kroku 1.5
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`). DAN-01 OK, DAN-02 CZĘŚCIOWO (9 kryteriów OK, 1 CZĘŚCIOWO). Kontrole zielone: lint, typy (371 plików), Vitest 251/251, licencje 235, build, e2e 78/78 w dwóch przebiegach w izolacji (pierwszy przebieg równolegle z kompilacją Rust: 2 awarie przeglądarki WebKit, nie asercje), cargo fmt, clippy, cargo test 6/6, cargo-deny.
+- Braki: DAN-02 K1 bez testu zakresu 1–60 min, pola autozapisu i zapamiętania wartości; `LessonSession.setAutosaveMinutes` nie sprawdza wartości (0 dałoby interwał 0 ms). MACIERZ: DAN-02 z ZAIMPL. na W TOKU do poprawki.
+- Uwagi: komendy `lesson_read` / `lesson_write` przyjmują dowolną ścieżkę (średnia; ograniczyć przed krokiem 1.13, ADR); błędny identyfikator `tablica.layer-drawing` w komentarzu `main.ts` (poprawny: `layer-drawing`); data w pytaniu o przywrócenie w języku systemu zamiast programu (UI-01); luki testowe (zamknięcie okna, komendy `recovery_*`, nieznane wpisy przez sesję, e2e pozycji menu). Interpretacje do decyzji właściciela w punkcie 4 raportu.
+- Testy ręczne F1–F9, Q4 i ostatnia część P2 w raporcie (sekcja 7).
 ### 2026-11-21: Krok 1.5 — zapis i odczyt lekcji, autozapis
 - Format `.tablica` (ADR-009, `app/src/lib/files/lesson-format.ts`, fflate 0.8.3, MIT): ZIP z `manifest.json` (`format: "tablica"`, `formatVersion` układu), `document.json` (wersja schematu, widok, lista warstw z ustawieniami i numerami), `layers/<id>.json` (dane każdej warstwy od jej wtyczki) i `assets/`. Nieznane wpisy archiwum przechodzą bez zmian przez kolejne zapisy. Migracje `document.json` krok po kroku (`LESSON_MIGRATIONS`, na razie pusta tabela, mechanizm sprawdzony testem z wstrzykniętymi migracjami). Plik z nowszym układem lub schematem daje `notice.fileNewer`, uszkodzony albo obcy plik `notice.fileCorrupt`. Identyfikatory warstw muszą być bezpieczną nazwą pliku. Moduł formatu ładowany leniwie przy pierwszym zapisie lub otwarciu (NF-03, osobny fragment 15 kB).
 - Rdzeń: `Board.openDocument` zastępuje lekcję na tej samej tablicy (warstwy, widok, pusta historia; wtyczki zostają wczytane), `BoardDocument.reset`, `History.clear` i `History.version`, `Board.revision` (kroki historii oraz widoczność i blokada; przesunięcie widoku nie zmienia lekcji). Serializacja zawiera widok (kamerę). Dane warstwy zapisane nowszą wersją formatu wtyczki niż zainstalowana nie trafiają do `deserialize`: warstwa jest oznaczona jako uszkodzona z komunikatem `notice.layerNewer`, a dane zapisują się bez zmian (zachowanie danych nieznanych wtyczek). Ctrl+N, Ctrl+O, Ctrl+S i Ctrl+Shift+S są zarezerwowane dla programu.
