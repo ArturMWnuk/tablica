@@ -6,12 +6,12 @@
 ## Podsumowanie
 | Etap | Wymagań | ZAIMPL. | ZWERYF. | Status etapu |
 |---|---|---|---|---|
-| 1 | 73 | 20 | 0 | REALIZACJA |
+| 1 | 73 | 19 | 0 | REALIZACJA |
 | 2 | 6 | 0 | 0 | NIEROZPOCZĘTY |
 | 3 | 13 | 0 | 0 | NIEROZPOCZĘTY |
 | 4 | 15 | 0 | 0 | NIEROZPOCZĘTY |
 | 5 | 3 | 0 | 0 | NIEROZPOCZĘTY |
-| **Razem** | **110** | **20** | **0** | |
+| **Razem** | **110** | **19** | **0** | |
 
 Wykluczenia WYK-01 – WYK-05 nie są implementowane. Audytor sprawdza w każdym etapie, czy nie zostały naruszone.
 
@@ -32,7 +32,7 @@ Wykluczenia WYK-01 – WYK-05 nie są implementowane. Audytor sprawdza w każdym
 | WAR-03 | Blokowanie warstwy | ZAIMPL. | `app/src/composition/history-layers.test.ts` (WAR-03); `e2e/layers-history.spec.ts` (WAR-03) | Krok 1.3: K1 (oba narzędzia i skrót wtyczki testowej nic nie zmieniają na zablokowanej warstwie; rdzeń ignoruje polecenia wtyczki), K2 (panel pokazuje blokadę, stan w serializacji). Poza historią cofania (D12). Decyzja P17 a (2026-11-19): cofanie i ponawianie zmian zawartości zablokowanej i ukrytej warstwy jest wstrzymane z komunikatem, zablokowanej warstwy nie da się usunąć (krok 1.3-poprawka). Kryterium „test każdego narzędzia” dotyczy też narzędzi z kroków 1.4–1.7 (zalecenie audytu). Weryfikacja poprawki (WARUNKOWO): komunikat bez numeru warstwy, brak testu ponowienia na ukrytej warstwie; domknięte w kroku 1.3-poprawka-2: komunikat podaje nazwę warstwy z numerem jak panel (testy „WAR-03: the message gives…”, e2e „WAR-03: a held-back step names the layer…”), test ponowienia wstrzymanego na ukrytej warstwie |
 | WAR-04 | Zmiana kolejności warstw | ZAIMPL. | `app/src/composition/history-layers.test.ts` (WAR-04); `e2e/layers-history.spec.ts` (WAR-04) | Krok 1.3: K1 (przyciski i przeciąganie w panelu), K2 (stan w serializacji, cofanie wg D12). Krok 1.3-poprawka-4 (P20): przesunięcie warstwy nie zmienia jej nazwy ani nazw pozostałych |
 | WAR-05 | Przezroczystość warstwy | ZAIMPL. | `app/src/composition/history-layers.test.ts` (WAR-05); `e2e/layers-history.spec.ts` (WAR-05) | Krok 1.3: K1 (suwak 0–100 %, krok 5 %), K2 (stan w serializacji, cofanie wg D12; przesunięcie suwaka to jeden krok cofania) |
-| WAR-06 | Izolacja warstw | ZAIMPL. | `app/src/composition/layers.test.ts` (WAR-06); `app/src/lib/core/core.test.ts` (WAR-06); `app/src/composition/editing.test.ts` (WAR-06) | Krok 1.2: K2 i K3 spełnione. K1 domknięty w kroku 1.6 (P16): gumka w obu trybach i zaznaczanie (prostokąt, lasso, przesuwanie, usuwanie) na warstwie rysunkowej nie zmieniają serializacji warstw tła i multimediów, także po każdym cofnięciu |
+| WAR-06 | Izolacja warstw | W TOKU | `app/src/composition/layers.test.ts` (WAR-06); `app/src/lib/core/core.test.ts` (WAR-06); `app/src/composition/editing.test.ts` (WAR-06) | Krok 1.2: K2 i K3 spełnione. K1 domknięty w kroku 1.6 (P16): gumka w obu trybach i zaznaczanie (prostokąt, lasso, przesuwanie, usuwanie) na warstwie rysunkowej nie zmieniają serializacji warstw tła i multimediów, także po każdym cofnięciu. Weryfikacja 1.6 (WARUNKOWO): K2 CZĘŚCIOWO — zaznaczenie z nieaktywnej warstwy rysunkowej daje się usunąć (Delete, przycisk panelu) po zmianie aktywnej warstwy; do poprawki |
 | WAR-07 | Wybór instalowanych warstw | — | | |
 | WAR-08 | Dodawanie warstw bez reinstalacji | — | | |
 | WAR-09 | Instalacja warstwy z pliku | — | | |

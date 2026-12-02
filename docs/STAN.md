@@ -51,7 +51,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.6` (agent `audytor`).
+1. Właściciel: zgoda na krok 1.6-poprawka (WAR-06 K2: zaznaczenie działa tylko na aktywnej warstwie; raport 1.6, sekcja 8) i decyzja w sprawie interpretacji z dziennika kroku 1.6.
 2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
 3. Potem `/realizuj-krok 1.7`.
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -70,6 +70,11 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Weryfikacja kroku 1.6
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-weryfikacja.md`). OK: RYS-03, RYS-04, RYS-13, WEJ-05; CZĘŚCIOWO: WAR-06 (K2); ODSTĘPSTWO (P22 otwarte): RYS-12 K2, RYS-14 K4. Kontrole zielone: lint, typy (380 plików), Vitest 319/319, licencje 235, build, e2e 102/102, cargo fmt, clippy, cargo test 12/12.
+- Brak: zaznaczenie zrobione na jednej warstwie rysunkowej da się usunąć (Delete, przycisk panelu) po przełączeniu aktywnej warstwy na inną (narzędzie pamięta warstwę, `Board.execute` nie sprawdza aktywności). MACIERZ: WAR-06 z ZAIMPL. na W TOKU do poprawki (etap 1: 19 ZAIMPL.).
+- Uwagi niskiego priorytetu: drugi przycisk boczny rysika nadal rysuje piórem (D4, zalecenie 5 z raportu 1.4; notatka przy WEJ-02 nieaktualna); tolerancja 8 px liczona od nominalnej grubości kreski; tekst wpisywany na warstwie zablokowanej lub ukrytej w trakcie ginie bez komunikatu; test WAR-06 K1 bez skalowania; brak testu błędu `deactivate()`; ślad lasera w trybie dwóch monitorów (krok 1.12) wymaga osobnego kanału. Interpretacje kroku 1.6 do potwierdzenia przez właściciela (zwłaszcza laser na zablokowanej warstwie).
+- Testy ręczne H1–H14 w raporcie (sekcja 7); H1–H9 teraz (Tauri, Windows), H10–H13 po P12, H14 po kroku 1.12. Zastępują E1–E7 z wpisu kroku 1.6.
 ### 2026-12-02: Krok 1.6 — edycja rysunku
 - Warstwa rysunkowa (wersja 0.3.0, format danych 3: kreski i teksty; dane formatu 2 otwierają się z pustą listą tekstów). Nowe narzędzia w pasku: Gumka, Zaznaczanie, Lasso, Tekst, Laser; panele „Gumka”, „Tekst”, „Zaznaczenie”. Zmiany zawartości idą jednym poleceniem `replaceContent` (poprzednia i nowa lista elementów, elementy niezmienne), więc każda operacja to jeden krok cofania, a cofnięcie przywraca dokładnie poprzednie obiekty.
 - RYS-03: tryb „Cała kreska”, trafienie w połowie grubości kreski + 8 px ekranu (podzielone przez powiększenie), odcinek ruchu gumki między próbkami też trafia. RYS-04: tryb „Fragment”, rozmiary 8, 16, 32, 64 px (średnica w pikselach tablicy); kreska zagęszczana i cięta, części dostają nowe identyfikatory. Podgląd w trakcie przeciągania, zapis przy podniesieniu. Gumka nie usuwa tekstu.
