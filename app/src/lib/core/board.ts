@@ -185,6 +185,14 @@ export class Board {
       activate: (manifest, plugin) => this.activatePlugin(manifest, plugin),
     });
     for (const source of options.sources) this.plugins.register(source);
+    // API 1.2.0: a tool that stops being active may finish what it keeps open (RYS-13, RYS-14).
+    this.tools.onDeactivate = (tool) => {
+      try {
+        tool.definition.deactivate?.();
+      } catch (error) {
+        this.breakPlugin(tool.pluginId, error);
+      }
+    };
   }
 
   /**

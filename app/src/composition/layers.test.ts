@@ -222,6 +222,7 @@ describe('WAR-06: layer isolation', () => {
     expect(boxesOf(root, 'target')).toHaveLength(2);
     expect(board.serialize().layers.find((layer) => layer.id === 'drawing')?.data).toEqual({
       strokes: [],
+      texts: [],
     });
   });
 
@@ -232,7 +233,7 @@ describe('WAR-06: layer isolation', () => {
     await board.plugins.load('test-fixture-layer');
     board.tools.setActive('test-fixture-layer/box');
     expect(board.dispatchPointer(pointerDown(0, 0))).toBe(false);
-    expect(board.serialize().layers[0]?.data).toEqual({ strokes: [] });
+    expect(board.serialize().layers[0]?.data).toEqual({ strokes: [], texts: [] });
   });
 
   it('WAR-06: the API does not let a plugin write data of a layer it does not own', async () => {

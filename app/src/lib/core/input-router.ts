@@ -23,6 +23,8 @@ export interface InputPointer {
   readonly button: number;
   /** Milliseconds on the clock of `performance.now()` (`Event.timeStamp`). */
   readonly timeStamp: number;
+  /** The Shift key is held (RYS-14: adding to a selection, keeping proportions). */
+  readonly shiftKey?: boolean | undefined;
 }
 
 /** A pointer event with its coalesced and predicted samples (NF-04 K2). */
@@ -71,6 +73,7 @@ type PointerEventLike = Pick<
   | 'timeStamp'
 > & {
   readonly altitudeAngle?: number;
+  readonly shiftKey?: boolean;
   getCoalescedEvents?: () => PointerEventLike[];
   getPredictedEvents?: () => PointerEventLike[];
 };
@@ -96,6 +99,7 @@ export function toInputEvent(
     buttons: item.buttons,
     button: item.button,
     timeStamp: item.timeStamp,
+    shiftKey: item.shiftKey,
   });
   const list = (read: (() => PointerEventLike[]) | undefined): InputPointer[] => {
     try {
@@ -435,6 +439,7 @@ export class InputRouter {
       pointerType: kind,
       buttons,
       predicted: predicted.map(toSample),
+      shiftKey: sample.shiftKey === true,
     });
   }
 

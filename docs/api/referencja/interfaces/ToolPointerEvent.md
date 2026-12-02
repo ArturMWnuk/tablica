@@ -65,6 +65,18 @@ Position in the board container.
 
 ***
 
+### shiftKey
+
+> `readonly` **shiftKey**: `boolean`
+
+The Shift key is held (e.g. to add to a selection or to keep proportions).
+
+#### Since
+
+API 1.2.0
+
+***
+
 ### tilt
 
 > `readonly` **tilt**: `number`

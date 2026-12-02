@@ -160,13 +160,24 @@ test.describe('WEJ-04: every tool works with the mouse', () => {
     const keys = await page
       .getByTestId('tool')
       .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['tool'] ?? ''));
-    expect(keys).toEqual(['layer-drawing/pen', 'layer-drawing/highlighter']);
+    expect(keys).toEqual([
+      'layer-drawing/pen',
+      'layer-drawing/highlighter',
+      'layer-drawing/eraser',
+      'layer-drawing/select',
+      'layer-drawing/lasso',
+      'layer-drawing/text',
+      'layer-drawing/laser',
+    ]);
     // The pen is active when the program starts.
     await expect(page.locator('[data-tool="layer-drawing/pen"]')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    for (const [index, key] of keys.entries()) {
+    // The drawing tools here; the eraser, selection, lasso, text and laser are used with the
+    // mouse alone in editing.spec.ts.
+    const drawingTools = ['layer-drawing/pen', 'layer-drawing/highlighter'];
+    for (const [index, key] of drawingTools.entries()) {
       await selectTool(page, key);
       const y = 120 + index * 80;
       await mouseStroke(page, [

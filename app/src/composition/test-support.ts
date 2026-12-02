@@ -141,5 +141,6 @@ export function pointerDown(x: number, y: number) {
     tilt: 0,
     buttons: 1,
     predicted: [],
+    shiftKey: false,
   };
 }

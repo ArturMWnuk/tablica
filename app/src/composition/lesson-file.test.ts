@@ -183,8 +183,8 @@ describe('DAN-01: round trip of every element', () => {
     await board.openDocument(
       decodeLesson(encodeLesson({ document: old, files: new Map() })).document,
     );
-    expect(drawing(board, 'old')).toEqual({ strokes: [] });
-    expect(board.serialize().layers[0]).toMatchObject({ schemaVersion: 2, pluginVersion: '0.2.0' });
+    expect(drawing(board, 'old')).toEqual({ strokes: [], texts: [] });
+    expect(board.serialize().layers[0]).toMatchObject({ schemaVersion: 3, pluginVersion: '0.3.0' });
   });
 });
 

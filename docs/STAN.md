@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6 (następny); 1.1 W TOKU (Linux i Android czekają na P12) |
+| Bieżący krok | 1.6 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android czekają na P12) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -40,7 +40,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; W5b i W5c powtórzone przez właściciela: zaliczone) | 1110dc0 |
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
 | 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
-| 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16) | OCZEKUJE | |
+| 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -51,21 +51,40 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.6`.
-2. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-3. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12 i P7 po kroku 1.6.
-4. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
-5. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
-6. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
+1. `/weryfikuj-etap 1 krok 1.6` (agent `audytor`).
+2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
+3. Potem `/realizuj-krok 1.7`.
+4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
+5. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12; P7 (polecenie wtyczki na ukrytej warstwie) można już wykonać: zaznaczyć kreskę, ukryć warstwę, nacisnąć Delete.
+6. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
+7. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
+8. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
 - P12 (sprzęt testowy), część otwarta: dystrybucja Linuksa i sesja (X11/Wayland), tablet z Androidem i wersja systemu, model tabletu graficznego, urządzenie z ekranem dotykowym do R12 (laptop referencyjny go nie ma). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
 - P19 (z weryfikacji kroku 1.4, RYS-02 K2): zakreślacz mnoży kolory tylko w obrębie warstwy rysunkowej (kontener warstwy tworzy własny kontekst stosu). Czy nad obrazem lub PDF z innej warstwy (krok 1.9, MM-08) ma też mnożyć, czy wystarczy półprzezroczysta nakładka 40 %? **Do rozstrzygnięcia przed krokiem 1.9.**
 
+- P22 (z kroku 1.6): RYS-12 K2 (laser w trybie prezentacji i dwóch monitorów, krok 1.12) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej, krok 1.7) zależą od późniejszych kroków. Rekomendacja jak P16: domknąć je w krokach 1.7 i 1.12, do tego czasu W TOKU. **Do decyzji właściciela przed krokiem 1.7.**
+
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Krok 1.6 — edycja rysunku
+- Warstwa rysunkowa (wersja 0.3.0, format danych 3: kreski i teksty; dane formatu 2 otwierają się z pustą listą tekstów). Nowe narzędzia w pasku: Gumka, Zaznaczanie, Lasso, Tekst, Laser; panele „Gumka”, „Tekst”, „Zaznaczenie”. Zmiany zawartości idą jednym poleceniem `replaceContent` (poprzednia i nowa lista elementów, elementy niezmienne), więc każda operacja to jeden krok cofania, a cofnięcie przywraca dokładnie poprzednie obiekty.
+- RYS-03: tryb „Cała kreska”, trafienie w połowie grubości kreski + 8 px ekranu (podzielone przez powiększenie), odcinek ruchu gumki między próbkami też trafia. RYS-04: tryb „Fragment”, rozmiary 8, 16, 32, 64 px (średnica w pikselach tablicy); kreska zagęszczana i cięta, części dostają nowe identyfikatory. Podgląd w trakcie przeciągania, zapis przy podniesieniu. Gumka nie usuwa tekstu.
+- WEJ-05 K3 (P18 a): `configureBuiltinInput` w `app/src/composition/builtin.ts` (wywoływane w `main.ts`) ustawia `InputRouter.eraserTool` na `layer-drawing/eraser`; końcówka gumki działa w bieżącym trybie gumki (domyślnie „Cała kreska”).
+- RYS-12: ślad lasera na osobnym płótnie warstwy, krycie maleje liniowo do 0 w 2 s (D1), jasny punkt przy wciśniętym przycisku; nic nie trafia do dokumentu ani historii. K2 (tryby prezentacji i dwóch monitorów) po kroku 1.12: P22.
+- RYS-13: kliknięcie narzędziem „Tekst” otwiera natywne pole `textarea` w kontenerze warstwy (polskie znaki, metody wprowadzania, klawiatura ekranowa); Enter = nowa linia, Escape lub Ctrl+Enter, kliknięcie tablicy albo zmiana narzędzia kończy edycję; puste pole nic nie zapisuje, wyczyszczony tekst jest usuwany. Panel: 5 gotowych rozmiarów i pole 6–400 px, paleta 13 kolorów i próbnik, pogrubienie, kursywa. Ponowna edycja: kliknięcie narzędziem „Tekst” albo dwuklik (≤ 400 ms) zaznaczaniem. Teksty rysowane nad kreskami.
+- RYS-14: Zaznaczanie (prostokąt) i Lasso, kliknięcie zaznacza element (tolerancja 8 px), Shift dodaje lub odejmuje; prostokąt i lasso wybierają elementy leżące w całości w środku. Przeciąganie przesuwa, uchwyty narożne skalują od przeciwnego rogu (Shift proporcjonalnie, bez odwracania; kreski zachowują grubość, tekst skaluje czcionkę), Delete, Backspace i przycisk „Usuń zaznaczone” usuwają. Zmiana narzędzia kończy zaznaczenie. K4 na kreskach i tekście; figury i narzędzia matematyczne w kroku 1.7: P22.
+- WAR-06 K1 (P16): test z gumką w obu trybach i zaznaczaniem (prostokąt, lasso, przesunięcie, usunięcie): serializacja tła i multimediów bez zmian, także po każdym cofnięciu.
+- API wtyczek 1.2.0 (zgodne wstecz, bez ADR): `ToolPointerEvent.shiftKey` i opcjonalne `ToolDefinition.deactivate()` (rdzeń wywołuje je przy zmianie aktywnego narzędzia, błąd oznacza wtyczkę jako uszkodzoną). `docs/api` zaktualizowane, referencja wygenerowana.
+- Zmienione oczekiwania istniejących testów (bez osłabiania): pusta warstwa rysunkowa to teraz `{ strokes: [], texts: [] }`; format i wersja wtyczki po migracji 3 / 0.3.0; e2e listy narzędzi w pasku (7 narzędzi; rysowanie myszą sprawdzane dla pióra i zakreślacza, pozostałe narzędzia myszą w `e2e/editing.spec.ts`).
+- Interpretacje do potwierdzenia przez właściciela (dokumentacja ich nie opisuje): (1) prostokąt i lasso zaznaczają elementy w całości w środku; (2) gumka nie usuwa tekstu; (3) przy skalowaniu kreski zachowują grubość; (4) teksty zawsze nad kreskami tej samej warstwy; (5) końcówka gumki rysika używa trybu wybranego w panelu gumki; (6) laser działa tylko na odblokowanej i widocznej warstwie rysunkowej (jak każde narzędzie).
+- Testy: Vitest +40 (`geometry.test.ts` 12, `editing.test.ts` 28: gumki, laser, tekst z round-trip przez plik `.tablica` i migracją z formatu 2, zaznaczanie, WAR-06 K1, WEJ-05 K3, każde nowe narzędzie na zablokowanej warstwie), e2e +8 × 2 silniki (`e2e/editing.spec.ts`).
+- Kontrole: lint i prettier, typy (0 błędów), Vitest 319/319, licencje npm 235, build web, Playwright 102/102 (51 Chromium + 51 WebKit; jeden wcześniejszy przebieg miał niestabilny test lasera pod obciążeniem, poprawiony: ślad sprawdzany przy wciśniętym przycisku), cargo fmt, clippy `-D warnings`, cargo test 12/12 (z obejściem `oldnames.lib`).
+- MACIERZ: RYS-03, RYS-04, RYS-13, WAR-06 i WEJ-05 ZAIMPL.; RYS-12 i RYS-14 W TOKU (P22). Podsumowanie etapu 1: 20 ZAIMPL. (poprawiona też suma „Razem”, która pokazywała 14).
+- Testy ręczne dla właściciela (Tauri, Windows): **E1** narysuj kilka kresek, Gumka → „Cała kreska”, przeciągnij przez trzy kreski → znikają, jedno Ctrl+Z przywraca wszystkie. **E2** Gumka → „Fragment”, rozmiar 32, przetnij kreskę w środku → zostają dwie części; narzędzie „Zaznaczanie” zaznacza każdą osobno; Ctrl+Z przywraca całość. **E3** Tekst: kliknij, wpisz „Zażółć gęślą jaźń”, Enter, druga linia, Escape → tekst na tablicy; zmień rozmiar, kolor, pogrubienie i kursywę w panelu podczas pisania; dwuklik narzędziem „Zaznaczanie” otwiera edycję. **E4** Zaznaczanie prostokątem i lassem, Shift + kliknięcie, przesunięcie, skalowanie uchwytem (z Shiftem i bez), Delete → każda operacja cofa się jednym Ctrl+Z. **E5** Laser: ślad zanika płynnie w około 2 s, Ctrl+Z nic nie cofa, lekcja nie jest oznaczona jako zmieniona. **E6** (po P12) końcówka gumki rysika na tablecie wymazuje, po podniesieniu znowu rysuje pióro. **E7** (po P12) tekst z klawiatury ekranowej Androida. **P7** zaznacz kreskę, ukryj warstwę rysunkową, naciśnij Delete → nic się nie dzieje.
 ### 2026-12-02: Weryfikacja kroku 1.5-poprawka
 - Audytor: wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`). 11 punktów OK; DAN-01 i DAN-02 OK (DAN-02 zostaje ZAIMPL.). Kontrole zielone: lint, typy (372 pliki), Vitest 279/279, licencje 235, build, e2e 86/86, cargo fmt, clippy, cargo test 12/12.
 - Uwagi niskiego priorytetu (nie blokują kroku 1.6): nieudana archiwizacja nadal pokazuje „kopia zachowana” i kopię nadpisze kolejny autozapis; błąd odczytu opisu kopii kończy start bez archiwizacji; testy nieudanego zapisu i „Zapisz” z plikiem tylko dla Nowa; kod `fsync` katalogu kompiluje się tylko na Linuksie (potwierdzi CI po wypchnięciu); przyciski pytania o przywrócenie tłumaczy system. Zalecenie 2 nadal przed krokiem 1.13.

@@ -1,0 +1,265 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+// Editing of the drawing layer in the running interface, with the mouse and the keyboard alone:
+// erasers (RYS-03, RYS-04), text (RYS-13), selection (RYS-14), laser (RYS-12) and the eraser end
+// of the pen (WEJ-05 K3).
+
+const board = (page: Page) => page.getByTestId('board');
+
+async function openBoard(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(board(page).locator(':scope > .layer[data-status="ready"]')).toHaveCount(3);
+  await expect(page.getByTestId('tool')).not.toHaveCount(0);
+}
+
+async function selectTool(page: Page, id: string): Promise<void> {
+  const button = page.locator(`[data-testid="tool"][data-tool="layer-drawing/${id}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+}
+
+async function mouseDrag(page: Page, points: ReadonlyArray<readonly [number, number]>) {
+  const box = await board(page).boundingBox();
+  if (!box) throw new Error('Board not visible');
+  const [first = [0, 0], ...rest] = points;
+  await page.mouse.move(box.x + first[0], box.y + first[1]);
+  await page.mouse.down();
+  for (const [x, y] of rest) await page.mouse.move(box.x + x, box.y + y, { steps: 8 });
+  await page.mouse.up();
+}
+
+async function boardClick(page: Page, x: number, y: number): Promise<void> {
+  const box = await board(page).boundingBox();
+  if (!box) throw new Error('Board not visible');
+  await page.mouse.click(box.x + x, box.y + y);
+}
+
+/** Alpha of the drawing canvas at a board point (CSS pixels). */
+async function ink(page: Page, x: number, y: number): Promise<number> {
+  return board(page).evaluate(
+    (element, [px, py]) => {
+      const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-canvas');
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) throw new Error('No drawing canvas');
+      const ratio = canvas.width / element.clientWidth;
+      return (
+        context.getImageData(Math.round(px * ratio), Math.round(py * ratio), 1, 1).data[3] ?? 0
+      );
+    },
+    [x, y] as const,
+  );
+}
+
+/** Number of painted pixels of the drawing canvas in a board region. */
+async function inkArea(
+  page: Page,
+  [x, y, width, height]: readonly [number, number, number, number],
+): Promise<number> {
+  return board(page).evaluate(
+    (element, region) => {
+      const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-canvas');
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) throw new Error('No drawing canvas');
+      const ratio = canvas.width / element.clientWidth;
+      const [rx = 0, ry = 0, rw = 0, rh = 0] = region.map((value) =>
+        Math.round((value ?? 0) * ratio),
+      );
+      const data = context.getImageData(rx, ry, rw, rh).data;
+      let count = 0;
+      for (let index = 3; index < data.length; index += 4) if ((data[index] ?? 0) > 0) count += 1;
+      return count;
+    },
+    [x, y, width, height] as const,
+  );
+}
+
+async function penLine(page: Page, y: number): Promise<void> {
+  await selectTool(page, 'pen');
+  await mouseDrag(page, [
+    [100, y],
+    [400, y],
+  ]);
+  expect(await ink(page, 250, y)).toBeGreaterThan(0);
+}
+
+test.describe('RYS-03, RYS-04: erasers', () => {
+  test('RYS-03: a click of the eraser removes a whole stroke; one undo brings it back', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await penLine(page, 150);
+    await selectTool(page, 'eraser');
+    await expect(
+      page.locator('[data-panel="layer-drawing/eraser"] [data-mode="stroke"]'),
+    ).toHaveAttribute('aria-pressed', 'true');
+    // 6 px away from the line: within the 8 px tolerance.
+    await boardClick(page, 120, 156);
+    expect(await ink(page, 380, 150)).toBe(0);
+    await page.keyboard.press('Control+z');
+    expect(await ink(page, 380, 150)).toBeGreaterThan(0);
+  });
+
+  test('RYS-04: the fragment eraser cuts the middle out of a stroke', async ({ page }) => {
+    await openBoard(page);
+    await penLine(page, 150);
+    await selectTool(page, 'eraser');
+    await page.locator('[data-panel="layer-drawing/eraser"] [data-size="32"]').click();
+    await mouseDrag(page, [
+      [250, 100],
+      [250, 200],
+    ]);
+    expect(await ink(page, 250, 150)).toBe(0);
+    expect(await ink(page, 120, 150)).toBeGreaterThan(0);
+    expect(await ink(page, 380, 150)).toBeGreaterThan(0);
+    await page.getByTestId('undo').click();
+    expect(await ink(page, 250, 150)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('RYS-13: text', () => {
+  test('RYS-13: a click opens a field; typed Polish text is drawn and undone in one step', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await selectTool(page, 'text');
+    await boardClick(page, 120, 120);
+    const field = page.getByTestId('drawing-text-editor');
+    await expect(field).toBeFocused();
+    // Space and Ctrl+Z belong to the field while typing (WEJ-04).
+    await page.keyboard.type('Zażółć gęślą jaźń');
+    await expect(field).toHaveValue('Zażółć gęślą jaźń');
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveCount(0);
+    expect(await inkArea(page, [115, 115, 250, 50])).toBeGreaterThan(50);
+    await page.getByTestId('undo').click();
+    expect(await inkArea(page, [115, 115, 250, 50])).toBe(0);
+    await expect(page.getByTestId('undo')).toBeDisabled();
+  });
+
+  test('RYS-13: a double click with the selection tool opens the text again', async ({ page }) => {
+    await openBoard(page);
+    await selectTool(page, 'text');
+    await boardClick(page, 120, 120);
+    await page.keyboard.type('Ala');
+    await page.keyboard.press('Escape');
+    await selectTool(page, 'select');
+    const box = await board(page).boundingBox();
+    if (!box) throw new Error('Board not visible');
+    await page.mouse.dblclick(box.x + 130, box.y + 135);
+    const field = page.getByTestId('drawing-text-editor');
+    await expect(field).toHaveValue('Ala');
+    await page.keyboard.press('End');
+    await page.keyboard.type(' ma kota');
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveCount(0);
+    expect(await inkArea(page, [200, 115, 150, 50])).toBeGreaterThan(20);
+  });
+});
+
+test.describe('RYS-14: selection', () => {
+  test('RYS-14: a stroke selected with a click is moved by dragging and removed with Delete', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await penLine(page, 150);
+    await selectTool(page, 'select');
+    await boardClick(page, 250, 150);
+    await mouseDrag(page, [
+      [250, 150],
+      [250, 250],
+    ]);
+    expect(await ink(page, 250, 150)).toBe(0);
+    expect(await ink(page, 250, 250)).toBeGreaterThan(0);
+    await page.keyboard.press('Delete');
+    expect(await ink(page, 250, 250)).toBe(0);
+    // Delete and move are one undo step each.
+    await page.getByTestId('undo').click();
+    expect(await ink(page, 250, 250)).toBeGreaterThan(0);
+    await page.getByTestId('undo').click();
+    expect(await ink(page, 250, 150)).toBeGreaterThan(0);
+  });
+
+  test('RYS-14: the lasso selects a stroke and the panel button deletes it', async ({ page }) => {
+    await openBoard(page);
+    await penLine(page, 150);
+    await selectTool(page, 'lasso');
+    await mouseDrag(page, [
+      [80, 120],
+      [420, 120],
+      [420, 180],
+      [80, 180],
+    ]);
+    await page.getByTestId('drawing-delete-selection').click();
+    expect(await ink(page, 250, 150)).toBe(0);
+  });
+});
+
+test.describe('RYS-12: laser', () => {
+  test('RYS-12: the laser draws nothing on the board and records no undo step', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await selectTool(page, 'laser');
+    const trail = () =>
+      board(page).evaluate((element) => {
+        const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-laser');
+        const context = canvas?.getContext('2d');
+        if (!canvas || !context) throw new Error('No laser canvas');
+        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let count = 0;
+        for (let index = 3; index < data.length; index += 4) if ((data[index] ?? 0) > 0) count += 1;
+        return count;
+      });
+    const box = await board(page).boundingBox();
+    if (!box) throw new Error('Board not visible');
+    await page.mouse.move(box.x + 100, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
+    // While the button is held, the trail and its bright tip are visible.
+    expect(await trail()).toBeGreaterThan(0);
+    await page.mouse.up();
+    expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
+    await expect(page.getByTestId('undo')).toBeDisabled();
+    // The trail is gone after D1 (2 s).
+    await expect.poll(trail, { timeout: 5000 }).toBe(0);
+  });
+});
+
+test.describe('WEJ-05: eraser end of the pen', () => {
+  test('WEJ-05: the eraser end of a pen erases a stroke and the pen draws again', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await penLine(page, 150);
+    await board(page).evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const send = (type: string, x: number, y: number, buttons: number) =>
+        element.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 52,
+            pointerType: 'pen',
+            isPrimary: true,
+            clientX: box.left + x,
+            clientY: box.top + y,
+            pressure: buttons ? 0.5 : 0,
+            tiltX: 0,
+            tiltY: 0,
+            buttons,
+            // The eraser end reports button 5 (uttons 32).
+            button: type === 'pointermove' ? -1 : 5,
+          }),
+        );
+      send('pointerdown', 250, 120, 32);
+      send('pointermove', 250, 180, 32);
+      send('pointerup', 250, 180, 0);
+    });
+    expect(await ink(page, 250, 150)).toBe(0);
+    await expect(page.locator('[data-tool="layer-drawing/pen"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});

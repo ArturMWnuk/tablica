@@ -4,11 +4,43 @@
 // - the stroke being drawn, extended piece by piece (the cost of a move does not grow with the
 //   length of the stroke),
 // - the predicted tail of that stroke, cleared at every move.
-import type { CameraState, LayerContext } from '@tablica/plugin-api';
+// Two more canvases show what is not part of the document: the overlay (selection, selection
+// area, eraser; RYS-03, RYS-04, RYS-14) and the laser trail (RYS-12).
+import type { CameraState, LayerContext, Point } from '@tablica/plugin-api';
+import type { Rect } from './geometry';
+import { LASER_COLOR, LASER_WIDTH_PX, laserAlpha, LaserTrail } from './laser';
+import type { DrawingContent, DrawingData } from './model';
 import { HIGHLIGHTER_OPACITY, type Stroke, type StrokePoint, strokeOutline } from './stroke';
+import { fontOf, LINE_HEIGHT, linesOf, type TextElement } from './text';
 
-export interface DrawingData {
-  strokes: Stroke[];
+/** What the overlay canvas shows, in board coordinates. */
+export interface Overlay {
+  /** Bounds of the selected elements. */
+  readonly selection?: Rect | undefined;
+  /** Corner handles for scaling (RYS-14 K2). */
+  readonly handles?: boolean | undefined;
+  /** Rectangle being dragged to select (RYS-14 K1). */
+  readonly marquee?: Rect | undefined;
+  /** Lasso being drawn (RYS-14 K1). */
+  readonly lasso?: readonly Point[] | undefined;
+  /** The eraser cutting fragments (RYS-04). */
+  readonly eraser?: { readonly center: Point; readonly radius: number } | undefined;
+}
+
+/** RYS-14 K2: size of a scaling handle, in screen pixels. */
+export const HANDLE_PX = 10;
+const SELECTION_COLOR = '#1e88e5';
+
+/** Paints a text element (RYS-13); the context is in board coordinates. */
+export function paintText(context: Context2D, text: TextElement): void {
+  context.save();
+  context.fillStyle = text.color;
+  context.font = fontOf(text);
+  context.textBaseline = 'top';
+  linesOf(text).forEach((line, index) => {
+    context.fillText(line, text.x, text.y + index * text.size * LINE_HEIGHT);
+  });
+  context.restore();
 }
 
 /** Outlines of finished strokes, computed once (strokes do not change after drawing). */
@@ -101,28 +133,218 @@ export class DrawingView {
   private readonly canvas = createCanvas('drawing-canvas');
   private readonly live = createCanvas('drawing-live');
   private readonly prediction = createCanvas('drawing-prediction');
+  private readonly overlayCanvas = createCanvas('drawing-overlay');
+  private readonly laserCanvas = createCanvas('drawing-laser');
   private readonly context: Context2D | null;
   private readonly liveContext: Context2D | null;
   private readonly predictionContext: Context2D | null;
+  private readonly overlayContext: Context2D | null;
+  private readonly laserContext: Context2D | null;
   private ratio = 1;
   private predicted: Bounds | undefined;
+  private previewContent: DrawingContent | undefined;
+  private hidden: ReadonlySet<string> = new Set();
+  private overlayState: Overlay | undefined;
+  private laserFrame: number | undefined;
+  /** RYS-12: the laser trail of this layer (never stored). */
+  readonly laser: LaserTrail;
+  /** Called after every redraw (e.g. the text editor follows the camera). */
+  readonly renderHooks = new Set<() => void>();
 
-  constructor(private readonly layer: LayerContext<DrawingData>) {
-    layer.container.append(this.canvas, this.live, this.prediction);
+  constructor(
+    readonly layer: LayerContext<DrawingData>,
+    now?: () => number,
+  ) {
+    layer.container.append(
+      this.canvas,
+      this.live,
+      this.prediction,
+      this.overlayCanvas,
+      this.laserCanvas,
+    );
     this.context = lowLatencyContext(this.canvas);
     this.liveContext = lowLatencyContext(this.live);
     this.predictionContext = lowLatencyContext(this.prediction);
+    this.overlayContext = lowLatencyContext(this.overlayCanvas);
+    this.laserContext = lowLatencyContext(this.laserCanvas);
+    this.laser = new LaserTrail(now);
   }
 
-  /** Redraws all finished strokes. */
+  /** What is shown: a change in progress (preview) or the layer data. */
+  get content(): DrawingContent {
+    return this.previewContent ?? this.layer.data;
+  }
+
+  /**
+   * Shows a change in progress instead of the layer data (erasers, moving, scaling); undefined
+   * goes back to the data.
+   */
+  setPreview(content: DrawingContent | undefined): void {
+    this.previewContent = content;
+    this.render();
+  }
+
+  /** Elements not painted (a text being edited is shown by its editor). */
+  setHidden(ids: ReadonlySet<string>): void {
+    this.hidden = ids;
+    this.render();
+  }
+
+  setOverlay(overlay: Overlay | undefined): void {
+    this.overlayState = overlay;
+    this.paintOverlay();
+  }
+
+  /** Redraws all finished elements and the overlay. */
   render(): void {
     this.resize();
     const context = this.context;
+    if (context) {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.applyCamera(context, this.layer.camera.state);
+      const content = this.content;
+      for (const stroke of content.strokes) {
+        if (!this.hidden.has(stroke.id)) paintStroke(context, stroke, outlineOf(stroke));
+      }
+      for (const text of content.texts) if (!this.hidden.has(text.id)) paintText(context, text);
+    }
+    this.paintOverlay();
+    this.paintLaser();
+    for (const hook of this.renderHooks) hook();
+  }
+
+  /** RYS-12: shows the laser trail and keeps it fading until it is gone. */
+  animateLaser(): void {
+    if (this.laserFrame !== undefined) return;
+    const step = () => {
+      this.laserFrame = undefined;
+      const left = this.paintLaser();
+      if (left && typeof requestAnimationFrame === 'function') {
+        this.laserFrame = requestAnimationFrame(step);
+      }
+    };
+    step();
+  }
+
+  private paintLaser(): boolean {
+    const left = this.laser.prune();
+    const context = this.laserContext;
+    if (!context) return left;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, this.laserCanvas.width, this.laserCanvas.height);
+    if (!left) return false;
+    const camera = this.layer.camera.state;
+    const now = this.laser.now();
+    const screen = (point: Point) => ({
+      x: (point.x * camera.zoom + camera.x) * this.ratio,
+      y: (point.y * camera.zoom + camera.y) * this.ratio,
+    });
+    context.save();
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.strokeStyle = LASER_COLOR;
+    context.fillStyle = LASER_COLOR;
+    context.lineWidth = LASER_WIDTH_PX * this.ratio;
+    for (const path of this.laser.paths) {
+      for (let index = 1; index < path.length; index += 1) {
+        const a = path[index - 1];
+        const b = path[index];
+        if (!a || !b) continue;
+        context.globalAlpha = laserAlpha(now - b.time);
+        const from = screen(a);
+        const to = screen(b);
+        context.beginPath();
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+        context.stroke();
+      }
+    }
+    const tip = this.laser.paths.at(-1)?.at(-1);
+    if (this.laser.active && tip) {
+      const { x, y } = screen(tip);
+      context.globalAlpha = 1;
+      context.shadowColor = LASER_COLOR;
+      context.shadowBlur = 12 * this.ratio;
+      context.beginPath();
+      context.arc(x, y, LASER_WIDTH_PX * this.ratio, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+    return true;
+  }
+
+  private paintOverlay(): void {
+    const context = this.overlayContext;
     if (!context) return;
     context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.applyCamera(context, this.layer.camera.state);
-    for (const stroke of this.layer.data.strokes) paintStroke(context, stroke, outlineOf(stroke));
+    context.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+    const overlay = this.overlayState;
+    if (!overlay) return;
+    const camera = this.layer.camera.state;
+    const ratio = this.ratio;
+    const screen = (point: Point) => ({
+      x: (point.x * camera.zoom + camera.x) * ratio,
+      y: (point.y * camera.zoom + camera.y) * ratio,
+    });
+    const screenRect = (rect: Rect) => {
+      const a = screen(rect);
+      return {
+        x: a.x,
+        y: a.y,
+        width: rect.width * camera.zoom * ratio,
+        height: rect.height * camera.zoom * ratio,
+      };
+    };
+    context.save();
+    context.strokeStyle = SELECTION_COLOR;
+    context.lineWidth = ratio;
+    if (overlay.selection) {
+      const { x, y, width, height } = screenRect(overlay.selection);
+      context.setLineDash([4 * ratio, 3 * ratio]);
+      context.strokeRect(x, y, width, height);
+      context.setLineDash([]);
+      if (overlay.handles) {
+        const size = HANDLE_PX * ratio;
+        context.fillStyle = '#ffffff';
+        for (const [hx, hy] of [
+          [x, y],
+          [x + width, y],
+          [x, y + height],
+          [x + width, y + height],
+        ] as const) {
+          context.fillRect(hx - size / 2, hy - size / 2, size, size);
+          context.strokeRect(hx - size / 2, hy - size / 2, size, size);
+        }
+      }
+    }
+    context.fillStyle = 'rgba(30, 136, 229, 0.08)';
+    if (overlay.marquee) {
+      const { x, y, width, height } = screenRect(overlay.marquee);
+      context.fillRect(x, y, width, height);
+      context.strokeRect(x, y, width, height);
+    }
+    if (overlay.lasso && overlay.lasso.length > 1) {
+      context.setLineDash([4 * ratio, 3 * ratio]);
+      context.beginPath();
+      overlay.lasso.forEach((point, index) => {
+        const { x, y } = screen(point);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.closePath();
+      context.fill();
+      context.stroke();
+    }
+    if (overlay.eraser) {
+      const { x, y } = screen(overlay.eraser.center);
+      context.setLineDash([]);
+      context.strokeStyle = '#757575';
+      context.beginPath();
+      context.arc(x, y, overlay.eraser.radius * camera.zoom * ratio, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
   }
 
   /** Starts showing a new stroke being drawn. */
@@ -176,16 +398,33 @@ export class DrawingView {
   }
 
   destroy(): void {
-    this.canvas.remove();
-    this.live.remove();
-    this.prediction.remove();
+    if (this.laserFrame !== undefined && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.laserFrame);
+    }
+    this.laserFrame = undefined;
+    this.renderHooks.clear();
+    for (const canvas of [
+      this.canvas,
+      this.live,
+      this.prediction,
+      this.overlayCanvas,
+      this.laserCanvas,
+    ]) {
+      canvas.remove();
+    }
   }
 
   private resize(): void {
     this.ratio = globalThis.devicePixelRatio || 1;
     const width = Math.round(this.layer.container.clientWidth * this.ratio);
     const height = Math.round(this.layer.container.clientHeight * this.ratio);
-    for (const canvas of [this.canvas, this.live, this.prediction]) {
+    for (const canvas of [
+      this.canvas,
+      this.live,
+      this.prediction,
+      this.overlayCanvas,
+      this.laserCanvas,
+    ]) {
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
     }

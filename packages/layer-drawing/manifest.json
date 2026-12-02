@@ -1,14 +1,40 @@
 {
   "id": "layer-drawing",
-  "version": "0.2.0",
-  "apiVersion": "1.1.0",
+  "version": "0.3.0",
+  "apiVersion": "1.2.0",
   "translations": {
     "pl": {
       "name": "Rysunek",
       "description": "Odręczne pisanie i rysowanie, figury, przyrządy i tekst.",
       "tool": {
         "pen": "Pióro",
-        "highlighter": "Zakreślacz"
+        "highlighter": "Zakreślacz",
+        "eraser": "Gumka",
+        "select": "Zaznaczanie",
+        "lasso": "Lasso",
+        "text": "Tekst",
+        "laser": "Laser"
+      },
+      "eraser": {
+        "title": "Gumka",
+        "mode": "Tryb gumki",
+        "stroke": "Cała kreska",
+        "fragment": "Fragment",
+        "size": "Rozmiar gumki",
+        "sizePreset": "Rozmiar gumki {value} px"
+      },
+      "text": {
+        "title": "Tekst",
+        "size": "Rozmiar czcionki",
+        "sizePreset": "Rozmiar czcionki {value} px",
+        "bold": "Pogrubienie",
+        "italic": "Kursywa",
+        "field": "Tekst na tablicy"
+      },
+      "selection": {
+        "title": "Zaznaczenie",
+        "delete": "Usuń zaznaczone",
+        "deleteHint": "Usuń zaznaczone elementy (Delete)"
       },
       "panel": {
         "title": "Pióro i zakreślacz",
@@ -26,7 +52,33 @@
       "description": "Handwriting and drawing, shapes, instruments and text.",
       "tool": {
         "pen": "Pen",
-        "highlighter": "Highlighter"
+        "highlighter": "Highlighter",
+        "eraser": "Eraser",
+        "select": "Select",
+        "lasso": "Lasso",
+        "text": "Text",
+        "laser": "Laser"
+      },
+      "eraser": {
+        "title": "Eraser",
+        "mode": "Eraser mode",
+        "stroke": "Whole stroke",
+        "fragment": "Part",
+        "size": "Eraser size",
+        "sizePreset": "Eraser size {value} px"
+      },
+      "text": {
+        "title": "Text",
+        "size": "Font size",
+        "sizePreset": "Font size {value} px",
+        "bold": "Bold",
+        "italic": "Italic",
+        "field": "Text on the board"
+      },
+      "selection": {
+        "title": "Selection",
+        "delete": "Delete selected",
+        "deleteHint": "Delete the selected elements (Delete)"
       },
       "panel": {
         "title": "Pen and highlighter",

@@ -38,6 +38,24 @@ Translation key of the tool name (in the plugin's catalog).
 
 ## Methods
 
+### deactivate()?
+
+> `optional` **deactivate**(): `void`
+
+Called when the tool stops being the active tool (the user chose another tool, or the eraser
+end of the pen took over for a moment). Finish or drop what the tool keeps open, e.g. a
+selection or a text being typed. Optional.
+
+#### Returns
+
+`void`
+
+#### Since
+
+API 1.2.0
+
+***
+
 ### onPointer()
 
 > **onPointer**(`event`, `layer`): `void`

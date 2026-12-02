@@ -12,7 +12,7 @@ import {
   loadRecentFiles,
   saveRecentFiles,
 } from '../lib/settings/recent-files';
-import { builtinPlugins, DEFAULT_TOOL, newLessonDocument } from './builtin';
+import { builtinPlugins, configureBuiltinInput, DEFAULT_TOOL, newLessonDocument } from './builtin';
 import '../styles/global.css';
 
 const target = document.getElementById('app');
@@ -26,6 +26,8 @@ const board = new Board({
 });
 board.history.setLimit(loadHistoryLimit());
 board.input.settings.penDisablesFingerDrawing = loadPenDisablesFingerDrawing();
+// WEJ-05 K3: the eraser end of the pen erases with the eraser of the drawing layer.
+configureBuiltinInput(board);
 
 // DAN-01, DAN-02: the lesson file, the autosave and the restore offer after a crash.
 const session = new LessonSession({

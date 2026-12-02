@@ -162,7 +162,8 @@ activate(context) {
 }
 ```
 
-- **Narzędzie** dostaje zdarzenia tylko wtedy, gdy jest aktywne, i zawsze razem z aktywną warstwą typu tej wtyczki. Zdarzenie zawiera pozycję na tablicy (`world`), w kontenerze (`screen`), rodzaj urządzenia, nacisk, nachylenie rysika (`tilt`, od API 1.1), przyciski i przewidywane pozycje (`predicted`, od API 1.1).
+- **Narzędzie** dostaje zdarzenia tylko wtedy, gdy jest aktywne, i zawsze razem z aktywną warstwą typu tej wtyczki. Zdarzenie zawiera pozycję na tablicy (`world`), w kontenerze (`screen`), rodzaj urządzenia, nacisk, nachylenie rysika (`tilt`, od API 1.1), przyciski, przewidywane pozycje (`predicted`, od API 1.1) i stan klawisza Shift (`shiftKey`, od API 1.2).
+- **Koniec pracy narzędzia** (od API 1.2): opcjonalna metoda `deactivate()` narzędzia jest wywoływana, gdy użytkownik wybiera inne narzędzie albo gdy końcówka gumki rysika na chwilę przejmuje pracę. Zakończ w niej to, co narzędzie trzyma otwarte (zaznaczenie, wpisywany tekst); zmiany zapisuj jak zawsze przez `execute`.
 - Potok wejścia programu rozstrzyga, co trafia do narzędzia: rysik, mysz (lewy przycisk) i palec (jeden palec, dopóki w sesji nie użyto rysika). Gesty dwoma palcami, kółko myszy, środkowy przycisk i Spacja z przeciąganiem przesuwają i powiększają widok, a dotyk dłoni przy rysiku jest odrzucany. Narzędzie nie musi tego obsługiwać.
 - Faza `cancel` kończy gest bez wyniku (np. drugi palec zamienił rysowanie w gest widoku). Narzędzie porzuca wtedy to, co zaczęło, i nie wykonuje polecenia.
 - Szybki ruch przychodzi jako kolejne zdarzenia `move` dla każdej próbki (zdarzenia scalone). Obsługuj je synchronicznie i rysuj nowy fragment od razu: program mierzy czas od zdarzenia do końca `onPointer` (opóźnienie rysowania, próg p95 ≤ 4 ms). Pozycje `predicted` służą tylko do chwilowego podglądu; nie zapisuj ich.
@@ -201,4 +202,4 @@ Program przechwytuje wyjątki z kodu wtyczki:
 - Wzorcowa wtyczka testowa programu: `packages/test-fixture-layer`. Napisano ją wyłącznie według tego przewodnika i referencji; testy integracyjne programu (`app/src/composition/layers.test.ts`) sprawdzają na niej całe API.
 
 ## 11. Co dojdzie w kolejnych wersjach pobocznych
-API 1.0 obejmuje rejestrację warstwy, kontener i kamerę, narzędzia, skróty, panele, tłumaczenia, polecenia cofania oraz zapis z wersją formatu i migracjami. API 1.1 dodało do zdarzeń narzędzi nachylenie rysika i przewidywane pozycje. Kolejne kroki etapu 1 dodadzą zgodnie z planem, jako zmiany zgodne wstecz: dostęp do zasobów lekcji (osadzone pliki), rysowanie do eksportu PDF/PNG oraz instalację wtyczek z pliku i z katalogu.
+API 1.0 obejmuje rejestrację warstwy, kontener i kamerę, narzędzia, skróty, panele, tłumaczenia, polecenia cofania oraz zapis z wersją formatu i migracjami. API 1.1 dodało do zdarzeń narzędzi nachylenie rysika i przewidywane pozycje, a API 1.2 stan klawisza Shift i metodę `deactivate()` narzędzia. Kolejne kroki etapu 1 dodadzą zgodnie z planem, jako zmiany zgodne wstecz: dostęp do zasobów lekcji (osadzone pliki), rysowanie do eksportu PDF/PNG oraz instalację wtyczek z pliku i z katalogu.

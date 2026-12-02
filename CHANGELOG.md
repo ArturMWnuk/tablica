@@ -27,6 +27,13 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - Autozapis: domyślnie co 2 minuty, odstęp 1–60 minut albo wyłączony w pasku ustawień. Kopia zapasowa trafia do osobnego katalogu odzyskiwania, a plik lekcji zmienia się tylko przy „Zapisz”. Po nieprawidłowym zamknięciu programu przy starcie pojawia się propozycja przywrócenia ostatniego autozapisu. Odmowa nie usuwa kopii, tylko przenosi ją do archiwum w katalogu odzyskiwania (zachowywanych jest 5 ostatnich); kopia, której nie da się odczytać (uszkodzona albo z nowszej wersji programu), jest zachowywana bez limitu (DAN-02).
 - Tryb deweloperski: `tablicaDiagnostics.breakPlugin(id)` w konsoli wywołuje awarię wtyczki, do testu ręcznego odzyskiwania danych uszkodzonej warstwy (WAR-06, DAN-03).
 - Prototypy ryzyk technicznych kroku 1.1 w `spikes/platform/` (poza programem) i raport `docs/etapy/ETAP-1-prototypy.md`: część Windows (przygotowanie TLO-02, TLO-03, MM-02, MM-05, MM-09, WEJ-02, NF-04).
+- Gumka warstwy rysunkowej w dwóch trybach: usuwanie całych kresek (tolerancja 8 px ekranu) i wycinanie fragmentu (4 rozmiary); jedno przeciągnięcie to jeden krok cofania (RYS-03, RYS-04).
+- Końcówka gumki rysika wymazuje gumką warstwy rysunkowej i oddaje pióro po podniesieniu (WEJ-05).
+- Wskaźnik laserowy: ślad zanika w ciągu 2 s i nie trafia do lekcji ani do historii cofania (RYS-12, częściowo: tryb prezentacji i dwóch monitorów w kroku 1.12).
+- Tekst z klawiatury: pole na tablicy z polskimi znakami, rozmiar, kolor, pogrubienie, kursywa, ponowna edycja dwuklikiem; zapis w lekcji (format warstwy rysunkowej 3, migracja z 2) (RYS-13).
+- Zaznaczanie kliknięciem, prostokątem i lassem (Shift dodaje), przesuwanie, skalowanie uchwytami (Shift proporcjonalnie) i usuwanie (Delete, Backspace, przycisk); każda operacja to jeden krok cofania (RYS-14, częściowo: figury i narzędzia matematyczne w kroku 1.7).
+- Test izolacji warstw z gumką i zaznaczaniem: dane tła i multimediów bez zmian (WAR-06).
+- API wtyczek 1.2.0 (zgodne wstecz): `shiftKey` w zdarzeniu narzędzia i opcjonalne `deactivate()` narzędzia (WAR-12).
 
 ### Poprawiono
 - Odstęp autozapisu poza zakresem 1–60 minut jest odrzucany także poza paskiem ustawień (DAN-02).

@@ -147,6 +147,11 @@ export interface ToolPointerEvent {
    * @since API 1.1.0
    */
   readonly predicted: readonly ToolPointerSample[];
+  /**
+   * The Shift key is held (e.g. to add to a selection or to keep proportions).
+   * @since API 1.2.0
+   */
+  readonly shiftKey: boolean;
 }
 
 /**
@@ -165,6 +170,13 @@ export interface ToolDefinition<TData> {
   readonly labelKey: string;
   /** Handles a pointer event on the active layer of the plugin's type. */
   onPointer(event: ToolPointerEvent, layer: LayerHandle<TData>): void;
+  /**
+   * Called when the tool stops being the active tool (the user chose another tool, or the eraser
+   * end of the pen took over for a moment). Finish or drop what the tool keeps open, e.g. a
+   * selection or a text being typed. Optional.
+   * @since API 1.2.0
+   */
+  deactivate?(): void;
 }
 
 /** A keyboard shortcut of the plugin. */

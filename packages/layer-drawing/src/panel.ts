@@ -1,8 +1,16 @@
 // Panel with the colour and width of the pen and the highlighter (RYS-01 K2): a palette, any
 // colour (colour picker and hex code), ready widths and a slider 1–50 px.
 import type { Translate } from '@tablica/plugin-api';
-import { PALETTE, WIDTH_PRESETS, type DrawingSettings } from './settings';
+import {
+  ERASER_SIZES,
+  type EraserMode,
+  FONT_SIZES,
+  PALETTE,
+  WIDTH_PRESETS,
+  type DrawingSettings,
+} from './settings';
 import { MAX_WIDTH, MIN_WIDTH, parseHexColor, type StrokeTool } from './stroke';
+import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './text';
 
 const TOOLS: readonly StrokeTool[] = ['pen', 'highlighter'];
 
@@ -148,4 +156,173 @@ export function mountStylePanel(
     unsubscribe();
     for (const { section } of sections) section.remove();
   };
+}
+
+function pressed(button: HTMLButtonElement, on: boolean): void {
+  button.setAttribute('aria-pressed', String(on));
+  button.style.borderColor = on ? 'var(--color-accent)' : 'var(--color-border)';
+  button.style.boxShadow = on ? 'inset 0 0 0 1px var(--color-accent)' : '';
+}
+
+function textButton(label: string, testId: string): HTMLButtonElement {
+  const button = element('button', { type: 'button', 'data-testid': testId });
+  button.style.cssText = BUTTON_STYLE;
+  button.textContent = label;
+  return button;
+}
+
+function row(label?: string): HTMLDivElement {
+  const line = element('div', label ? { role: 'group', 'aria-label': label } : {});
+  line.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-bottom:6px;';
+  return line;
+}
+
+/** RYS-03, RYS-04: the eraser mode and the ready sizes of the fragment eraser (K2). */
+export function mountEraserPanel(
+  root: HTMLElement,
+  settings: DrawingSettings,
+  t: Translate,
+): () => void {
+  const modes = row(t('eraser.mode'));
+  const modeButtons = (['stroke', 'fragment'] as const satisfies readonly EraserMode[]).map(
+    (mode) => {
+      const button = textButton(t(`eraser.${mode}`), 'drawing-eraser-mode');
+      button.dataset['mode'] = mode;
+      button.addEventListener('click', () => settings.updateEraser({ mode }));
+      modes.append(button);
+      return button;
+    },
+  );
+  const sizes = row(t('eraser.size'));
+  const sizeButtons = ERASER_SIZES.map((size) => {
+    const button = textButton(t('panel.widthValue', { value: size }), 'drawing-eraser-size');
+    button.dataset['size'] = String(size);
+    button.setAttribute('aria-label', t('eraser.sizePreset', { value: size }));
+    button.addEventListener('click', () => settings.updateEraser({ size, mode: 'fragment' }));
+    sizes.append(button);
+    return button;
+  });
+  root.append(modes, sizes);
+  const update = () => {
+    const { mode, size } = settings.eraser;
+    for (const button of modeButtons) pressed(button, button.dataset['mode'] === mode);
+    for (const button of sizeButtons) {
+      pressed(button, mode === 'fragment' && Number(button.dataset['size']) === size);
+    }
+  };
+  update();
+  const unsubscribe = settings.subscribe(update);
+  return () => {
+    unsubscribe();
+    modes.remove();
+    sizes.remove();
+  };
+}
+
+/** RYS-13 K2: font size, colour, bold and italic of the text. */
+export function mountTextPanel(
+  root: HTMLElement,
+  settings: DrawingSettings,
+  t: Translate,
+): () => void {
+  const sizes = row(t('text.size'));
+  const sizeButtons = FONT_SIZES.map((size) => {
+    const button = textButton(String(size), 'drawing-text-size-preset');
+    button.dataset['size'] = String(size);
+    button.setAttribute('aria-label', t('text.sizePreset', { value: size }));
+    button.addEventListener('click', () => settings.updateText({ size }));
+    sizes.append(button);
+    return button;
+  });
+  const sizeField = element('input', {
+    type: 'number',
+    'data-testid': 'drawing-text-size',
+    min: String(MIN_FONT_SIZE),
+    max: String(MAX_FONT_SIZE),
+    step: '1',
+    'aria-label': t('text.size'),
+    title: t('text.size'),
+  });
+  sizeField.style.cssText =
+    'width:56px;font:inherit;color:var(--color-text);background:var(--color-surface);' +
+    'border:1px solid var(--color-border);border-radius:4px;padding:1px 4px;';
+  sizeField.addEventListener('change', () => {
+    const value = Number(sizeField.value);
+    if (sizeField.value !== '' && Number.isFinite(value)) settings.updateText({ size: value });
+    sizeField.value = String(settings.text.size);
+  });
+  sizes.append(sizeField);
+
+  const colors = row(t('panel.color'));
+  const colorButtons = PALETTE.map((color) => {
+    const button = element('button', {
+      type: 'button',
+      'data-testid': 'drawing-text-swatch',
+      'data-color': color,
+      'aria-label': t('panel.swatch', { value: color }),
+      title: t('panel.swatch', { value: color }),
+    });
+    button.style.cssText = `${BUTTON_STYLE}width:22px;min-width:22px;height:22px;background:${color};`;
+    button.addEventListener('click', () => settings.updateText({ color }));
+    colors.append(button);
+    return button;
+  });
+  const picker = element('input', {
+    type: 'color',
+    'data-testid': 'drawing-text-color-picker',
+    'aria-label': t('panel.customColor'),
+    title: t('panel.customColor'),
+  });
+  picker.style.cssText = 'width:32px;height:24px;padding:0;border:1px solid var(--color-border);';
+  picker.addEventListener('input', () => settings.updateText({ color: picker.value }));
+  colors.append(picker);
+
+  const styles = row();
+  const bold = textButton(t('text.bold'), 'drawing-text-bold');
+  bold.style.fontWeight = 'bold';
+  bold.addEventListener('click', () => settings.updateText({ bold: !settings.text.bold }));
+  const italic = textButton(t('text.italic'), 'drawing-text-italic');
+  italic.style.fontStyle = 'italic';
+  italic.addEventListener('click', () => settings.updateText({ italic: !settings.text.italic }));
+  styles.append(bold, italic);
+
+  root.append(sizes, colors, styles);
+  const update = () => {
+    const style = settings.text;
+    for (const button of sizeButtons)
+      pressed(button, Number(button.dataset['size']) === style.size);
+    if (document.activeElement !== sizeField) sizeField.value = String(style.size);
+    for (const button of colorButtons) {
+      const on = button.dataset['color'] === style.color;
+      button.setAttribute('aria-pressed', String(on));
+      button.style.outline = on ? '2px solid var(--color-accent)' : '';
+      button.style.outlineOffset = on ? '1px' : '';
+    }
+    picker.value = style.color;
+    pressed(bold, style.bold);
+    pressed(italic, style.italic);
+  };
+  update();
+  const unsubscribe = settings.subscribe(update);
+  return () => {
+    unsubscribe();
+    sizes.remove();
+    colors.remove();
+    styles.remove();
+  };
+}
+
+/** RYS-14 K2: deleting the selection with a button (also Delete and Backspace). */
+export function mountSelectionPanel(
+  root: HTMLElement,
+  remove: () => void,
+  t: Translate,
+): () => void {
+  const line = row();
+  const button = textButton(t('selection.delete'), 'drawing-delete-selection');
+  button.title = t('selection.deleteHint');
+  button.addEventListener('click', remove);
+  line.append(button);
+  root.append(line);
+  return () => line.remove();
 }

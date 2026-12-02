@@ -40,11 +40,18 @@ class Registry<T extends { readonly id: string }> {
 
 export class ToolRegistry extends Registry<ToolDefinition<unknown>> {
   private activeKey: string | undefined;
+  /**
+   * Called with a tool that stops being active (API 1.2.0, `ToolDefinition.deactivate`). Set by
+   * the board, which handles errors of the plugin.
+   */
+  onDeactivate: ((tool: Contribution<ToolDefinition<unknown>>) => void) | undefined;
 
   setActive(key: string | undefined): void {
     if (key !== undefined && !this.items.has(key)) throw new Error(`Unknown tool ${key}`);
+    const previous = this.active;
     this.activeKey = key;
     this.changed.emit();
+    if (previous && previous.key !== key) this.onDeactivate?.(previous);
   }
 
   get active(): Contribution<ToolDefinition<unknown>> | undefined {
