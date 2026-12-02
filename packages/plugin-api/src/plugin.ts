@@ -173,9 +173,12 @@ export interface ToolDefinition<TData> {
   onPointer(event: ToolPointerEvent, layer: LayerHandle<TData>): void;
   /**
    * Called when the tool stops working on its layer: the user chose another tool, the eraser end
-   * of the pen took over for a moment, another layer of the plugin's type became active, or the
-   * layer is about to be locked or hidden (it is still editable during the call). Finish or drop
-   * what the tool keeps open, e.g. a selection or a text being typed. Optional.
+   * of the pen took over for a moment, another layer of the plugin's type became active, a layer
+   * of the plugin's type is about to be added, or the tool's layer is about to be removed, locked
+   * or hidden, another lesson is about to be opened, or a File command (New, Open, Save, Save as,
+   * closing the window) is about to run. The layer is still editable during the call, so a
+   * command executed there is stored (and saved). Finish or drop what the tool keeps open, e.g.
+   * a selection or a text being typed. Optional.
    * @since API 1.2.0
    */
   deactivate?(): void;

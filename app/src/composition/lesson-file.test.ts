@@ -12,7 +12,14 @@ import type { PluginSource } from '../lib/core/plugin-manager';
 import { decodeLesson, encodeLesson } from '../lib/files/lesson-format';
 import { LessonSession } from '../lib/files/session';
 import { builtinPlugins, newLessonDocument } from './builtin';
-import { attachToBody, createTestBoard, documentOf, layerOf, MemoryPlatform } from './test-support';
+import {
+  attachToBody,
+  createTestBoard,
+  documentOf,
+  layerOf,
+  MemoryPlatform,
+  pointerDown,
+} from './test-support';
 
 const fixtureSource: PluginSource = {
   manifest: fixtureManifest,
@@ -282,6 +289,48 @@ describe('DAN-01: File commands of the lesson session', () => {
     session.dispose();
     vi.useRealTimers();
   });
+
+  /** Opens a text field on the drawing layer and types in it, without ending the editing. */
+  function typing(value: string): void {
+    board.tools.setActive('layer-drawing/text');
+    board.dispatchPointer({ ...pointerDown(40, 60), phase: 'up', buttons: 0 });
+    const field = document.querySelector<HTMLTextAreaElement>(
+      '[data-testid="drawing-text-editor"]',
+    );
+    if (!field) throw new Error('No text editor');
+    field.value = value;
+  }
+
+  function texts(): string[] {
+    const data = board.document.getLayer(drawingLayer())?.data as DrawingData;
+    return data.texts.map(({ text }) => text);
+  }
+
+  it('RYS-13: Save stores a text being typed (1.6-poprawka-3)', async () => {
+    await sessionWith();
+    typing('Zażółć');
+    platform.saveAnswers = ['/t.tablica'];
+    expect(await session.save()).toBe(true);
+    const saved = decodeLesson(platform.files.get('/t.tablica')!).document;
+    const layer = saved.layers.find(({ pluginId }) => pluginId === 'layer-drawing');
+    expect(JSON.stringify(layer?.data)).toContain('Zażółć');
+    expect(session.dirty).toBe(false);
+  });
+
+  it.each(['newLesson', 'open', 'close'] as const)(
+    'RYS-13: %s asks about a text being typed as an unsaved change (1.6-poprawka-3)',
+    async (command) => {
+      await sessionWith();
+      typing('Niezapisany');
+      expect(session.dirty).toBe(false);
+      platform.changesAnswers = ['cancel'];
+      expect(await session[command]()).toBe(false);
+      expect(platform.questions).toHaveLength(1);
+      // The text became part of the lesson and stays after Cancel.
+      expect(texts()).toEqual(['Niezapisany']);
+      expect(session.dirty).toBe(true);
+    },
+  );
 
   it('DAN-01: Save asks for a file the first time, adds the extension and then saves in place', async () => {
     await sessionWith();

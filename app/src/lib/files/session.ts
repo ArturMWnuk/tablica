@@ -172,6 +172,8 @@ export class LessonSession {
    * Returns true when the caller may go on.
    */
   private async settleChanges(): Promise<boolean> {
+    // RYS-13: a text being typed becomes part of the lesson first, so it counts as a change.
+    this.board.finishTool();
     if (!this.dirty) return true;
     const answer = await this.platform.askSaveChanges(
       this.t('file.saveChangesConfirm', { file: this.title }),
@@ -250,6 +252,8 @@ export class LessonSession {
   }
 
   private async saveTo(known: string | null): Promise<boolean> {
+    // RYS-13: a text being typed is saved with the lesson.
+    this.board.finishTool();
     let path = known;
     if (path === null) {
       const suggested = this.currentPath

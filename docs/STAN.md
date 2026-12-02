@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-2 UKOŃCZONY (WARUNKOWO); następny 1.7 po P22; 1.1 W TOKU (Linux i Android czekają na P12) |
+| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7 po P22; 1.1 W TOKU (Linux i Android czekają na P12) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -43,6 +43,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | 2c92cda |
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
+| 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -53,7 +54,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: decyzje z raportu 1.6-poprawka-2 (zalecenia 1–3: opis API haka `deactivate`, tekst w trakcie pisania jako niezapisana zmiana, interpretacja WAR-06 K2 dla starego uchwytu). Właściciel: potwierdzić interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`. Właściciel: potwierdzić interpretację WAR-06 K2 dla starego uchwytu (raport 1.6-poprawka-2, zalecenie 3) oraz interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
 2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
 3. Potem `/realizuj-krok 1.7`.
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -72,6 +73,13 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Krok 1.6-poprawka-3 — tekst w trakcie pisania przy poleceniach Plik, opis API
+- Zgoda właściciela (zalecenia 1 i 2 raportu 1.6-poprawka-2); krok dopisany do planu i tabeli kroków.
+- `Board.finishTool` (publiczne) kończy pracę aktywnego narzędzia; `LessonSession` wywołuje je przed pytaniem o niezapisane zmiany (Nowa, Otwórz, zamknięcie okna) i przed zapisem (Zapisz, Zapisz jako). Wpisywany tekst trafia do lekcji: jest zapisywany, a pytanie o zmiany obejmuje go; po „Anuluj” zostaje na tablicy jako zmiana. Autozapis nie przerywa pisania (kopia obejmie tekst po zakończeniu edycji).
+- Opis `ToolDefinition.deactivate` (wszystkie sytuacje wywołania), `LayerHandle.execute` (polecenia starego uchwytu pomijane), wiersz 1.2.0 w `docs/api/README.md` i przewodnik zaktualizowane; referencja wygenerowana.
+- Testy: Vitest +4 (`lesson-file.test.ts`: Zapisz z wpisywanym tekstem; Nowa, Otwórz i zamknięcie pytają o niego).
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 339/339, licencje 235, build web, Playwright 102/102, cargo fmt, clippy, cargo test 12/12.
+- Do potwierdzenia przez właściciela: polecenie przez uchwyt warstwy spoza dokumentu jest pomijane bez błędu (zalecenie 3 raportu 1.6-poprawka-2).
 ### 2026-12-02: Weryfikacja kroku 1.6-poprawka-2
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`). OK: WAR-06, RYS-04, RYS-13; ODSTĘPSTWO: RYS-14 K4 (P22, poza zakresem). Usterka S1 usunięta, WAR-06 zostaje ZAIMPL. Kontrole zielone: lint, typy (380), Vitest 335/335, licencje 235, build, e2e 102/102, cargo fmt, clippy, cargo test 12/12. Bez regresji kroków 1.6 i 1.6-poprawka.
 - Zalecenia: (1) opis `ToolDefinition.deactivate` i wiersz 1.2.0 w `docs/api/README.md` bez nowych sytuacji (otwarcie lekcji, dodanie i usunięcie warstwy) i bez ignorowania poleceń starego uchwytu; (2) tekst w trakcie pisania nie liczy się jako niezapisana zmiana: Nowa i Otwórz gubią go bez pytania, Zapisz go pomija (istniało od kroku 1.6, RYS-13, DAN-01 K4); (3) do potwierdzenia przez właściciela: stary uchwyt warstwy po cichu nic nie robi, choć WAR-06 K2 mówi o błędzie przy próbie zapisu cudzej warstwy (dostęp przez `DocumentAccess` nadal daje `LayerAccessError`).

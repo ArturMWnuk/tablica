@@ -232,8 +232,12 @@ export class Board {
     if (tool && this.currentToolLayer()?.id === layerId) this.deactivateTool(tool);
   }
 
-  /** The active tool finishes its work (before a change of the lesson or of its layers). */
-  private finishTool(): void {
+  /**
+   * The active tool finishes its work (`deactivate()`), e.g. a text being typed is stored. Used
+   * before a change of the lesson or of its layers, and by the File commands (DAN-01 K4), so the
+   * work in progress counts as a change: it is saved, or the unsaved changes question asks.
+   */
+  finishTool(): void {
     const tool = this.tools.active;
     if (tool) this.deactivateTool(tool);
   }

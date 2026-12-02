@@ -36,6 +36,7 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - API wtyczek 1.2.0 (zgodne wstecz): `shiftKey` w zdarzeniu narzędzia i opcjonalne `deactivate()` narzędzia (WAR-12).
 
 ### Poprawiono
+- Tekst w trakcie pisania jest zapisywany przez Zapisz i Zapisz jako, a Nowa, Otwórz i zamknięcie okna pytają o niego jak o każdą niezapisaną zmianę (RYS-13, DAN-01).
 - Otwarcie lekcji (także tej samej ponownie), dodanie i usunięcie warstwy kończą zaznaczenie i zapisują wpisywany tekst we właściwej kolejności historii; polecenia wtyczki dla warstwy spoza dokumentu nie mają skutku (WAR-06, RYS-13, RYS-14).
 - Zaznaczenie i wpisywany tekst działają tylko na aktywnej warstwie: zmiana aktywnej warstwy kończy zaznaczenie i zapisuje tekst na jego warstwie, a zablokowanie lub ukrycie warstwy w trakcie pisania nie gubi tekstu (WAR-06, RYS-13, RYS-14).
 - Tolerancja gumki i zaznaczania liczona od widocznej krawędzi kreski, także przy dużym nacisku i nachyleniu (RYS-03, RYS-04, RYS-14).

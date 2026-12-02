@@ -626,6 +626,13 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   1. Rdzeń śledzi warstwę aktywnego narzędzia jako rekord, nie identyfikator; `openDocument` kończy pracę narzędzia przed wymianą lekcji; polecenie wykonane przez uchwyt warstwy, która nie jest już w dokumencie (np. ta sama lekcja otwarta ponownie), nie ma skutku.
   2. Dodanie warstwy typu narzędzia i usunięcie warstwy, na której narzędzie pracuje, najpierw kończą jego pracę: tekst trafia do historii przed zmianą struktury, więc cofanie idzie w kolejności czynności, a cofnięcie usunięcia przywraca warstwę z tekstem.
   3. Testy: ponowne otwarcie lekcji o tych samych identyfikatorach warstw (Delete bez skutku), stary uchwyt bez skutku, strażnik `deleteSelected` (test jednostkowy), tolerancja przy nacisku 1,0 dla zaznaczania i gumki fragmentu, kolejność cofania tekstu i dodania warstwy, tekst przy usunięciu warstwy.
+### Krok 1.6-poprawka-3: Tekst w trakcie pisania przy poleceniach Plik i opis API
+- **ID:** RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1 i 2 z raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`). Zgoda właściciela 2026-12-02.
+- **Zakres prac:**
+  1. Polecenia Plik (Nowa, Otwórz, Zapisz, Zapisz jako, zamknięcie okna) najpierw kończą pracę aktywnego narzędzia (`Board.finishTool`): wpisywany tekst trafia do lekcji, więc jest zapisywany, a przy Nowa, Otwórz i zamknięciu działa pytanie o niezapisane zmiany.
+  2. Opis `ToolDefinition.deactivate` i wiersz 1.2.0 w `docs/api/README.md` (oraz przewodnik) wymieniają wszystkie sytuacje wywołania haka i pomijanie poleceń starego uchwytu.
+  3. Testy: Zapisz zapisuje wpisywany tekst; Nowa, Otwórz i zamknięcie pytają o niego.
+  - Do potwierdzenia przez właściciela (zalecenie 3): stary uchwyt warstwy po cichu nic nie robi.
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11.
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa.
