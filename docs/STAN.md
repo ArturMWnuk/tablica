@@ -39,7 +39,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.4-poprawka | Spacja z przeciąganiem po weryfikacji | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-weryfikacja.md`; w Edge suwak grubości i pole wyboru D4 nadal zatrzymują fokus) | 07d4ce6 |
 | 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; W5b i W5c powtórzone przez właściciela: zaliczone) | 1110dc0 |
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
-| 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja w toku) | 41c90a6 |
+| 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16) | OCZEKUJE | |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
@@ -51,9 +51,9 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Weryfikacja kroku 1.5-poprawka (`/weryfikuj-etap 1 krok 1.5-poprawka`), potem `/realizuj-krok 1.6`.
+1. `/realizuj-krok 1.6`.
 2. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-3. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 opisane w dzienniku (F1–F4), Q4 i ostatnia część P2. Pozostaje 13 testów po P12 i P7 po kroku 1.6.
+3. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12 i P7 po kroku 1.6.
 4. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
 5. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
 6. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
@@ -66,6 +66,11 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Weryfikacja kroku 1.5-poprawka
+- Audytor: wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`). 11 punktów OK; DAN-01 i DAN-02 OK (DAN-02 zostaje ZAIMPL.). Kontrole zielone: lint, typy (372 pliki), Vitest 279/279, licencje 235, build, e2e 86/86, cargo fmt, clippy, cargo test 12/12.
+- Uwagi niskiego priorytetu (nie blokują kroku 1.6): nieudana archiwizacja nadal pokazuje „kopia zachowana” i kopię nadpisze kolejny autozapis; błąd odczytu opisu kopii kończy start bez archiwizacji; testy nieudanego zapisu i „Zapisz” z plikiem tylko dla Nowa; kod `fsync` katalogu kompiluje się tylko na Linuksie (potwierdzi CI po wypchnięciu); przyciski pytania o przywrócenie tłumaczy system. Zalecenie 2 nadal przed krokiem 1.13.
+- Testy ręczne G1–G12 w raporcie (sekcja 7).
+
 ### 2026-12-02: Krok 1.5-poprawka — DAN-02 K1 i decyzje P21
 - DAN-02 K1, D7: `LessonSession.setAutosaveMinutes` (i konstruktor) odrzuca `RangeError` wartości spoza 1–60 i niecałkowite (0 nie da już interwału 0 ms); `null` wyłącza autozapis. Nowy `app/src/lib/settings/recent-files.test.ts` (zakres i zaokrąglanie `clampAutosaveMinutes`, `isAutosaveMinutes`, wartość domyślna, zapamiętanie, wyłączenie, wartość uszkodzona) i e2e pola w pasku (0 → 1, 75 → 60, wyłączenie, zapamiętanie po przeładowaniu).
 - P21 a: `LessonPlatform.askSaveChanges` (okno systemowe wtyczki dialog z przyciskami Tak/Nie/Anuluj o własnych tekstach `file.answerSave/answerDiscard/answerCancel`, pytanie `file.saveChangesConfirm`; `file.discardConfirm` usunięte). „Zapisz” zapisuje lekcję (bez pliku: „Zapisz jako”) i operacja trwa dalej; anulowane „Zapisz jako” albo nieudany zapis anulują Nowa, Otwórz i zamknięcie okna.
