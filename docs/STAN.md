@@ -39,6 +39,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.4-poprawka | Spacja z przeciąganiem po weryfikacji | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-weryfikacja.md`; w Edge suwak grubości i pole wyboru D4 nadal zatrzymują fokus) | 07d4ce6 |
 | 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; W5b i W5c powtórzone przez właściciela: zaliczone) | 1110dc0 |
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
+| 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja w toku) | (ten commit) |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16) | OCZEKUJE | |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
@@ -50,11 +51,12 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: decyzja o kroku 1.5-poprawka (zalecenia z raportu weryfikacji kroku 1.5) i o interpretacjach z tego raportu (punkt 4); potem `/realizuj-krok 1.6`.
-2. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 opisane w dzienniku (F1–F4), Q4 i ostatnia część P2. Pozostaje 13 testów po P12 i P7 po kroku 1.6.
-3. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
-4. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
-5. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
+1. Weryfikacja kroku 1.5-poprawka (`/weryfikuj-etap 1 krok 1.5-poprawka`), potem `/realizuj-krok 1.6`.
+2. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
+3. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 opisane w dzienniku (F1–F4), Q4 i ostatnia część P2. Pozostaje 13 testów po P12 i P7 po kroku 1.6.
+4. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
+5. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
+6. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
 - P12 (sprzęt testowy), część otwarta: dystrybucja Linuksa i sesja (X11/Wayland), tablet z Androidem i wersja systemu, model tabletu graficznego, urządzenie z ekranem dotykowym do R12 (laptop referencyjny go nie ma). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
@@ -64,6 +66,20 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Krok 1.5-poprawka — DAN-02 K1 i decyzje P21
+- DAN-02 K1, D7: `LessonSession.setAutosaveMinutes` (i konstruktor) odrzuca `RangeError` wartości spoza 1–60 i niecałkowite (0 nie da już interwału 0 ms); `null` wyłącza autozapis. Nowy `app/src/lib/settings/recent-files.test.ts` (zakres i zaokrąglanie `clampAutosaveMinutes`, `isAutosaveMinutes`, wartość domyślna, zapamiętanie, wyłączenie, wartość uszkodzona) i e2e pola w pasku (0 → 1, 75 → 60, wyłączenie, zapamiętanie po przeładowaniu).
+- P21 a: `LessonPlatform.askSaveChanges` (okno systemowe wtyczki dialog z przyciskami Tak/Nie/Anuluj o własnych tekstach `file.answerSave/answerDiscard/answerCancel`, pytanie `file.saveChangesConfirm`; `file.discardConfirm` usunięte). „Zapisz” zapisuje lekcję (bez pliku: „Zapisz jako”) i operacja trwa dalej; anulowane „Zapisz jako” albo nieudany zapis anulują Nowa, Otwórz i zamknięcie okna.
+- P21 b: nowa komenda Rust `recovery_archive(kept)`: kopia trafia do `recovery/archive/autosave-<czas>.tablica` (+ `.json`), z tych zostaje 5 najnowszych; kopia nieodczytana (uszkodzona lub z nowszej wersji, komunikaty `notice.recoveryFailed` i nowy `notice.recoveryNewer` mówią, że kopia została zachowana) trafia do `kept-<czas>.tablica` i nie jest usuwana automatycznie. Przeniesienie z drogi chroni ją przed nadpisaniem przez kolejny autozapis. Funkcje Rust na katalogu (`read_recovery_meta`, `clear_recovery`, `archive_recovery`) mają testy na katalogu tymczasowym.
+- Drobne: komentarz `breakPlugin('layer-drawing')` w `main.ts`; data w pytaniu o przywrócenie według języka programu (`formatTime`, UI-01); przytrzymany skrót pliku (`event.repeat`) nie uruchamia polecenia ponownie (e2e: bez poprawki 4 okna zapisu); `fsync` katalogu po zamianie pliku na Linuksie. Bez zmian: dostępność menu Plik ze strzałkami (krok 1.12); zalecenie 2 przed krokiem 1.13.
+- Testy: Vitest +28 (w tym 10 nowych w `lesson-file.test.ts`: trzy odpowiedzi, anulowane „Zapisz jako”, nieudany zapis, zamknięcie z zapisem, nieznane wpisy przez sesję Otwórz → Zapisz, walidacja interwału, archiwum, kopia z nowszej wersji, data), e2e +4 × 2 silniki (pytanie z trzema odpowiedziami po polsku, kliknięcia „Zapisz jako…”, „Zapisz”, „Otwórz…”, pole autozapisu, przytrzymany Ctrl+S), Rust +6 (`dan_02_*`).
+- Kontrole: lint i prettier, typy (372 pliki, 0 błędów), Vitest 279/279, licencje npm 235, build web, Playwright 86/86 (43 Chromium + 43 WebKit, osobno od kompilacji Rust), cargo fmt, clippy `-D warnings`, cargo test 12/12 (z obejściem `oldnames.lib`).
+- MACIERZ: DAN-02 z W TOKU na ZAIMPL. (podsumowanie etapu 1: 15 ZAIMPL.).
+- Testy ręczne dla właściciela (Tauri, Windows) zmienione względem raportu 1.5: **F3** odpowiedź „Nie” → przy następnym starcie brak pytania, a w `%APPDATA%\io.github.arturmwnuk.tablica\recovery\archive` jest `autosave-….tablica`; po sześciu odmowach zostaje 5 kopii. **F4** zamknięcie okna z kreską → pytanie z przyciskami Zapisz / Nie zapisuj / Anuluj: „Anuluj” zostawia program, „Zapisz” w nowej lekcji otwiera „Zapisz jako” (anulowanie tego okna zostawia program otwarty), „Nie zapisuj” zamyka. **F3b** podmień `recovery\autosave.tablica` na plik tekstowy, uruchom program, odpowiedz „Tak” → komunikat o zachowanej kopii, w `archive` jest `kept-….tablica`. **F5** data w pytaniu o przywrócenie w języku programu.
+
+### 2026-12-02: Decyzje właściciela po weryfikacji kroku 1.5 (P21)
+- Zakres kroku **1.5-poprawka** (dopisany do planu, sekcja 4): zalecenie 1 (testy zakresu D7 1–60 min i ustawienia, e2e pola w pasku, walidacja w `LessonSession.setAutosaveMinutes`), zalecenie 3 (komentarz `breakPlugin('layer-drawing')`), zalecenie 5 (luki testowe), drobne z zalecenia 6. **Zalecenie 2** (ograniczenie ścieżek `lesson_write` / `lesson_read` i ADR) odłożone, ale **przed krokiem 1.13**.
+- Interpretacje z raportu (sekcja 6, zalecenie 4) zamknięte, zapisane jako P21 w planie: (1) **zmieniona** — pytanie przy Nowa, Otwórz i zamknięciu okna ma trzy odpowiedzi Zapisz / Nie zapisuj / Anuluj; „Zapisz” bez pliku otwiera „Zapisz jako”, a anulowanie tego okna anuluje całą operację; teksty tylko przez pliki tłumaczeń (UI-01); (2) **potwierdzona** — przywrócona lekcja zapisuje do pierwotnego pliku; (3) **zmieniona** — „Nie” na pytanie o przywrócenie nie usuwa kopii, tylko przenosi ją do podkatalogu archiwum w katalogu odzyskiwania (zachowanych 5 ostatnich); kopii, których nie udało się odczytać, i kopii z nowszej wersji programu nigdy nie usuwamy automatycznie; (5) **potwierdzona** — samo przesunięcie widoku nie oznacza zmian.
+
 ### 2026-11-23: Weryfikacja kroku 1.5
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`). DAN-01 OK, DAN-02 CZĘŚCIOWO (9 kryteriów OK, 1 CZĘŚCIOWO). Kontrole zielone: lint, typy (371 plików), Vitest 251/251, licencje 235, build, e2e 78/78 w dwóch przebiegach w izolacji (pierwszy przebieg równolegle z kompilacją Rust: 2 awarie przeglądarki WebKit, nie asercje), cargo fmt, clippy, cargo test 6/6, cargo-deny.
 - Braki: DAN-02 K1 bez testu zakresu 1–60 min, pola autozapisu i zapamiętania wartości; `LessonSession.setAutosaveMinutes` nie sprawdza wartości (0 dałoby interwał 0 ms). MACIERZ: DAN-02 z ZAIMPL. na W TOKU do poprawki.

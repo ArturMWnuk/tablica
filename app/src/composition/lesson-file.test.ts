@@ -335,13 +335,13 @@ describe('DAN-01: File commands of the lesson session', () => {
       [7, 7],
       [8, 8],
     ]);
-    // The user refuses to lose the new stroke: nothing happens.
-    platform.confirmAnswers = [false];
+    // The user cancels: nothing happens.
+    platform.changesAnswers = ['cancel'];
     expect(await session.open('/l/a.tablica')).toBe(false);
     expect(platform.questions).toHaveLength(1);
     expect(drawing(board, drawingLayer()).strokes).toHaveLength(1);
     expect(session.path).toBeNull();
-    platform.confirmAnswers = [true];
+    platform.changesAnswers = ['discard'];
     platform.openAnswers = ['/l/a.tablica'];
     expect(await session.open()).toBe(true);
     expect(board.serialize()).toEqual(saved);
@@ -371,7 +371,7 @@ describe('DAN-01: File commands of the lesson session', () => {
     ]);
     const before = board.serialize();
     platform.files.set('/broken.tablica', new TextEncoder().encode('PK not really a zip'));
-    platform.confirmAnswers = [true];
+    platform.changesAnswers = ['discard'];
     expect(await session.open('/broken.tablica')).toBe(false);
     expect(board.notices.list.at(-1)).toMatchObject({
       key: 'notice.fileCorrupt',
@@ -450,10 +450,10 @@ describe('DAN-01: File commands of the lesson session', () => {
       [1, 1],
       [2, 2],
     ]);
-    platform.confirmAnswers = [false];
+    platform.changesAnswers = ['cancel'];
     expect(await session.newLesson()).toBe(false);
     expect(drawing(board, drawingLayer()).strokes).toHaveLength(1);
-    platform.confirmAnswers = [true];
+    platform.changesAnswers = ['discard'];
     expect(await session.newLesson()).toBe(true);
     expect(drawing(board, drawingLayer()).strokes).toEqual([]);
     expect(board.document.layers.map((l) => l.pluginId)).toEqual([
@@ -462,6 +462,133 @@ describe('DAN-01: File commands of the lesson session', () => {
       'layer-drawing',
     ]);
     expect(session.dirty).toBe(false);
+  });
+
+  function drawOne(): void {
+    stroke(board, [
+      [1, 1],
+      [2, 2],
+    ]);
+  }
+
+  it('DAN-01, P21 a: the question has the buttons Save, Don’t save and Cancel from the translations', async () => {
+    await sessionWith();
+    drawOne();
+    platform.changesAnswers = ['cancel'];
+    await session.newLesson();
+    expect(platform.questions).toEqual(['file.saveChangesConfirm{"file":"file.untitled"}']);
+    expect(platform.changesButtons).toEqual([
+      { save: 'file.answerSave', discard: 'file.answerDiscard', cancel: 'file.answerCancel' },
+    ]);
+  });
+
+  it('DAN-01, P21 a: Save on New writes the lesson to its file and then starts a new one', async () => {
+    await sessionWith();
+    drawOne();
+    platform.saveAnswers = ['/l/a.tablica'];
+    await session.save();
+    drawOne();
+    const expected = board.serialize();
+    platform.changesAnswers = ['save'];
+    expect(await session.newLesson()).toBe(true);
+    // Saved in place, without a dialog.
+    expect(platform.saveAnswers).toEqual([]);
+    expect(decodeLesson(platform.files.get('/l/a.tablica')!).document).toEqual(expected);
+    expect(drawing(board, drawingLayer()).strokes).toEqual([]);
+    expect(session.path).toBeNull();
+    expect(session.dirty).toBe(false);
+  });
+
+  it('DAN-01, P21 a: Save on Open for a lesson without a file asks where to save it first', async () => {
+    await sessionWith();
+    drawOne();
+    platform.saveAnswers = ['/l/other.tablica'];
+    await session.save();
+    await session.newLesson();
+    drawOne();
+    const expected = board.serialize();
+    platform.changesAnswers = ['save'];
+    platform.saveAnswers = ['/l/new one'];
+    expect(await session.open('/l/other.tablica')).toBe(true);
+    expect(decodeLesson(platform.files.get('/l/new one.tablica')!).document).toEqual(expected);
+    expect(session.path).toBe('/l/other.tablica');
+    expect(recent).toEqual(['/l/other.tablica', '/l/new one.tablica']);
+  });
+
+  it('DAN-01, P21 a: a cancelled Save as dialog cancels the whole operation', async () => {
+    await sessionWith();
+    drawOne();
+    const before = board.serialize();
+    platform.changesAnswers = ['save', 'save', 'save'];
+    platform.saveAnswers = [null, null, null];
+    platform.files.set('/l/x.tablica', encodeLesson({ document: before, files: new Map() }));
+    expect(await session.newLesson()).toBe(false);
+    expect(await session.open('/l/x.tablica')).toBe(false);
+    expect(await session.close()).toBe(false);
+    expect(board.serialize()).toEqual(before);
+    expect(session.dirty).toBe(true);
+    expect(session.path).toBeNull();
+    expect([...platform.files.keys()]).toEqual(['/l/x.tablica']);
+  });
+
+  it('DAN-01, P21 a: a failed save cancels the operation and keeps the work', async () => {
+    await sessionWith();
+    drawOne();
+    platform.saveAnswers = ['/l/a.tablica'];
+    await session.save();
+    drawOne();
+    const before = board.serialize();
+    platform.failWrites = true;
+    platform.changesAnswers = ['save'];
+    expect(await session.newLesson()).toBe(false);
+    expect(board.notices.list.at(-1)?.key).toBe('notice.fileWriteFailed');
+    expect(board.serialize()).toEqual(before);
+    expect(session.dirty).toBe(true);
+  });
+
+  it('DAN-01, P21 a: Save on closing the window saves and then closes', async () => {
+    await sessionWith();
+    drawOne();
+    platform.changesAnswers = ['save'];
+    platform.saveAnswers = ['/l/closing.tablica'];
+    expect(await session.close()).toBe(true);
+    expect(decodeLesson(platform.files.get('/l/closing.tablica')!).document).toEqual(
+      board.serialize(),
+    );
+    expect(platform.recovery).toBeNull();
+  });
+
+  it('DAN-01, P21 a: Don’t save goes on without writing; no question without changes', async () => {
+    await sessionWith();
+    expect(await session.newLesson()).toBe(true);
+    expect(platform.questions).toEqual([]);
+    drawOne();
+    platform.changesAnswers = ['discard'];
+    expect(await session.close()).toBe(true);
+    expect(platform.files.size).toBe(0);
+  });
+
+  it('DAN-01: entries of the file the program does not use survive Open and Save in the session', async () => {
+    await sessionWith();
+    const extra = new Map([
+      ['assets/photo.png', new Uint8Array([137, 80, 78, 71])],
+      ['future/notes.bin', new Uint8Array([1, 2, 3])],
+    ]);
+    platform.files.set(
+      '/l/with-assets.tablica',
+      encodeLesson({ document: board.serialize(), files: extra }),
+    );
+    expect(await session.open('/l/with-assets.tablica')).toBe(true);
+    drawOne();
+    expect(await session.save()).toBe(true);
+    const saved = decodeLesson(platform.files.get('/l/with-assets.tablica')!);
+    expect(saved.files).toEqual(extra);
+    expect(drawing(board, drawingLayer()).strokes).toHaveLength(1);
+    // New starts without them.
+    await session.newLesson();
+    platform.saveAnswers = ['/l/fresh.tablica'];
+    await session.save();
+    expect(decodeLesson(platform.files.get('/l/fresh.tablica')!).files.size).toBe(0);
   });
 });
 
@@ -544,6 +671,30 @@ describe('DAN-02: autosave', () => {
     expect(platform.recoveryWrites).toBe(2);
   });
 
+  it('DAN-02 K1, D7: the session refuses intervals outside 1–60 whole minutes', async () => {
+    vi.useFakeTimers();
+    await start(5);
+    for (const wrong of [0, -1, 61, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => session.setAutosaveMinutes(wrong)).toThrow(RangeError);
+    }
+    // The previous interval stays in force.
+    expect(session.autosaveMinutes).toBe(5);
+    stroke(board, [
+      [1, 1],
+      [2, 2],
+    ]);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(platform.recoveryWrites).toBe(1);
+    session.setAutosaveMinutes(1);
+    session.setAutosaveMinutes(60);
+    session.setAutosaveMinutes(null);
+    expect(session.autosaveMinutes).toBeNull();
+    session.dispose();
+    await expect(start(0)).rejects.toThrow(RangeError);
+    await start(60);
+    expect(session.autosaveMinutes).toBe(60);
+  });
+
   it('DAN-02 K2, P5: the autosave writes a separate copy; the lesson file changes only on Save', async () => {
     vi.useFakeTimers();
     await start(2);
@@ -591,19 +742,21 @@ describe('DAN-02: autosave', () => {
     expect(session.dirty).toBe(false);
   });
 
-  it('DAN-02 K3: refusing the restore removes the copy; a proper close leaves none', async () => {
+  it('DAN-02 K3, P21 b: refusing the restore moves the copy to the archive; a proper close leaves none', async () => {
     await start(null);
     stroke(board, [
       [1, 1],
       [2, 2],
     ]);
     await session.autosave();
-    const copy = platform.recovery;
+    const copy = platform.recovery!;
     session.dispose();
     await start(null, copy);
     platform.confirmAnswers = [false];
     expect(await session.start()).toBe(false);
     expect(platform.recovery).toBeNull();
+    // Not removed: archived as a refused copy (the 5 newest are kept).
+    expect(platform.archived).toEqual([{ ...copy, kept: false }]);
     expect(board.document.layers.every((l) => l.status === 'ready')).toBe(true);
     // Nothing to restore: no question at all.
     expect(await session.start()).toBe(false);
@@ -614,24 +767,79 @@ describe('DAN-02: autosave', () => {
       [2, 2],
     ]);
     await session.autosave();
-    platform.confirmAnswers = [false];
+    platform.changesAnswers = ['cancel'];
     expect(await session.close()).toBe(false);
     expect(platform.recovery).not.toBeNull();
-    platform.confirmAnswers = [true];
+    platform.changesAnswers = ['discard'];
     expect(await session.close()).toBe(true);
     expect(platform.recovery).toBeNull();
+    expect(platform.archived).toHaveLength(1);
   });
 
-  it('DAN-02 K3: a damaged autosave copy gives a message and the empty lesson stays', async () => {
-    await start(null, {
+  it('DAN-02 K3, P21 b: a damaged autosave copy gives a message and is kept, never removed', async () => {
+    const damaged = {
       bytes: new Uint8Array([1, 2, 3]),
       info: { path: '/l.tablica', savedAt: '2026-11-21T09:00:00Z' },
-    });
+    };
+    await start(null, damaged);
     platform.confirmAnswers = [true];
     expect(await session.start()).toBe(false);
-    expect(board.notices.list.at(-1)?.key).toBe('notice.recoveryFailed');
+    expect(board.notices.list.at(-1)).toMatchObject({
+      key: 'notice.recoveryFailed',
+      params: { file: 'l.tablica' },
+    });
+    // Moved out of the way of the next autosave and marked as kept.
     expect(platform.recovery).toBeNull();
+    expect(platform.archived).toEqual([{ ...damaged, kept: true }]);
     expect(board.document.layers).toHaveLength(3);
+  });
+
+  it('DAN-02 K3, P21 b: an autosave copy from a newer program is kept with its own message', async () => {
+    const { strToU8, zipSync } = await import('fflate');
+    const newer = {
+      bytes: zipSync({
+        'manifest.json': strToU8('{"format":"tablica","formatVersion":2}'),
+        'document.json': strToU8('{"schemaVersion":5,"layers":[]}'),
+      }),
+      info: { path: null, savedAt: '2026-11-21T09:00:00Z' },
+    };
+    await start(null, newer);
+    platform.confirmAnswers = [true];
+    expect(await session.start()).toBe(false);
+    expect(board.notices.list.at(-1)).toMatchObject({
+      key: 'notice.recoveryNewer',
+      params: { file: 'file.untitled' },
+    });
+    expect(platform.archived).toEqual([{ ...newer, kept: true }]);
+  });
+
+  it('DAN-02 K3, UI-01: the restore question shows the time in the language of the program', async () => {
+    const copy = {
+      bytes: encodeLesson({ document: newLessonDocument(), files: new Map() }),
+      info: { path: '/l/Ułamki.tablica', savedAt: '2026-11-21T09:30:00Z' },
+    };
+    platform = new MemoryPlatform();
+    platform.recovery = copy;
+    board = createTestBoard(sources, newLessonDocument());
+    await board.loadLayers();
+    const seen: Date[] = [];
+    session = new LessonSession({
+      board,
+      platform,
+      newDocument: newLessonDocument,
+      translate: (key, params) => `${key}${params ? JSON.stringify(params) : ''}`,
+      autosaveMinutes: null,
+      formatTime: (date) => {
+        seen.push(date);
+        return 'LOCAL-TIME';
+      },
+    });
+    platform.confirmAnswers = [false];
+    await session.start();
+    expect(seen.map((d) => d.toISOString())).toEqual(['2026-11-21T09:30:00.000Z']);
+    expect(platform.questions[0]).toBe(
+      'file.restoreConfirm{"file":"Ułamki.tablica","when":"LOCAL-TIME"}',
+    );
   });
 
   it('DAN-02: a failed autosave gives a message and is tried again at the next tick', async () => {

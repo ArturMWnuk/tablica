@@ -5,7 +5,12 @@ import type { TranslationParams } from '@tablica/plugin-api';
 import type { Board } from '../core/board';
 import type { SerializedDocument } from '../core/document';
 import { Emitter } from '../core/emitter';
-import { DEFAULT_AUTOSAVE_MINUTES, MAX_RECENT_FILES, withRecent } from '../settings/recent-files';
+import {
+  DEFAULT_AUTOSAVE_MINUTES,
+  isAutosaveMinutes,
+  MAX_RECENT_FILES,
+  withRecent,
+} from '../settings/recent-files';
 import { fileName, LESSON_EXTENSION, type LessonPlatform } from './platform';
 
 /** The file format module is loaded on the first save or open (NF-03). */
@@ -23,6 +28,16 @@ export interface LessonSessionOptions {
   /** Autosave interval in minutes (DAN-02 K1, D7); null switches the autosave off. */
   readonly autosaveMinutes?: number | null;
   readonly now?: () => Date;
+  /** Date and time in the language of the program (UI-01), for the restore question. */
+  readonly formatTime?: (date: Date) => string;
+}
+
+/** DAN-02 K1, D7: the interval must be a whole number of minutes from 1 to 60, or null (off). */
+function checkedMinutes(minutes: number | null): number | null {
+  if (!isAutosaveMinutes(minutes)) {
+    throw new RangeError(`Autosave interval out of range: ${String(minutes)}`);
+  }
+  return minutes;
 }
 
 /** Notice keys about files; they are not about a layer, so no plugin is named. */
@@ -55,8 +70,9 @@ export class LessonSession {
     this.recent = [...(options.recentFiles ?? [])].slice(0, MAX_RECENT_FILES);
     this.savedRevision = this.board.revision;
     this.autosavedRevision = this.board.revision;
-    this.minutes =
-      options.autosaveMinutes === undefined ? DEFAULT_AUTOSAVE_MINUTES : options.autosaveMinutes;
+    this.minutes = checkedMinutes(
+      options.autosaveMinutes === undefined ? DEFAULT_AUTOSAVE_MINUTES : options.autosaveMinutes,
+    );
     const notify = () => this.changed.emit();
     this.unsubscribe = [
       this.board.history.changed.subscribe(notify),
@@ -101,7 +117,8 @@ export class LessonSession {
   /**
    * DAN-02 K3: called at start. If the previous session did not close properly, its autosave copy
    * is still in the recovery folder and the user is offered to restore it. Returns true when the
-   * lesson was restored.
+   * lesson was restored. A refused copy goes to the archive (P21 b); a copy that cannot be read
+   * goes there as a kept copy, never removed automatically.
    */
   start(): Promise<boolean> {
     return this.run(async () => {
@@ -113,10 +130,10 @@ export class LessonSession {
         return false;
       }
       if (!info) return false;
-      const when = info.savedAt ? new Date(info.savedAt).toLocaleString() : '';
+      const when = info.savedAt ? this.formatTime(new Date(info.savedAt)) : '';
       const name = info.path ? fileName(info.path) : this.t('file.untitled');
       if (!(await this.platform.confirm(this.t('file.restoreConfirm', { file: name, when })))) {
-        await this.clearRecovery();
+        await this.archiveRecovery(false);
         return false;
       }
       try {
@@ -124,8 +141,16 @@ export class LessonSession {
         const content = decodeLesson(await this.platform.readRecovery());
         await this.load(content.document, content.files, info.path);
       } catch (error) {
-        this.fail(error, 'notice.recoveryFailed', name);
-        await this.clearRecovery();
+        console.error('Restoring the recovery copy failed', error);
+        const newer = error instanceof Error && (error as { kind?: string }).kind === 'newer';
+        this.board.notices.add(
+          newer ? 'notice.recoveryNewer' : 'notice.recoveryFailed',
+          NO_PLUGIN,
+          {
+            file: name,
+          },
+        );
+        await this.archiveRecovery(true);
         return false;
       }
       // The copy stays until the lesson is saved or closed: it is still the only copy of the work.
@@ -135,10 +160,30 @@ export class LessonSession {
     });
   }
 
-  /** Asks before throwing away unsaved changes; true when the caller may go on. */
-  private async mayDiscard(): Promise<boolean> {
+  private formatTime(date: Date): string {
+    if (Number.isNaN(date.getTime())) return '';
+    return this.options.formatTime ? this.options.formatTime(date) : date.toLocaleString();
+  }
+
+  /**
+   * P21 a: before New, Open or closing, unsaved changes are asked about with three answers.
+   * Save stores the lesson (Save as for a lesson without a file) and lets the caller go on;
+   * a cancelled Save as dialog or a failed write cancels the whole operation, as Cancel does.
+   * Returns true when the caller may go on.
+   */
+  private async settleChanges(): Promise<boolean> {
     if (!this.dirty) return true;
-    return this.platform.confirm(this.t('file.discardConfirm', { file: this.title }));
+    const answer = await this.platform.askSaveChanges(
+      this.t('file.saveChangesConfirm', { file: this.title }),
+      {
+        save: this.t('file.answerSave'),
+        discard: this.t('file.answerDiscard'),
+        cancel: this.t('file.answerCancel'),
+      },
+    );
+    if (answer === 'discard') return true;
+    if (answer === 'save') return this.saveTo(this.currentPath);
+    return false;
   }
 
   private async load(
@@ -158,7 +203,7 @@ export class LessonSession {
   /** DAN-01 K4: New (Ctrl+N). */
   newLesson(): Promise<boolean> {
     return this.run(async () => {
-      if (!(await this.mayDiscard())) return false;
+      if (!(await this.settleChanges())) return false;
       await this.load(this.options.newDocument(), new Map(), null);
       await this.clearRecovery();
       return true;
@@ -168,7 +213,7 @@ export class LessonSession {
   /** DAN-01 K4: Open (Ctrl+O) or a file from Recent files (`path`). */
   open(path?: string): Promise<boolean> {
     return this.run(async () => {
-      if (!(await this.mayDiscard())) return false;
+      if (!(await this.settleChanges())) return false;
       const target = path ?? (await this.platform.chooseOpenPath());
       if (target === null) return false;
       let bytes: Uint8Array;
@@ -238,9 +283,12 @@ export class LessonSession {
     return encodeLesson({ document: this.board.serialize(), files: this.files });
   }
 
-  /** DAN-02 K1, D7: sets the autosave interval in minutes; null switches the autosave off. */
+  /**
+   * DAN-02 K1, D7: sets the autosave interval in whole minutes from 1 to 60; null switches the
+   * autosave off. Other values are refused with a RangeError (the settings bar clamps its field).
+   */
   setAutosaveMinutes(minutes: number | null): void {
-    this.minutes = minutes;
+    this.minutes = checkedMinutes(minutes);
     this.schedule();
     this.changed.emit();
   }
@@ -279,7 +327,7 @@ export class LessonSession {
    */
   close(): Promise<boolean> {
     return this.run(async () => {
-      if (!(await this.mayDiscard())) return false;
+      if (!(await this.settleChanges())) return false;
       await this.clearRecovery();
       this.dispose();
       return true;
@@ -304,6 +352,14 @@ export class LessonSession {
       await this.platform.clearRecovery();
     } catch (error) {
       console.error('Removing the recovery copy failed', error);
+    }
+  }
+
+  private async archiveRecovery(kept: boolean): Promise<void> {
+    try {
+      await this.platform.archiveRecovery(kept);
+    } catch (error) {
+      console.error('Archiving the recovery copy failed', error);
     }
   }
 

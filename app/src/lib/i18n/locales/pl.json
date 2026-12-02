@@ -29,7 +29,10 @@
     "untitled": "Lekcja bez nazwy",
     "unsaved": "Niezapisane zmiany",
     "filterName": "Lekcja Tablicy",
-    "discardConfirm": "Lekcja „{file}” ma niezapisane zmiany. Czy odrzucić te zmiany?",
+    "saveChangesConfirm": "Lekcja „{file}” ma niezapisane zmiany. Czy zapisać te zmiany?",
+    "answerSave": "Zapisz",
+    "answerDiscard": "Nie zapisuj",
+    "answerCancel": "Anuluj",
     "restoreConfirm": "Poprzednia sesja nie została prawidłowo zamknięta. Czy przywrócić autozapis lekcji „{file}” ({when})?"
   },
   "tools": {
@@ -91,6 +94,7 @@
     "fileReadFailed": "Nie można odczytać pliku „{file}”. Sprawdź, czy plik nadal istnieje.",
     "fileWriteFailed": "Nie udało się zapisać pliku „{file}”. Poprzednia wersja pliku pozostała bez zmian.",
     "autosaveFailed": "Autozapis lekcji „{file}” nie powiódł się.",
-    "recoveryFailed": "Nie można przywrócić autozapisu lekcji „{file}”: kopia jest uszkodzona."
+    "recoveryFailed": "Nie można przywrócić autozapisu lekcji „{file}”: kopia jest uszkodzona. Kopia została zachowana w archiwum katalogu odzyskiwania.",
+    "recoveryNewer": "Autozapis lekcji „{file}” pochodzi z nowszej wersji programu i nie można go przywrócić. Kopia została zachowana w archiwum katalogu odzyskiwania."
   }
 }

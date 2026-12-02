@@ -29,7 +29,10 @@
     "untitled": "Untitled lesson",
     "unsaved": "Unsaved changes",
     "filterName": "Tablica lesson",
-    "discardConfirm": "The lesson “{file}” has unsaved changes. Discard these changes?",
+    "saveChangesConfirm": "The lesson “{file}” has unsaved changes. Do you want to save them?",
+    "answerSave": "Save",
+    "answerDiscard": "Don't save",
+    "answerCancel": "Cancel",
     "restoreConfirm": "The previous session was not closed properly. Restore the autosave of the lesson “{file}” ({when})?"
   },
   "tools": {
@@ -91,6 +94,7 @@
     "fileReadFailed": "The file “{file}” cannot be read. Check that the file still exists.",
     "fileWriteFailed": "The file “{file}” could not be saved. The previous version of the file was left unchanged.",
     "autosaveFailed": "The autosave of the lesson “{file}” failed.",
-    "recoveryFailed": "The autosave of the lesson “{file}” cannot be restored: the copy is damaged."
+    "recoveryFailed": "The autosave of the lesson “{file}” cannot be restored: the copy is damaged. The copy has been kept in the archive of the recovery folder.",
+    "recoveryNewer": "The autosave of the lesson “{file}” was written by a newer version of the program and cannot be restored. The copy has been kept in the archive of the recovery folder."
   }
 }

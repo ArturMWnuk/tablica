@@ -36,6 +36,8 @@ const session = new LessonSession({
   recentFiles: loadRecentFiles(),
   saveRecentFiles,
   autosaveMinutes: loadAutosaveMinutes(),
+  // UI-01: the time in the restore question follows the language of the program.
+  formatTime: (date) => date.toLocaleString(i18n.locale),
 });
 
 void board
@@ -58,7 +60,8 @@ if ('__TAURI_INTERNALS__' in globalThis) {
 const diagnostics: Record<string, unknown> = { latency: board.input.latency };
 // Development builds only: makes a plugin fail on demand, for the manual test of the recovery of
 // broken layers (Q4, WAR-06 K3, P17 b). Example in the developer console:
-// tablicaDiagnostics.breakPlugin('tablica.layer-drawing')
+// tablicaDiagnostics.breakPlugin('layer-drawing')
+// (the plugin id from its manifest, without any prefix).
 if (import.meta.env.DEV) {
   diagnostics['breakPlugin'] = (pluginId: string) =>
     board.breakPlugin(pluginId, new Error('Failure triggered for a test (tablicaDiagnostics)'));

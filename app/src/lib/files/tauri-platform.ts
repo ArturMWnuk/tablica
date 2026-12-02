@@ -2,8 +2,9 @@
 // commands of the Rust core (`src-tauri/src/files.rs`). Bytes travel as raw IPC bodies; paths go in
 // URI-encoded headers, because they may contain Polish letters.
 import { invoke } from '@tauri-apps/api/core';
-import { ask, open, save } from '@tauri-apps/plugin-dialog';
+import { ask, message as dialogMessage, open, save } from '@tauri-apps/plugin-dialog';
 import {
+  type ChangesButtons,
   LESSON_EXTENSION,
   type LessonPlatform,
   parseRecoveryInfo,
@@ -36,6 +37,17 @@ export function createTauriPlatform(filterName: () => string): LessonPlatform {
     async confirm(message) {
       return ask(message, { kind: 'warning' });
     },
+    async askSaveChanges(message, buttons: ChangesButtons) {
+      const answer = await dialogMessage(message, {
+        kind: 'warning',
+        buttons: { yes: buttons.save, no: buttons.discard, cancel: buttons.cancel },
+      });
+      // With custom buttons the dialog returns the text of the chosen one; some systems return
+      // the default names instead.
+      if (answer === buttons.save || answer === 'Yes') return 'save';
+      if (answer === buttons.discard || answer === 'No') return 'discard';
+      return 'cancel';
+    },
     async writeRecovery(bytes, info: RecoveryInfo) {
       await invoke('recovery_write', bytes, {
         headers: { meta: encodeURIComponent(JSON.stringify(info)) },
@@ -50,6 +62,9 @@ export function createTauriPlatform(filterName: () => string): LessonPlatform {
     },
     async clearRecovery() {
       await invoke('recovery_clear');
+    },
+    async archiveRecovery(kept) {
+      await invoke('recovery_archive', { kept });
     },
   };
 }

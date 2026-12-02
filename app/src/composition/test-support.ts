@@ -3,7 +3,12 @@ import type { PluginManifest } from '@tablica/plugin-api';
 import { Board } from '../lib/core/board';
 import type { SerializedDocument, SerializedLayer } from '../lib/core/document';
 import type { PluginSource } from '../lib/core/plugin-manager';
-import type { LessonPlatform, RecoveryInfo } from '../lib/files/platform';
+import type {
+  ChangesAnswer,
+  ChangesButtons,
+  LessonPlatform,
+  RecoveryInfo,
+} from '../lib/files/platform';
 import { coreCatalogs } from '../lib/i18n/catalogs';
 import { addNamespaceIfFree, type Catalogs, type Locale, translate } from '../lib/i18n/core';
 
@@ -45,9 +50,15 @@ export class MemoryPlatform implements LessonPlatform {
   openAnswers: Array<string | null> = [];
   saveAnswers: Array<string | null> = [];
   confirmAnswers: boolean[] = [];
+  /** Answers to the Save / Don't save / Cancel question (P21 a); none left means "cancel". */
+  changesAnswers: ChangesAnswer[] = [];
+  /** Buttons of every Save / Don't save / Cancel question asked. */
+  readonly changesButtons: ChangesButtons[] = [];
   failWrites = false;
   recovery: { bytes: Uint8Array; info: RecoveryInfo } | null = null;
   recoveryWrites = 0;
+  /** Copies moved to the archive (P21 b), oldest first. */
+  readonly archived: Array<{ bytes: Uint8Array; info: RecoveryInfo; kept: boolean }> = [];
 
   chooseOpenPath(): Promise<string | null> {
     return Promise.resolve(this.openAnswers.shift() ?? null);
@@ -71,6 +82,18 @@ export class MemoryPlatform implements LessonPlatform {
   confirm(message: string): Promise<boolean> {
     this.questions.push(message);
     return Promise.resolve(this.confirmAnswers.shift() ?? false);
+  }
+
+  askSaveChanges(message: string, buttons: ChangesButtons): Promise<ChangesAnswer> {
+    this.questions.push(message);
+    this.changesButtons.push(buttons);
+    return Promise.resolve(this.changesAnswers.shift() ?? 'cancel');
+  }
+
+  archiveRecovery(kept: boolean): Promise<void> {
+    if (this.recovery) this.archived.push({ ...this.recovery, kept });
+    this.recovery = null;
+    return Promise.resolve();
   }
 
   writeRecovery(bytes: Uint8Array, info: RecoveryInfo): Promise<void> {

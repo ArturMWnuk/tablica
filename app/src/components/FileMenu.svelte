@@ -50,6 +50,8 @@
     const command = commands.find((item) => matchesKeys(event, item.keys));
     if (!command) return;
     event.preventDefault();
+    // A held key repeats the event; the command runs once per press.
+    if (event.repeat) return;
     run(command.action);
   }
 

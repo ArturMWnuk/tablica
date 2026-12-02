@@ -21,6 +21,7 @@ pub fn run() {
             files::recovery_meta,
             files::recovery_read,
             files::recovery_clear,
+            files::recovery_archive,
         ])
         .run(context())
         .expect("error while running Tablica");
