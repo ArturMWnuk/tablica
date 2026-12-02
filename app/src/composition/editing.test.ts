@@ -870,3 +870,163 @@ describe('WAR-06: scaling a selection leaves background and media unchanged (K1)
     expect({ bg: layers('bg'), media: layers('media') }).toEqual(before);
   });
 });
+
+describe('WAR-06: a new lesson and changes of layers end the work of the tool (1.6-poprawka-2)', () => {
+  it('WAR-06: a selection does not survive opening a lesson with the same layer identifiers', async () => {
+    const board = await editingBoard();
+    penLine(board, [10, 10], [100, 10]);
+    penLine(board, [10, 100], [100, 100]);
+    const saved = board.serialize();
+    board.tools.setActive(TOOL.select);
+    click(board, 50, 10);
+    await board.openDocument(structuredClone(saved));
+    const before = JSON.stringify(board.serialize());
+    key(board, 'Delete');
+    panel(board, 'selection')
+      .querySelector<HTMLButtonElement>('[data-testid="drawing-delete-selection"]')
+      ?.click();
+    expect(JSON.stringify(board.serialize())).toBe(before);
+    expect(data(board).strokes).toHaveLength(2);
+    expect(board.history.canUndo).toBe(false);
+  });
+
+  it('WAR-06: a text being typed ends when another lesson is opened; nothing reaches the new one', async () => {
+    const board = await editingBoard();
+    const saved = board.serialize();
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    const field = editor();
+    if (!field) throw new Error('No editor');
+    field.value = 'Stara lekcja';
+    await board.openDocument(structuredClone(saved));
+    expect(editor()).toBeNull();
+    expect(data(board).texts).toEqual([]);
+    expect(board.history.canUndo).toBe(false);
+  });
+
+  it('WAR-06: a layer handle kept from a replaced lesson changes nothing', async () => {
+    let handle: { execute: (command: unknown) => void } | undefined;
+    const tool: ToolDefinition<null> = {
+      id: 'keeper',
+      labelKey: 'keeper',
+      onPointer: (_event, layer) => {
+        handle = layer as never;
+      },
+    };
+    const plugin = defineLayerPlugin<null>({
+      schemaVersion: 1,
+      createData: () => null,
+      serialize: () => null,
+      deserialize: () => null,
+      activate: (context) => context.registerTool(tool),
+      mountLayer: () => ({ render: () => undefined }),
+    });
+    const manifest = {
+      id: 'keeper',
+      version: '1.0.0',
+      apiVersion: '1.2.0',
+      translations: { pl: { name: 'K', description: 'K.' }, en: { name: 'K', description: 'K.' } },
+    };
+    const lesson = documentOf(layerOf('keeper', 'k'));
+    const board = createTestBoard(
+      [{ manifest, load: () => Promise.resolve({ default: plugin }) }],
+      structuredClone(lesson),
+    );
+    await board.loadLayers();
+    board.tools.setActive('keeper/keeper');
+    board.dispatchPointer({
+      phase: 'down',
+      world: { x: 0, y: 0 },
+      screen: { x: 0, y: 0 },
+      pointerType: 'mouse',
+      pressure: 0.5,
+      tilt: 0,
+      buttons: 1,
+      predicted: [],
+      shiftKey: false,
+    });
+    await board.openDocument(structuredClone(lesson));
+    const apply = vi.fn();
+    handle?.execute({ apply, revert: () => undefined });
+    expect(apply).not.toHaveBeenCalled();
+    expect(board.history.canUndo).toBe(false);
+  });
+
+  it('RYS-13: a text being typed is undone before the layer added after it', async () => {
+    const board = await editingBoard();
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    const field = editor();
+    if (!field) throw new Error('No editor');
+    field.value = 'Przed warstwą';
+    const added = await board.addLayer('layer-drawing');
+    expect(data(board).texts.map(({ text }) => text)).toEqual(['Przed warstwą']);
+    // The newest step is the addition: undo removes the layer first, then the text.
+    board.undo();
+    expect(board.document.getLayer(added)).toBeUndefined();
+    expect(data(board).texts).toHaveLength(1);
+    board.undo();
+    expect(data(board).texts).toEqual([]);
+  });
+
+  it('RYS-13: a text being typed on a removed layer comes back when the removal is undone', async () => {
+    const board = await editingBoard();
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    const field = editor();
+    if (!field) throw new Error('No editor');
+    field.value = 'Na usuniętej';
+    expect(board.removeLayer('d')).toBe(true);
+    expect(editor()).toBeNull();
+    board.undo();
+    expect(data(board).texts.map(({ text }) => text)).toEqual(['Na usuniętej']);
+  });
+});
+
+describe('RYS-04, RYS-14: tolerance from the drawn outline at full pressure (1.6-poprawka-2)', () => {
+  function pressedLine(board: Board): void {
+    board.tools.setActive(TOOL.pen);
+    const pen = (x: number, y: number, buttons = 1): InputPointerEvent => ({
+      ...mouse(x, y),
+      pointerId: 4,
+      pointerType: 'pen',
+      pressure: buttons ? 1 : 0,
+      buttons,
+    });
+    board.input.pointerDown(pen(10, 100));
+    board.input.pointerMove(pen(200, 100));
+    board.input.pointerUp(pen(200, 100, 0));
+  }
+
+  it('RYS-14: a click selects a stroke drawn with full pressure 8 px from its visible edge', async () => {
+    const board = await editingBoard();
+    pressedLine(board);
+    board.tools.setActive(TOOL.select);
+    // Half width at pressure 1: 4 × 1.6 / 2 = 3.2; 3.2 + 8 = 11.2.
+    click(board, 100, 100 + 11.5);
+    expect(key(board, 'Delete')).toBe(true);
+    expect(data(board).strokes).toHaveLength(1);
+    click(board, 100, 100 + 11);
+    key(board, 'Delete');
+    expect(data(board).strokes).toHaveLength(0);
+  });
+
+  it('RYS-04: the fragment eraser reaches a stroke drawn with full pressure from its visible edge', async () => {
+    const board = await editingBoard();
+    pressedLine(board);
+    board.tools.setActive(TOOL.eraser);
+    setEraser(board, 'fragment', 8);
+    // Eraser radius 4 + half width 3.2 = 7.2 from the centre line.
+    drag(board, [
+      [100, 100 + 7.5],
+      [110, 100 + 7.5],
+    ]);
+    expect(data(board).strokes).toHaveLength(1);
+    expect(board.history.entries).toHaveLength(1);
+    drag(board, [
+      [100, 100 + 7],
+      [110, 100 + 7],
+    ]);
+    expect(data(board).strokes).toHaveLength(2);
+  });
+});

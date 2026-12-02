@@ -196,12 +196,15 @@ export class Board {
     this.document.changed.subscribe(() => this.followToolLayer());
   }
 
-  /** Layer the active tool works on (active layer of its type). */
-  private toolLayer: string | undefined;
+  /**
+   * Layer the active tool works on (active layer of its type). The record itself, not its
+   * identifier: a lesson opened again has new records with the same identifiers.
+   */
+  private toolLayer: LayerRecord | undefined;
 
-  private currentToolLayer(): string | undefined {
+  private currentToolLayer(): LayerRecord | undefined {
     const tool = this.tools.active;
-    return tool ? this.document.activeLayerOf(tool.pluginId)?.id : undefined;
+    return tool ? this.document.activeLayerOf(tool.pluginId) : undefined;
   }
 
   private followToolLayer(): void {
@@ -226,7 +229,13 @@ export class Board {
    */
   private finishToolOn(layerId: string): void {
     const tool = this.tools.active;
-    if (tool && this.currentToolLayer() === layerId) this.deactivateTool(tool);
+    if (tool && this.currentToolLayer()?.id === layerId) this.deactivateTool(tool);
+  }
+
+  /** The active tool finishes its work (before a change of the lesson or of its layers). */
+  private finishTool(): void {
+    const tool = this.tools.active;
+    if (tool) this.deactivateTool(tool);
   }
 
   /**
@@ -242,6 +251,8 @@ export class Board {
    * layers, the view and an empty history. Plugins stay loaded; the new layers are prepared.
    */
   async openDocument(serialized: SerializedDocument): Promise<void> {
+    // WAR-06 K2: a selection or a text of the previous lesson ends before the layers change.
+    this.finishTool();
     this.history.clear();
     this.document.reset(serialized);
     this.setView(serialized);
@@ -271,6 +282,9 @@ export class Board {
   async addLayer(pluginId: string, index = this.document.layers.length): Promise<string> {
     const record = this.document.createLayer(pluginId);
     const at = Math.max(0, Math.min(Math.trunc(index), this.document.layers.length));
+    // The new layer becomes the layer of the active tool of its type: the tool finishes first,
+    // so its last step comes before the addition in the history.
+    if (this.tools.active?.pluginId === pluginId) this.finishTool();
     this.history.execute(new LayerStructureEntry(this.document, record, at, 'add'));
     this.document.setActiveLayer(record.id);
     await this.prepareLayer(record);
@@ -285,6 +299,8 @@ export class Board {
     const record = this.document.getLayer(layerId);
     if (!record) throw new Error(`Unknown layer ${layerId}`);
     if (!this.canRemoveLayer(layerId)) return false;
+    // A text being typed on the layer is stored first, so undoing the removal brings it back.
+    this.finishToolOn(layerId);
     const index = this.document.indexOf(layerId);
     this.history.execute(new LayerStructureEntry(this.document, record, index, 'remove'));
     return true;
@@ -371,7 +387,12 @@ export class Board {
       get data() {
         return opaque(record.data);
       },
-      execute: (command) => this.execute(record.id, command),
+      execute: (command) => {
+        // WAR-06 K2: a handle kept from a layer that left the document (removed, or the lesson was
+        // replaced, maybe by one with the same identifiers) changes nothing.
+        if (this.document.getLayer(record.id) !== record) return;
+        this.execute(record.id, command);
+      },
     };
   }
 

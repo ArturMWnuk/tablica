@@ -620,6 +620,12 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   3. Tolerancja gumki i zaznaczania liczona od największej grubości obrysu kreski (nacisk, nachylenie), nie od nominalnej (zalecenie 4).
   4. Testy: dwie warstwy rysunkowe, zaznaczenie na pierwszej, zmiana aktywnej, Delete i przycisk → bez zmian; tekst przy blokadzie i ukryciu; skalowanie w teście WAR-06 K1; błąd w `deactivate()` oznacza wtyczkę jako uszkodzoną; wywołanie haka w rejestrze; tolerancja przy nacisku 1,0. Literówka w `e2e/editing.spec.ts` i nieaktualna notatka WEJ-02 w MACIERZ.
   - Poza zakresem: P22 (decyzja właściciela), drugi przycisk boczny rysika (przy R11), kanał śladu lasera dla dwóch okien (krok 1.12).
+### Krok 1.6-poprawka-2: Zaznaczanie przy wymianie lekcji i zmianach struktury
+- **ID:** WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia 1–4 z raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`). Zgoda właściciela 2026-12-02.
+- **Zakres prac:**
+  1. Rdzeń śledzi warstwę aktywnego narzędzia jako rekord, nie identyfikator; `openDocument` kończy pracę narzędzia przed wymianą lekcji; polecenie wykonane przez uchwyt warstwy, która nie jest już w dokumencie (np. ta sama lekcja otwarta ponownie), nie ma skutku.
+  2. Dodanie warstwy typu narzędzia i usunięcie warstwy, na której narzędzie pracuje, najpierw kończą jego pracę: tekst trafia do historii przed zmianą struktury, więc cofanie idzie w kolejności czynności, a cofnięcie usunięcia przywraca warstwę z tekstem.
+  3. Testy: ponowne otwarcie lekcji o tych samych identyfikatorach warstw (Delete bez skutku), stary uchwyt bez skutku, strażnik `deleteSelected` (test jednostkowy), tolerancja przy nacisku 1,0 dla zaznaczania i gumki fragmentu, kolejność cofania tekstu i dodania warstwy, tekst przy usunięciu warstwy.
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11.
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa.

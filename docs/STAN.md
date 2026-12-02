@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka UKOŃCZONY (WARUNKOWO); proponowany 1.6-poprawka-2; potem 1.7; 1.1 W TOKU (Linux i Android czekają na P12) |
+| Bieżący krok | 1.6-poprawka-2 UKOŃCZONY (czeka na weryfikację); potem 1.7; 1.1 W TOKU (Linux i Android czekają na P12) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -42,6 +42,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | 2c92cda |
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
+| 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -52,7 +53,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: zgoda na krok 1.6-poprawka-2 (zalecenia raportu 1.6-poprawka). Właściciel: potwierdzić interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-2`. Właściciel: potwierdzić interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
 2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
 3. Potem `/realizuj-krok 1.7`.
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -71,6 +72,13 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Krok 1.6-poprawka-2 — zaznaczanie przy wymianie lekcji i zmianach struktury
+- Zgoda właściciela (zalecenia 1–4 raportu 1.6-poprawka); krok dopisany do planu i tabeli kroków.
+- WAR-06 K2: rdzeń śledzi warstwę aktywnego narzędzia jako rekord (lekcja otwarta ponownie ma nowe rekordy o tych samych identyfikatorach); `openDocument` najpierw kończy pracę narzędzia; uchwyt warstwy, której rekordu nie ma już w dokumencie, ignoruje polecenia (opis `LayerHandle.execute` uzupełniony, typy API bez zmian).
+- Dodanie warstwy typu aktywnego narzędzia i usunięcie warstwy, na której narzędzie pracuje, najpierw kończą jego pracę: tekst trafia do historii przed zmianą struktury (pierwsze Ctrl+Z cofa dodanie warstwy, drugie tekst; cofnięcie usunięcia przywraca warstwę z tekstem). Odpowiada to testom ręcznym H17 i H19 raportu 1.6-poprawka.
+- Testy: Vitest +8 (`editing.test.ts`: ponowne otwarcie lekcji o tych samych identyfikatorach, tekst przy otwarciu innej lekcji, stary uchwyt bez skutku, kolejność cofania tekstu i dodania warstwy, tekst przy usunięciu warstwy, tolerancja przy nacisku 1,0 dla zaznaczania i gumki fragmentu; `selection.test.ts`: strażnik aktywnej warstwy w `deleteSelected` niezależny od `deactivate`).
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 335/335, licencje 235, build web, Playwright 102/102, cargo fmt, clippy, cargo test 12/12.
+- MACIERZ: WAR-06 ZAIMPL. (etap 1: 20 ZAIMPL.). Bez zmian: P22, drugi przycisk boczny rysika (R11), kanał śladu lasera (krok 1.12), WAR-06 K1 z prawdziwymi danymi tła i multimediów (kroki 1.8, 1.9).
 ### 2026-12-02: Weryfikacja kroku 1.6-poprawka
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`). OK: RYS-03, RYS-04, RYS-13, WEJ-05; CZĘŚCIOWO: WAR-06 (K2); ODSTĘPSTWO (P22): RYS-12, RYS-14. Kontrole zielone: lint, typy (380), Vitest 327/327, licencje 235, build, e2e 102/102, cargo fmt, clippy, cargo test 12/12. Bez regresji kryteriów kroku 1.6; API 1.2.0 zgodne wstecz.
 - Brak: zaznaczenie przeżywa otwarcie lekcji o tych samych identyfikatorach warstw (rdzeń w `followToolLayer` porównuje tylko identyfikator); Delete nadpisuje wtedy warstwę nowej lekcji starą zawartością (Ctrl+Z przywraca). MACIERZ: WAR-06 z ZAIMPL. na W TOKU (etap 1: 19 ZAIMPL.).
