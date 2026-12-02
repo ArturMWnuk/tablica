@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android czekają na P12) |
+| Bieżący krok | 1.6-poprawka UKOŃCZONY (czeka na weryfikację); potem 1.7; 1.1 W TOKU (Linux i Android czekają na P12) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -41,6 +41,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
 | 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | 2c92cda |
+| 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -51,7 +52,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: zgoda na krok 1.6-poprawka (WAR-06 K2: zaznaczenie działa tylko na aktywnej warstwie; raport 1.6, sekcja 8) i decyzja w sprawie interpretacji z dziennika kroku 1.6.
+1. `/weryfikuj-etap 1 krok 1.6-poprawka`. Właściciel: potwierdzić interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
 2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
 3. Potem `/realizuj-krok 1.7`.
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -70,6 +71,14 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-02: Krok 1.6-poprawka — izolacja zaznaczania
+- Zgoda właściciela na krok poprawkowy (zalecenia 1, 4, 5, 6, 7 i 9 raportu 1.6); dopisany do planu (sekcja 4) i tabeli kroków.
+- WAR-06 K2: rdzeń wywołuje `deactivate()` aktywnego narzędzia, gdy zmienia się aktywna warstwa jego typu (także przez dodanie, usunięcie lub otwarcie lekcji) i tuż przed zablokowaniem lub ukryciem warstwy, na której narzędzie pracuje (warstwa jest wtedy jeszcze edytowalna). Zaznaczenie znika, wpisywany tekst zapisuje się na swojej warstwie. Usuwanie zaznaczenia sprawdza nowe `DocumentAccess.activeLayerId()` (API 1.2.0, jeszcze niewydane, zgodne wstecz). Tekst nie jest zapisywany, gdy jego warstwy nie ma już w dokumencie.
+- Zalecenie 4: tolerancja trafienia (gumki, zaznaczanie) i zasięg gumki fragmentu liczone od największej połowy grubości obrysu (`strokeRadius`: nacisk i nachylenie punktów), nie od nominalnej.
+- Testy: Vitest +8 w `editing.test.ts` (zaznaczenie po zmianie aktywnej warstwy: Delete i przycisk nic nie zmieniają; tekst przy zmianie aktywnej warstwy, przy blokadzie i ukryciu; wywołania haka `deactivate` w rdzeniu; błąd w `deactivate` oznacza wtyczkę jako uszkodzoną, program działa; tolerancja przy nacisku 1,0; skalowanie w teście WAR-06 K1). Literówka w `e2e/editing.spec.ts`, notatka WEJ-02 w MACIERZ uaktualniona (drugi przycisk boczny rysika przy R11).
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 327/327, licencje 235, build web, Playwright 102/102, cargo fmt, clippy, cargo test 12/12.
+- MACIERZ: WAR-06 z powrotem ZAIMPL. (etap 1: 20 ZAIMPL.). Bez zmian: P22, drugi przycisk boczny rysika (R11), kanał śladu lasera dla dwóch okien (krok 1.12).
+- Test ręczny H9 z raportu 1.6 ma teraz oczekiwany wynik: po zmianie aktywnej warstwy Delete nie usuwa kreski z poprzedniej.
 ### 2026-12-02: Weryfikacja kroku 1.6
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-weryfikacja.md`). OK: RYS-03, RYS-04, RYS-13, WEJ-05; CZĘŚCIOWO: WAR-06 (K2); ODSTĘPSTWO (P22 otwarte): RYS-12 K2, RYS-14 K4. Kontrole zielone: lint, typy (380 plików), Vitest 319/319, licencje 235, build, e2e 102/102, cargo fmt, clippy, cargo test 12/12.
 - Brak: zaznaczenie zrobione na jednej warstwie rysunkowej da się usunąć (Delete, przycisk panelu) po przełączeniu aktywnej warstwy na inną (narzędzie pamięta warstwę, `Board.execute` nie sprawdza aktywności). MACIERZ: WAR-06 z ZAIMPL. na W TOKU do poprawki (etap 1: 19 ZAIMPL.).

@@ -171,9 +171,10 @@ export interface ToolDefinition<TData> {
   /** Handles a pointer event on the active layer of the plugin's type. */
   onPointer(event: ToolPointerEvent, layer: LayerHandle<TData>): void;
   /**
-   * Called when the tool stops being the active tool (the user chose another tool, or the eraser
-   * end of the pen took over for a moment). Finish or drop what the tool keeps open, e.g. a
-   * selection or a text being typed. Optional.
+   * Called when the tool stops working on its layer: the user chose another tool, the eraser end
+   * of the pen took over for a moment, another layer of the plugin's type became active, or the
+   * layer is about to be locked or hidden (it is still editable during the call). Finish or drop
+   * what the tool keeps open, e.g. a selection or a text being typed. Optional.
    * @since API 1.2.0
    */
   deactivate?(): void;
@@ -228,6 +229,12 @@ export interface DocumentAccess {
    * @throws {@link LayerAccessError} when the layer belongs to another plugin or does not exist.
    */
   layer<TData>(layerId: string): LayerHandle<TData>;
+  /**
+   * Identifier of the active layer of this plugin's type (the one its tools work on), or
+   * undefined when the document has no layer of this type.
+   * @since API 1.2.0
+   */
+  activeLayerId(): string | undefined;
 }
 
 /** What the plugin gets once, when it is activated. */

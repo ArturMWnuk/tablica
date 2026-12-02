@@ -26,6 +26,7 @@ import { LayerHost } from './layer-host';
 import { Notices } from './notices';
 import { PluginManager, type PluginSource } from './plugin-manager';
 import {
+  type Contribution,
   type KeyInput,
   matchesKeys,
   PanelRegistry,
@@ -186,13 +187,46 @@ export class Board {
     });
     for (const source of options.sources) this.plugins.register(source);
     // API 1.2.0: a tool that stops being active may finish what it keeps open (RYS-13, RYS-14).
-    this.tools.onDeactivate = (tool) => {
-      try {
-        tool.definition.deactivate?.();
-      } catch (error) {
-        this.breakPlugin(tool.pluginId, error);
-      }
-    };
+    this.tools.onDeactivate = (tool) => this.deactivateTool(tool);
+    // WAR-06 K2: a tool works only on the active layer of its type. When that layer changes, the
+    // tool finishes its work on the previous one (selection, text being typed).
+    this.tools.changed.subscribe(() => {
+      this.toolLayer = this.currentToolLayer();
+    });
+    this.document.changed.subscribe(() => this.followToolLayer());
+  }
+
+  /** Layer the active tool works on (active layer of its type). */
+  private toolLayer: string | undefined;
+
+  private currentToolLayer(): string | undefined {
+    const tool = this.tools.active;
+    return tool ? this.document.activeLayerOf(tool.pluginId)?.id : undefined;
+  }
+
+  private followToolLayer(): void {
+    const layer = this.currentToolLayer();
+    if (layer === this.toolLayer) return;
+    this.toolLayer = layer;
+    const tool = this.tools.active;
+    if (tool) this.deactivateTool(tool);
+  }
+
+  private deactivateTool(tool: Contribution<ToolDefinition<unknown>>): void {
+    try {
+      tool.definition.deactivate?.();
+    } catch (error) {
+      this.breakPlugin(tool.pluginId, error);
+    }
+  }
+
+  /**
+   * The layer is about to stop taking input (locked or hidden): the active tool working on it
+   * finishes first, while the layer is still editable, so e.g. a text being typed is kept.
+   */
+  private finishToolOn(layerId: string): void {
+    const tool = this.tools.active;
+    if (tool && this.currentToolLayer() === layerId) this.deactivateTool(tool);
   }
 
   /**
@@ -370,6 +404,7 @@ export class Board {
   /** WAR-02: shows or hides a layer. A view setting, not recorded in the history (D12). */
   setLayerVisible(layerId: string, visible: boolean): void {
     if (this.document.getLayer(layerId)?.visible === visible) return;
+    if (!visible) this.finishToolOn(layerId);
     // Counted first: listeners of the document change read the new revision.
     this.settingEdits += 1;
     this.document.setVisible(layerId, visible);
@@ -378,6 +413,7 @@ export class Board {
   /** WAR-03: locks or unlocks a layer. A view setting, not recorded in the history (D12). */
   setLayerLocked(layerId: string, locked: boolean): void {
     if (this.document.getLayer(layerId)?.locked === locked) return;
+    if (locked) this.finishToolOn(layerId);
     this.settingEdits += 1;
     this.document.setLocked(layerId, locked);
   }
@@ -647,6 +683,7 @@ export class Board {
           }
           return this.handle(record) as LayerHandle<TData>;
         },
+        activeLayerId: () => this.document.activeLayerOf(pluginId)?.id,
       },
       registerTool: <TData>(tool: ToolDefinition<TData>) => {
         this.tools.register(pluginId, tool as ToolDefinition<unknown>);

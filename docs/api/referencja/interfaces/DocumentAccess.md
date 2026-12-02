@@ -10,6 +10,23 @@ Access to the document from a plugin.
 
 ## Methods
 
+### activeLayerId()
+
+> **activeLayerId**(): `string` \| `undefined`
+
+Identifier of the active layer of this plugin's type (the one its tools work on), or
+undefined when the document has no layer of this type.
+
+#### Returns
+
+`string` \| `undefined`
+
+#### Since
+
+API 1.2.0
+
+***
+
 ### layer()
 
 > **layer**\<`TData`\>(`layerId`): [`LayerHandle`](LayerHandle.md)\<`TData`\>

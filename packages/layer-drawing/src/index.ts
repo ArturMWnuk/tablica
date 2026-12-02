@@ -78,8 +78,10 @@ export default defineLayerPlugin<DrawingData>({
     const strokes = new StrokeTools(settings, viewOf);
     const eraser = new EraserTool(settings, viewOf);
     const laser = new LaserTool(viewOf);
-    const text = new TextTool(settings, viewOf);
-    const selection = new SelectionTool(viewOf, text);
+    const alive = (layerId: string) =>
+      context.document.layers().some(({ id, status }) => id === layerId && status === 'ready');
+    const text = new TextTool(settings, viewOf, alive);
+    const selection = new SelectionTool(viewOf, text, () => context.document.activeLayerId());
     active = { selection, text };
 
     for (const tool of STROKE_TOOLS) {

@@ -42,9 +42,10 @@ Translation key of the tool name (in the plugin's catalog).
 
 > `optional` **deactivate**(): `void`
 
-Called when the tool stops being the active tool (the user chose another tool, or the eraser
-end of the pen took over for a moment). Finish or drop what the tool keeps open, e.g. a
-selection or a text being typed. Optional.
+Called when the tool stops working on its layer: the user chose another tool, the eraser end
+of the pen took over for a moment, another layer of the plugin's type became active, or the
+layer is about to be locked or hidden (it is still editable during the call). Finish or drop
+what the tool keeps open, e.g. a selection or a text being typed. Optional.
 
 #### Returns
 

@@ -36,6 +36,8 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - API wtyczek 1.2.0 (zgodne wstecz): `shiftKey` w zdarzeniu narzędzia i opcjonalne `deactivate()` narzędzia (WAR-12).
 
 ### Poprawiono
+- Zaznaczenie i wpisywany tekst działają tylko na aktywnej warstwie: zmiana aktywnej warstwy kończy zaznaczenie i zapisuje tekst na jego warstwie, a zablokowanie lub ukrycie warstwy w trakcie pisania nie gubi tekstu (WAR-06, RYS-13, RYS-14).
+- Tolerancja gumki i zaznaczania liczona od widocznej krawędzi kreski, także przy dużym nacisku i nachyleniu (RYS-03, RYS-04, RYS-14).
 - Odstęp autozapisu poza zakresem 1–60 minut jest odrzucany także poza paskiem ustawień (DAN-02).
 - Data w pytaniu o przywrócenie autozapisu jest podawana w języku programu, a nie systemu (DAN-02, UI-01).
 - Przytrzymany skrót pliku (np. Ctrl+S) uruchamia polecenie tylko raz (DAN-01).

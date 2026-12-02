@@ -48,6 +48,8 @@ export class SelectionTool {
   constructor(
     private readonly viewOf: (layerId: string) => DrawingView | undefined,
     private readonly text: TextTool,
+    /** Active layer of the plugin's type (WAR-06 K2: the tools work only there). */
+    private readonly activeLayerId: () => string | undefined = () => undefined,
     private readonly now: () => number = () => performance.now(),
   ) {}
 
@@ -88,6 +90,11 @@ export class SelectionTool {
   deleteSelected(): boolean {
     const selection = this.selection;
     if (!selection) return false;
+    // WAR-06 K2: a selection left on a layer that is no longer active is not changed.
+    if (selection.layer.id !== this.activeLayerId()) {
+      this.deactivate();
+      return false;
+    }
     const ids = new Set(this.selectedIds());
     if (ids.size === 0) return false;
     const before = contentOf(selection.layer.data);

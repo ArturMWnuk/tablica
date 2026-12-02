@@ -248,7 +248,7 @@ test.describe('WEJ-05: eraser end of the pen', () => {
             tiltX: 0,
             tiltY: 0,
             buttons,
-            // The eraser end reports button 5 (uttons 32).
+            // The eraser end reports button 5 (`buttons` 32).
             button: type === 'pointermove' ? -1 : 5,
           }),
         );

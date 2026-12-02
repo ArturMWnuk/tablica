@@ -2,7 +2,7 @@
 // (RYS-03, RYS-04, RYS-14). All coordinates are board coordinates.
 import type { Point } from '@tablica/plugin-api';
 import { type DrawingContent, type DrawingElement, elementsOf, newElementId } from './model';
-import type { Stroke, StrokePoint } from './stroke';
+import { type Stroke, type StrokePoint, widthFactor } from './stroke';
 import { normalizeFontSize, type TextElement, textSize } from './text';
 
 export interface Rect {
@@ -61,11 +61,22 @@ export function inPolygon(point: Point, polygon: readonly Point[]): boolean {
 
 const toPoint = ([x, y]: StrokePoint): Point => ({ x, y });
 
+/**
+ * Largest half width of the drawn outline of a stroke: the nominal width grows with the pressure
+ * and the tilt of its points (WEJ-05), so hit tests measure from the visible edge.
+ */
+export function strokeRadius(stroke: Stroke): number {
+  const factor = Math.max(
+    ...stroke.points.map(([, , pressure, tilt]) => widthFactor(stroke.tool, pressure, tilt)),
+  );
+  return (stroke.width * (Number.isFinite(factor) ? factor : 1)) / 2;
+}
+
 /** Bounding box of a stroke's centre line, widened by half of its width. */
 export function strokeBounds(stroke: Stroke): Rect {
   const xs = stroke.points.map(([x]) => x);
   const ys = stroke.points.map(([, y]) => y);
-  const half = stroke.width / 2;
+  const half = strokeRadius(stroke);
   const left = Math.min(...xs) - half;
   const top = Math.min(...ys) - half;
   return {
@@ -152,7 +163,7 @@ export function hitElement(
     if (!element) continue;
     if (element.kind === 'text') {
       if (inRect(point, textBounds(element.item), tolerance)) return element;
-    } else if (distanceToStroke(point, element.item) <= element.item.width / 2 + tolerance) {
+    } else if (distanceToStroke(point, element.item) <= strokeRadius(element.item) + tolerance) {
       return element;
     }
   }
@@ -201,7 +212,7 @@ export function strokesTouched(
 ): Set<string> {
   const touched = new Set<string>();
   for (const stroke of strokes) {
-    if (segmentToStroke(p, q, stroke) <= stroke.width / 2 + tolerance) touched.add(stroke.id);
+    if (segmentToStroke(p, q, stroke) <= strokeRadius(stroke) + tolerance) touched.add(stroke.id);
   }
   return touched;
 }
@@ -239,7 +250,7 @@ export function eraseFragments(
 ): Stroke[] {
   const path = rectFrom(p, q);
   return strokes.flatMap((stroke) => {
-    const reach = radius + stroke.width / 2;
+    const reach = radius + strokeRadius(stroke);
     const bounds = strokeBounds(stroke);
     const near =
       bounds.x <= path.x + path.width + reach &&

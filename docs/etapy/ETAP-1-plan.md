@@ -612,6 +612,14 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 - **Zakres prac:** dwie gumki, zaznaczanie (klik, prostokąt, lasso), transformacje, tekst, wskaźnik laserowy.
 - **Testy (WAR-06 K1):** gumka (oba tryby) i zaznaczanie na warstwie rysunkowej nie zmieniają danych warstw tła i multimediów (porównanie serializacji przed i po).
 
+### Krok 1.6-poprawka: Izolacja zaznaczania po weryfikacji kroku 1.6
+- **ID:** WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia 1, 4, 5, 6, 7 i 9 z raportu `docs/raporty/ETAP-1-krok-1.6-weryfikacja.md`). Zgoda właściciela 2026-12-02.
+- **Zakres prac:**
+  1. WAR-06 K2: zmiana aktywnej warstwy typu wtyczki kończy pracę aktywnego narzędzia (`deactivate()`: zaznaczenie znika, wpisywany tekst jest zapisywany na swojej warstwie); usuwanie zaznaczenia działa tylko na aktywnej warstwie (API 1.2.0 uzupełnione o `DocumentAccess.activeLayerId()`, zgodne wstecz).
+  2. Zablokowanie lub ukrycie warstwy, na której pracuje aktywne narzędzie, najpierw kończy jego pracę, więc wpisywany tekst nie ginie (zalecenie 5).
+  3. Tolerancja gumki i zaznaczania liczona od największej grubości obrysu kreski (nacisk, nachylenie), nie od nominalnej (zalecenie 4).
+  4. Testy: dwie warstwy rysunkowe, zaznaczenie na pierwszej, zmiana aktywnej, Delete i przycisk → bez zmian; tekst przy blokadzie i ukryciu; skalowanie w teście WAR-06 K1; błąd w `deactivate()` oznacza wtyczkę jako uszkodzoną; wywołanie haka w rejestrze; tolerancja przy nacisku 1,0. Literówka w `e2e/editing.spec.ts` i nieaktualna notatka WEJ-02 w MACIERZ.
+  - Poza zakresem: P22 (decyzja właściciela), drugi przycisk boczny rysika (przy R11), kanał śladu lasera dla dwóch okien (krok 1.12).
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11.
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa.

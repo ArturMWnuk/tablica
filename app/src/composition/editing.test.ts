@@ -4,7 +4,8 @@
 // (WAR-06 K1, P16), the eraser end of the pen (WEJ-05 K3, P18 a) and the tools on a locked layer
 // (WAR-03 K1). Every new kind of element is saved, read back and undone (step 1.5 rule).
 import type { DrawingData, Stroke, TextElement } from '@tablica/layer-drawing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { defineLayerPlugin, type ToolDefinition } from '@tablica/plugin-api';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Board } from '../lib/core/board';
 import type { InputPointerEvent } from '../lib/core/input-router';
 import { decodeLesson, encodeLesson } from '../lib/files/lesson-format';
@@ -84,8 +85,8 @@ async function editingBoard(): Promise<Board> {
   return board;
 }
 
-function data(board: Board): DrawingData {
-  return board.document.getLayer('d')?.data as DrawingData;
+function data(board: Board, id = 'd'): DrawingData {
+  return board.document.getLayer(id)?.data as DrawingData;
 }
 
 /** Draws a straight pen stroke and returns it. */
@@ -668,5 +669,204 @@ describe('WAR-03: the new tools on a locked layer (K1)', () => {
     key(board, 'Delete');
     expect(data(board).strokes).toHaveLength(1);
     expect(board.history.entries).toHaveLength(1);
+  });
+});
+
+describe('WAR-06: tools work only on the active layer of their type (K2, 1.6-poprawka)', () => {
+  async function twoDrawingLayers(): Promise<Board> {
+    const board = createTestBoard(
+      builtinPlugins,
+      documentOf(layerOf('layer-drawing', 'd1'), layerOf('layer-drawing', 'd2')),
+    );
+    await board.loadLayers();
+    attachToBody(board);
+    configureBuiltinInput(board);
+    board.document.setActiveLayer('d1');
+    return board;
+  }
+
+  it('WAR-06: a selection on a layer that is no longer active is not deleted', async () => {
+    const board = await twoDrawingLayers();
+    board.tools.setActive(TOOL.pen);
+    drag(board, [
+      [10, 10],
+      [100, 10],
+    ]);
+    const before = JSON.stringify(board.serialize());
+    board.tools.setActive(TOOL.select);
+    click(board, 50, 10);
+    board.document.setActiveLayer('d2');
+    expect(key(board, 'Delete')).toBe(true);
+    panel(board, 'selection')
+      .querySelector<HTMLButtonElement>('[data-testid="drawing-delete-selection"]')
+      ?.click();
+    expect(JSON.stringify(board.serialize())).toBe(before);
+    expect(data(board, 'd1').strokes).toHaveLength(1);
+    // Back on the first layer, the old selection is gone: nothing is deleted without a new one.
+    board.document.setActiveLayer('d1');
+    key(board, 'Delete');
+    expect(data(board, 'd1').strokes).toHaveLength(1);
+  });
+
+  it('WAR-06: a text being typed is stored on its own layer when another layer becomes active', async () => {
+    const board = await twoDrawingLayers();
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    const field = editor();
+    if (!field) throw new Error('No editor');
+    field.value = 'Na pierwszej';
+    board.document.setActiveLayer('d2');
+    expect(editor()).toBeNull();
+    expect(data(board, 'd1').texts.map(({ text }) => text)).toEqual(['Na pierwszej']);
+    expect(data(board, 'd2').texts).toEqual([]);
+  });
+
+  it.each(['lock', 'hide'] as const)(
+    'RYS-13: a text being typed is kept when the layer is going to %s',
+    async (change) => {
+      const board = await editingBoard();
+      board.tools.setActive(TOOL.text);
+      click(board, 40, 60);
+      const field = editor();
+      if (!field) throw new Error('No editor');
+      field.value = 'Zachowany';
+      if (change === 'lock') board.setLayerLocked('d', true);
+      else board.setLayerVisible('d', false);
+      expect(editor()).toBeNull();
+      expect(data(board).texts.map(({ text }) => text)).toEqual(['Zachowany']);
+    },
+  );
+
+  it('WAR-06: the deactivate hook runs on a tool change, a change of the active layer, lock and hide', async () => {
+    const deactivate = vi.fn();
+    const tool: ToolDefinition<null> = {
+      id: 'probe',
+      labelKey: 'probe',
+      onPointer: () => undefined,
+      deactivate,
+    };
+    const plugin = defineLayerPlugin<null>({
+      schemaVersion: 1,
+      createData: () => null,
+      serialize: () => null,
+      deserialize: () => null,
+      activate: (context) => context.registerTool(tool),
+      mountLayer: () => ({ render: () => undefined }),
+    });
+    const manifest = {
+      id: 'probe',
+      version: '1.0.0',
+      apiVersion: '1.2.0',
+      translations: { pl: { name: 'P', description: 'P.' }, en: { name: 'P', description: 'P.' } },
+    };
+    const board = createTestBoard(
+      [...builtinPlugins, { manifest, load: () => Promise.resolve({ default: plugin }) }],
+      documentOf(layerOf('probe', 'p1'), layerOf('probe', 'p2'), layerOf('layer-drawing', 'd')),
+    );
+    await board.loadLayers();
+    board.document.setActiveLayer('p1');
+    board.tools.setActive('probe/probe');
+    // Activating a layer of another type does not change the layer of the tool.
+    board.document.setActiveLayer('d');
+    expect(deactivate).not.toHaveBeenCalled();
+    board.document.setActiveLayer('p2');
+    expect(deactivate).toHaveBeenCalledTimes(1);
+    // Locking or hiding another layer of the type does not stop the tool.
+    board.setLayerLocked('p1', true);
+    expect(deactivate).toHaveBeenCalledTimes(1);
+    board.setLayerLocked('p2', true);
+    expect(deactivate).toHaveBeenCalledTimes(2);
+    board.setLayerLocked('p2', false);
+    board.setLayerVisible('p2', false);
+    expect(deactivate).toHaveBeenCalledTimes(3);
+    board.tools.setActive(TOOL.pen);
+    expect(deactivate).toHaveBeenCalledTimes(4);
+  });
+
+  it('WAR-06: an error in deactivate marks the plugin as broken; the program keeps working', async () => {
+    const plugin = defineLayerPlugin<null>({
+      schemaVersion: 1,
+      createData: () => null,
+      serialize: () => null,
+      deserialize: () => null,
+      activate: (context) =>
+        context.registerTool({
+          id: 'faulty',
+          labelKey: 'faulty',
+          onPointer: () => undefined,
+          deactivate: () => {
+            throw new Error('deactivate failed');
+          },
+        }),
+      mountLayer: () => ({ render: () => undefined }),
+    });
+    const manifest = {
+      id: 'faulty',
+      version: '1.0.0',
+      apiVersion: '1.2.0',
+      translations: { pl: { name: 'F', description: 'F.' }, en: { name: 'F', description: 'F.' } },
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const board = createTestBoard(
+      [...builtinPlugins, { manifest, load: () => Promise.resolve({ default: plugin }) }],
+      documentOf(layerOf('faulty', 'f'), layerOf('layer-drawing', 'd')),
+    );
+    await board.loadLayers();
+    attachToBody(board);
+    board.tools.setActive('faulty/faulty');
+    board.tools.setActive(TOOL.pen);
+    expect(board.plugins.get('faulty')?.state).toBe('broken');
+    expect(board.document.getLayer('f')?.status).toBe('broken');
+    expect(board.notices.list.map(({ key: name }) => name)).toContain('notice.pluginFailed');
+    expect(board.tools.active?.key).toBe(TOOL.pen);
+    drag(board, [
+      [0, 0],
+      [20, 20],
+    ]);
+    expect(data(board).strokes).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+});
+
+describe('RYS-03, RYS-14: tolerance from the drawn outline (1.6-poprawka)', () => {
+  it('RYS-03: a stroke drawn with full pressure is hit 8 px from its visible edge', async () => {
+    const board = await editingBoard();
+    board.tools.setActive(TOOL.pen);
+    const pen = (x: number, y: number, buttons = 1): InputPointerEvent => ({
+      ...mouse(x, y),
+      pointerId: 4,
+      pointerType: 'pen',
+      pressure: buttons ? 1 : 0,
+      buttons,
+    });
+    board.input.pointerDown(pen(10, 100));
+    board.input.pointerMove(pen(200, 100));
+    board.input.pointerUp(pen(200, 100, 0));
+    // Width 4 at pressure 1: factor 1.6, half width 3.2; 3.2 + 8 = 11.2.
+    board.tools.setActive(TOOL.eraser);
+    click(board, 100, 100 + 11.5);
+    expect(data(board).strokes).toHaveLength(1);
+    click(board, 100, 100 + 11);
+    expect(data(board).strokes).toHaveLength(0);
+  });
+});
+
+describe('WAR-06: scaling a selection leaves background and media unchanged (K1)', () => {
+  it('WAR-06: scaling with a corner handle does not change other layers', async () => {
+    const board = await editingBoard();
+    const layers = (id: string) =>
+      JSON.stringify(board.serialize().layers.find((l) => l.id === id));
+    const before = { bg: layers('bg'), media: layers('media') };
+    penLine(board, [100, 100], [200, 150]);
+    board.tools.setActive(TOOL.select);
+    click(board, 150, 125);
+    drag(board, [
+      [202, 152],
+      [306, 179],
+    ]);
+    expect(data(board).strokes[0]?.points.at(-1)?.slice(0, 2)).toEqual([302, 176]);
+    expect({ bg: layers('bg'), media: layers('media') }).toEqual(before);
+    board.undo();
+    expect({ bg: layers('bg'), media: layers('media') }).toEqual(before);
   });
 });

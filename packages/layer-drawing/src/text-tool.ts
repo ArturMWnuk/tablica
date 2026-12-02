@@ -26,6 +26,8 @@ export class TextTool {
   constructor(
     private readonly settings: DrawingSettings,
     private readonly viewOf: (layerId: string) => DrawingView | undefined,
+    /** Tells whether a layer is still in the document and working. */
+    private readonly layerAlive: (layerId: string) => boolean = () => true,
   ) {
     settings.subscribe(() => this.applyStyle());
   }
@@ -74,6 +76,8 @@ export class TextTool {
     const editor = this.editor;
     if (!editor) return;
     this.close(editor);
+    // The layer was removed (or a new lesson opened): there is nothing to store the text in.
+    if (!this.layerAlive(editor.layer.id)) return;
     const value = editor.area.value.replace(/\r\n?/g, '\n');
     const style = this.settings.text;
     const before = contentOf(editor.layer.data);
