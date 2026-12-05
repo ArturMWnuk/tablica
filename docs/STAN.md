@@ -37,7 +37,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.3-poprawka-4 | Trwałe numery warstw (P20) | WAR-01 (K3), WAR-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; Q3 do powtórzenia przez właściciela) | ff68cba |
 | 1.4 | Wejście i pisanie | WEJ-01–06, RYS-01, RYS-02, NF-04 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-weryfikacja.md`; WEJ-04 K1 do poprawki; WEJ-05 K3 domknięcie w 1.6, P18; WEJ-02 po R11) | c1ee23b |
 | 1.4-poprawka | Spacja z przeciąganiem po weryfikacji | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-weryfikacja.md`; w Edge suwak grubości i pole wyboru D4 nadal zatrzymują fokus) | 07d4ce6 |
-| 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (kontrole zielone, bez weryfikacji audytora; W5b i W5c powtórzone przez właściciela: zaliczone) | 1110dc0 |
+| 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-2-weryfikacja.md`; selektor koloru bez testu automatycznego, ręczny W5f; W5b i W5c zaliczone przez właściciela) | 1110dc0 |
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
 | 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | 2c92cda |
@@ -73,6 +73,10 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-05: Weryfikacja kroku 1.4-poprawka-2
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.4-poprawka-2-weryfikacja.md`), WEJ-04 K1: 5 kryteriów cząstkowych OK, 1 CZĘŚCIOWO. Poprawka z 1110dc0 działa na tipie `etap-1` (b7ba213) i nie koliduje z krokami 1.5 i 1.6 (brak dialogów z pułapką fokusu; ryzyko wraca przy menu kontekstowym w kroku 1.12). Kontrole zielone (lint, typy, Vitest 339/339, e2e 102/102 w Chromium i WebKit, licencje 235, build, cargo fmt, clippy, cargo test 12/12). Chromium w Playwright znów startuje; brak `oldnames.lib` nadal występuje.
+- CZĘŚCIOWO: selektor koloru jest w zakresie kroku, ale bez testu automatycznego (sonda w Chromium i Edge poprawna, jeden przebieg w Edge prawdopodobnie wyścig syntetyczny; WebKit w Playwright na Windows nie obsługuje pola koloru). Do potwierdzenia testem ręcznym W5f; na Linuksie (WebKitGTK) po P12.
+- MACIERZ: WEJ-04 zostaje ZAIMPL. (ocena audytora); poprawiono nieaktualną notatkę „W5b i W5c do powtórzenia”. Testy ręczne W5f–W5j w raporcie (sekcja 7).
 ### 2026-12-02: Krok 1.6-poprawka-3 — tekst w trakcie pisania przy poleceniach Plik, opis API
 - Zgoda właściciela (zalecenia 1 i 2 raportu 1.6-poprawka-2); krok dopisany do planu i tabeli kroków.
 - `Board.finishTool` (publiczne) kończy pracę aktywnego narzędzia; `LessonSession` wywołuje je przed pytaniem o niezapisane zmiany (Nowa, Otwórz, zamknięcie okna) i przed zapisem (Zapisz, Zapisz jako). Wpisywany tekst trafia do lekcji: jest zapisywany, a pytanie o zmiany obejmuje go; po „Anuluj” zostaje na tablicy jako zmiana. Autozapis nie przerywa pisania (kopia obejmie tekst po zakończeniu edycji).
