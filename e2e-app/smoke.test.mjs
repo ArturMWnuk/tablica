@@ -129,6 +129,9 @@ test('DAN-01: the built application opens a lesson and saves changes to its file
     assert.equal(saved.layers.length, 1);
     assert.equal(saved.layers[0].data, 'layers/smoke.json');
     assert.match(strFromU8(entries['layers/smoke.json']), /"points"/);
+  } catch (error) {
+    console.error('State of the program:', await programState(current, file));
+    throw error;
   } finally {
     await current.executeScript(
       'if (arguments[1] === null) localStorage.removeItem(arguments[0]); else localStorage.setItem(arguments[0], arguments[1])',
@@ -138,6 +141,32 @@ test('DAN-01: the built application opens a lesson and saves changes to its file
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+/** What the program shows and how its IPC channel answers, to explain a failure in the CI log. */
+async function programState(
+  /** @type {import('selenium-webdriver').WebDriver} */ current,
+  /** @type {string} */ file,
+) {
+  try {
+    await current.manage().setTimeouts({ script: 10000 });
+    return await current.executeAsyncScript(
+      `const [path, done] = arguments;
+      const text = (id) => document.querySelector('[data-testid="' + id + '"]')?.textContent.trim();
+      const state = { title: text('lesson-title'), notices: text('notices'), agent: navigator.userAgent };
+      const blocked = [];
+      document.addEventListener('securitypolicyviolation', (event) => blocked.push(event.blockedURI));
+      const finish = (read) => done(JSON.stringify({ ...state, blocked, read }));
+      setTimeout(() => finish('no answer in 5 s'), 5000);
+      window.__TAURI_INTERNALS__.invoke('lesson_read', { path }).then(
+        (value) => finish(Object.prototype.toString.call(value) + ' ' + (value.byteLength ?? value.length)),
+        (error) => finish('error: ' + error),
+      );`,
+      file,
+    );
+  } catch (error) {
+    return `unknown (${String(error)})`;
+  }
+}
 
 /** Centre of an element in window coordinates. */
 async function center(/** @type {import('selenium-webdriver').WebElement} */ element) {

@@ -69,7 +69,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 
 
 ## Blokery
-Brak.
+- **CI czerwone dla bbf3c12 (2026-12-25, przebieg 51813117090):** nowy test dymny zapisu nie przechodzi na Linuksie (lekcja z „Ostatnich plików” nie otwiera się w 10 s). Przyczyna nieustalona: program albo test. Pozostałe 4 zadania zielone. Do testu dopisano diagnostykę.
 
 ## Dziennik sesji
 ### 2026-12-25: Krok 1.6-poprawka-4 — zapis w zbudowanym programie i pasek ustawień
