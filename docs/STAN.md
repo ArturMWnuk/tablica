@@ -54,11 +54,12 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
+0. **Najpierw usterka U1** (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): zbudowany program nie zapisuje lekcji ani autozapisu. Właściciel: zgoda na krok poprawkowy (CSP, `raw_body`, test zapisu w zbudowanej aplikacji) oraz decyzja, czy objąć nim U2 (język paska narzędzi) i U3 (pasek ustawień szerszy niż okno).
 1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`. Właściciel: potwierdzić interpretację WAR-06 K2 dla starego uchwytu (raport 1.6-poprawka-2, zalecenie 3) oraz interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-4. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12; P7 (polecenie wtyczki na ukrytej warstwie) można już wykonać: zaznaczyć kreskę, ukryć warstwę, nacisnąć Delete.
-5. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
+4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): 20 zgodnych, 1 zgodny z uwagą, 1 obserwacja, 18 niezgodnych przez U1. Po poprawce powtórzyć 18 niezgodnych. Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
+5. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
 6. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
 7. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
@@ -68,9 +69,15 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 
 
 ## Blokery
-Brak.
+- **U1 (2026-12-25):** zbudowany program na Windows nie zapisuje lekcji ani autozapisu (DAN-01, DAN-02). Szczegóły: `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`.
 
 ## Dziennik sesji
+### 2026-12-25: Testy z list ręcznych wykonane automatycznie (Windows)
+- Polecenie właściciela. 40 testów w prawdziwej aplikacji: 20 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7), 18 niezgodnych. Wyniki w raportach kroków i w `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`; pola wyboru niezaznaczone, akceptacja należy do właściciela.
+- Usterka krytyczna U1: CSP blokuje kanał IPC, zapasowy kanał przesyła JSON, a `raw_body` go odrzuca, więc zapis i autozapis nie działają. W wersji testowej z poprawionym CSP wszystkie 18 testów przechodzi. Kod programu nie był zmieniany.
+- Usterki U2 (UI-01, pasek narzędzi) i U3 (UI-01, UI-02, pasek ustawień).
+- MACIERZ: DAN-01 i DAN-02 z ZAIMPL. na W TOKU (etap 1: 18 ZAIMPL.).
+- CI dla fbe9bb0 zielone (przebieg 51799944011, 5 zadań). CI nie wykrywa U1, bo test dymny nie zapisuje pliku.
 ### 2026-12-25: Sprzęt testowy (P12, częściowa odpowiedź), decyzje P22 i P23
 - Decyzja P22 (właściciel): RYS-14 K4 domknąć w kroku 1.7, RYS-12 K2 w kroku 1.12; do tego czasu oba W TOKU. Zakres obu kroków w planie uzupełniony.
 - Właściciel podał: Linux Pop!_OS 24.04 (COSMIC), tablety graficzne Wacom, różne tablety z Androidem. Zapisano w planie (P12) i w otwartych pytaniach razem z listą brakujących szczegółów. Zmiana tylko w dokumentach.
