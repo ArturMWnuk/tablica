@@ -69,7 +69,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 
 
 ## Blokery
-- **CI czerwone (2026-12-25, przebiegi 51813117090 i 51813968115):** test dymny zapisu nie przechodzi na Linuksie. Diagnostyka: program otwiera lekcję (tytuł poprawny, odczyt pliku działa, CSP nic nie blokuje), zawodzi oczekiwanie na tytuł w teście. Test czyta teraz tytuł ze strony; czeka na przebieg CI. Zapis na Linuksie jeszcze niepotwierdzony.
+Brak.
 
 ## Dziennik sesji
 ### 2026-12-25: Krok 1.6-poprawka-4 — zapis w zbudowanym programie i pasek ustawień
@@ -78,7 +78,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - U2 (UI-01): pasek narzędzi tłumaczy nazwy przy wyświetlaniu. U3 (UI-01, UI-02): kontrolki paska przechodzą do następnego wiersza, sprawdzone dla okna 1280 i 640 px.
 - Testy: Vitest +2 (`tools/tauri-config.test.ts`), Rust +1, e2e +3 na przeglądarkę, test dymny zbudowanej aplikacji otwiera i zapisuje lekcję.
 - Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 341/341, licencje 235, build web, Playwright 108/108, cargo fmt, clippy, cargo test 13/13. Powtórzone testy na Windows: 18 z 18 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`, sekcja 6).
-- Nie sprawdzono: test dymny w WebDriver (uruchomi go CI po wypchnięciu), Linux i Android.
+- CI zielone dla ce584c8 (przebieg 51814477713, 5 zadań): test dymny otwiera i zapisuje lekcję w zbudowanej aplikacji na Linuksie (Ubuntu 22.04, WebKitGTK). Dwa wcześniejsze przebiegi (51813117090, 51813968115) były czerwone przez test: `getText()` sterownika WebDriver zwraca pusty tekst dla tytułu lekcji, więc test czyta tytuł ze strony.
+- Nie sprawdzono: zapis na Androidzie (F8), okna systemowe i autozapis na Linuksie (F9).
 - MACIERZ: DAN-01 i DAN-02 z powrotem ZAIMPL. (etap 1: 20 ZAIMPL.).
 ### 2026-12-25: Testy z list ręcznych wykonane automatycznie (Windows)
 - Polecenie właściciela. 40 testów w prawdziwej aplikacji: 20 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7), 18 niezgodnych. Wyniki w raportach kroków i w `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`; pola wyboru niezaznaczone, akceptacja należy do właściciela.

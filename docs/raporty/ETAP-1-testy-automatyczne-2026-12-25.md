@@ -82,4 +82,4 @@ Aplikacja zbudowana z poprawionego repozytorium, bez zmian w CSP na potrzeby tes
 - **U1 usunięta:** wszystkie 18 niezgodnych testów jest teraz zgodnych. G4 i G5 nie przeszły w pierwszym przebiegu, gdy równolegle działały testy przejmujące klawiaturę i mysz; powtórzone osobno przeszły 3 razy na 3.
 - **U2 i U3 usunięte:** nazwy narzędzi zmieniają się od razu, a wszystkie kontrolki paska mieszczą się w oknie 1280 px (dwa wiersze, 78 px wysokości).
 - Testy zgodne wcześniej powtórzone po zmianie paska: bez zmian wyników (W5f z tą samą uwagą).
-- Nie sprawdzono: Linux i Android; nowy test dymny w WebDriver (na tym komputerze sterownik nie pasuje do wersji WebView2, ten sam przebieg wykonano innym sterownikiem). Uruchomi go CI po wypchnięciu.
+- Linux: test dymny w CI (przebieg 51814477713) otwiera lekcję z „Ostatnich plików” i zapisuje zmiany. Okien systemowych i autozapisu na Linuksie nie sprawdzono (F9), a Androida wcale (F8).
