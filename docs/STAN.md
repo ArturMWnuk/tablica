@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7 po P22; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -40,40 +40,39 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.4-poprawka-2 | Spacja po użyciu suwaka i pola wyboru | WEJ-04 (K1) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.4-poprawka-2-weryfikacja.md`; selektor koloru bez testu automatycznego, ręczny W5f; W5b i W5c zaliczone przez właściciela) | 1110dc0 |
 | 1.5 | Zapis i odczyt lekcji | DAN-01, DAN-02 | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.5-weryfikacja.md`; DAN-02 K1 bez testu zakresu interwału) | bea75b5 |
 | 1.5-poprawka | Domknięcie DAN-02 K1 i decyzje P21 | DAN-02 (K1, K3), DAN-01 (K4) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.5-poprawka-weryfikacja.md`) | 41c90a6 |
-| 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 zależą od kroków 1.12 i 1.7: P22) | 2c92cda |
+| 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 do domknięcia w krokach 1.12 i 1.7, P22) | 2c92cda |
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (czeka na weryfikację) | 9c8a6eb |
-| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11 | OCZEKUJE | |
+| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
-| 1.12 | Interfejs pracy i prezentacji | UI-03–08, INT-01 | OCZEKUJE | |
+| 1.12 | Interfejs pracy i prezentacji | UI-03–08, INT-01, domknięcie RYS-12 (K2, P22) | OCZEKUJE | |
 | 1.13 | Wtyczki zewnętrzne | WAR-07–11, WAR-12 (dokumentacja końcowa) | OCZEKUJE | |
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
 1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`. Właściciel: potwierdzić interpretację WAR-06 K2 dla starego uchwytu (raport 1.6-poprawka-2, zalecenie 3) oraz interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
-2. Właściciel: odpowiedzieć na P22 (domknięcie RYS-12 K2 w kroku 1.12 i RYS-14 K4 w kroku 1.7).
-3. Potem `/realizuj-krok 1.7`.
-4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-5. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12; P7 (polecenie wtyczki na ukrytej warstwie) można już wykonać: zaznaczyć kreskę, ukryć warstwę, nacisnąć Delete.
-6. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
-7. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
-8. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
+2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
+3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
+4. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12; P7 (polecenie wtyczki na ukrytej warstwie) można już wykonać: zaznaczyć kreskę, ukryć warstwę, nacisnąć Delete.
+5. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
+6. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
+7. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
 - P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Część otwarta: modele tabletów Wacom, tablet z Androidem 10+ i rysikiem do R10 i R13 (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
 - P19 (z weryfikacji kroku 1.4, RYS-02 K2): zakreślacz mnoży kolory tylko w obrębie warstwy rysunkowej (kontener warstwy tworzy własny kontekst stosu). Czy nad obrazem lub PDF z innej warstwy (krok 1.9, MM-08) ma też mnożyć, czy wystarczy półprzezroczysta nakładka 40 %? **Do rozstrzygnięcia przed krokiem 1.9.**
 
-- P22 (z kroku 1.6): RYS-12 K2 (laser w trybie prezentacji i dwóch monitorów, krok 1.12) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej, krok 1.7) zależą od późniejszych kroków. Rekomendacja jak P16: domknąć je w krokach 1.7 i 1.12, do tego czasu W TOKU. **Do decyzji właściciela przed krokiem 1.7.**
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
-### 2026-12-25: Sprzęt testowy (P12), częściowa odpowiedź
+### 2026-12-25: Sprzęt testowy (P12, częściowa odpowiedź), decyzje P22 i P23
+- Decyzja P22 (właściciel): RYS-14 K4 domknąć w kroku 1.7, RYS-12 K2 w kroku 1.12; do tego czasu oba W TOKU. Zakres obu kroków w planie uzupełniony.
 - Właściciel podał: Linux Pop!_OS 24.04 (COSMIC), tablety graficzne Wacom, różne tablety z Androidem. Zapisano w planie (P12) i w otwartych pytaniach razem z listą brakujących szczegółów. Zmiana tylko w dokumentach.
 - Właściciel nie ma komputera z Windows i ekranem dotykowym: decyzja P23 (właściciel): R12 na tablecie z Androidem. Zmieniono WEJ-03 K3 i R12 w planie oraz notatkę w MACIERZ. Test W3 z raportu kroku 1.4 wykonać na tablecie. W kroku 1.14 opisać w dokumentacji wydania, że dotyk na Windows nie był sprawdzony na prawdziwym urządzeniu.
 ### 2026-12-05: Weryfikacja kroku 1.4-poprawka-2

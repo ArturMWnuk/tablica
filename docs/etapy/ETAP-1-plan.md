@@ -634,8 +634,8 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   3. Testy: Zapisz zapisuje wpisywany tekst; Nowa, Otwórz i zamknięcie pytają o niego.
   - Do potwierdzenia przez właściciela (zalecenie 3): stary uchwyt warstwy po cichu nic nie robi.
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
-- **ID:** RYS-05–RYS-11.
-- **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa.
+- **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22).
+- **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa; każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia (RYS-14 K4).
 
 ### Krok 1.8: Obszar tablicy i tła
 - **ID:** OBS-01, OBS-02, TLO-01, TLO-04–TLO-08.
@@ -654,8 +654,8 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 - **Zakres prac:** eksport PDF/PNG przez API eksportu wtyczek, pełne tłumaczenia PL/EN, motyw systemowy, test kontrastu.
 
 ### Krok 1.12: Interfejs pracy i prezentacji
-- **ID:** UI-03–UI-08, INT-01.
-- **Zakres prac:** szybki pasek, edytor skrótów, tryb prezentacji z menu kontekstowym, pełny ekran, tryb dwóch monitorów z oknem sterowania i notatkami, synchronizacja okien.
+- **ID:** UI-03–UI-08, INT-01, domknięcie RYS-12 (K2, P22).
+- **Zakres prac:** szybki pasek, edytor skrótów, tryb prezentacji z menu kontekstowym, pełny ekran, tryb dwóch monitorów z oknem sterowania i notatkami, synchronizacja okien; test lasera w trybie prezentacji i dwóch monitorów (RYS-12 K2).
 
 ### Krok 1.13: Wtyczki zewnętrzne
 - **ID:** WAR-07–WAR-11, WAR-12 (dokumentacja końcowa).
@@ -663,7 +663,7 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 
 ### Krok 1.14: Wydanie i wydajność
 - **ID:** NF-02, NF-03, NF-05, domknięcie PLAT-01–03 i NF-01.
-- **Zakres prac:** workflow wydań (T11, podpisywanie APK), lekcja referencyjna i benchmarki, optymalizacje wskazane przez pomiary, test offline, „O programie” z licencjami, pełna regresja.
+- **Zakres prac:** workflow wydań (T11, podpisywanie APK), lekcja referencyjna i benchmarki, optymalizacje wskazane przez pomiary, test offline, „O programie” z licencjami, pełna regresja, informacja w dokumentacji wydania o dotyku na Windows (WEJ-03 K3, P23).
 - **Warunek ukończenia:** gotowość do `/weryfikuj-etap 1`.
 
 ## 5. Testy ręczne (na urządzeniach)
@@ -732,7 +732,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P19 | Zakreślacz mnoży kolory tylko w obrębie warstwy rysunkowej. Czy nad obrazem lub PDF z innej warstwy (krok 1.9, MM-08) ma też mnożyć, czy wystarczy półprzezroczysta nakładka 40 %? | — | Otwarte, do rozstrzygnięcia przed krokiem 1.9 |
 | P20 | Numer warstwy w panelu liczył jej położenie w stosie, więc przesunięcie warstwy zmieniało jej nazwę (test ręczny Q3). Jak numerować warstwy? | Numer nadawany trwale przy dodaniu: pierwsza warstwa typu bez numeru, kolejne 2, 3, …; numery zwolnione przez usunięcie nie są używane ponownie; numer zapisywany w lekcji | Przyjęto rekomendację (właściciel, 2026-11-21): nazwa warstwy nie może się zmieniać przy zmianie miejsca w stosie |
 | P21 | Interpretacje kroku 1.5 (raport weryfikacji, sekcja 6 i zalecenie 4): (1) pytanie o niezapisane zmiany; (2) dokąd zapisuje przywrócona lekcja; (3) co robi „Nie” na pytanie o przywrócenie; (5) czy przesunięcie widoku oznacza zmiany | (1) tak/nie „odrzucić zmiany?”; (2) do pierwotnego pliku; (3) usuwa kopię; (5) nie | Właściciel, 2026-12-02: (1) **zmienione:** trzy odpowiedzi Zapisz / Nie zapisuj / Anuluj; „Zapisz” bez pliku otwiera „Zapisz jako”, a anulowanie tego okna anuluje całą operację; (2) potwierdzone; (3) **zmienione:** „Nie” przenosi kopię do podkatalogu archiwum w katalogu odzyskiwania (zachowanych 5 ostatnich); kopii nieodczytanych i z nowszej wersji programu nigdy nie usuwamy automatycznie; (5) potwierdzone. Realizacja: krok 1.5-poprawka |
-| P22 | Kroku 1.6 nie da się w pełni domknąć dla dwóch kryteriów, które zależą od późniejszych kroków: RYS-12 K2 (ślad lasera widoczny w trybie prezentacji i w oknie tablicy w trybie dwóch monitorów; tryby powstają w kroku 1.12, UI-06, UI-08) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej; elementy powstają w kroku 1.7). Kiedy domknąć RYS-12 i RYS-14? | Jak P16: w kroku 1.6 mechanizm gotowy i sprawdzony na kreskach i tekście (zaznaczanie) oraz w oknie tablicy (laser); RYS-14 K4 domknąć w kroku 1.7 (każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia), RYS-12 K2 w kroku 1.12 (test lasera w trybie prezentacji i dwóch monitorów); do tego czasu oba W TOKU | Otwarte |
+| P22 | Kroku 1.6 nie da się w pełni domknąć dla dwóch kryteriów, które zależą od późniejszych kroków: RYS-12 K2 (ślad lasera widoczny w trybie prezentacji i w oknie tablicy w trybie dwóch monitorów; tryby powstają w kroku 1.12, UI-06, UI-08) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej; elementy powstają w kroku 1.7). Kiedy domknąć RYS-12 i RYS-14? | Jak P16: w kroku 1.6 mechanizm gotowy i sprawdzony na kreskach i tekście (zaznaczanie) oraz w oknie tablicy (laser); RYS-14 K4 domknąć w kroku 1.7 (każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia), RYS-12 K2 w kroku 1.12 (test lasera w trybie prezentacji i dwóch monitorów); do tego czasu oba W TOKU | Przyjęto rekomendację (właściciel, 2026-12-25) |
 | P23 | Właściciel nie ma komputera z Windows i ekranem dotykowym (P12, 2026-12-25), a WEJ-03 K3 i test R12 wymagają takiego urządzenia. Jak sprawdzić WEJ-03 K3? | R12 wykonać na tablecie z Androidem (ten sam potok wejścia i silnik Chromium); dotyk na Windows opisać w dokumentacji wydania jako niesprawdzony na prawdziwym urządzeniu, bo gestów systemowych Windows (np. przytrzymanie palca) tablet nie sprawdzi; jeśli przed krokiem 1.14 uda się pożyczyć takie urządzenie, wykonać R12 także na nim | Przyjęto rekomendację (właściciel, 2026-12-25) |
 
 ### Tabela D: parametry domyślne (zatwierdzone 2026-11-01)
