@@ -2,11 +2,19 @@
 // Requires: a debug build (`pnpm tauri build --debug --no-bundle`), `tauri-driver` on PATH and
 // the platform WebDriver (msedgedriver on Windows, WebKitWebDriver on Linux).
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { Builder, By, Capabilities, until } from 'selenium-webdriver';
+import { Builder, By, Capabilities, Key, Origin, until } from 'selenium-webdriver';
+
+/** The ZIP library of the program itself. */
+const { strFromU8, strToU8, unzipSync, zipSync } = createRequire(
+  new URL('../app/package.json', import.meta.url),
+)('fflate');
 
 const binary = fileURLToPath(
   new URL(
@@ -58,3 +66,81 @@ test('PLAT-01, PLAT-02: application starts and shows an empty board', async () =
   assert.equal(await driver.getTitle(), 'Tablica');
   assert.equal(await board.getText(), '');
 });
+
+// The frontend tests replace the file commands with a mock, so only this test shows that the built
+// program (its security policy, the IPC channel and the Rust commands) really writes a lesson.
+// The lesson is opened from "Recent files", because WebDriver cannot operate system dialogs.
+test('DAN-01: the built application opens a lesson and saves changes to its file', async () => {
+  assert.ok(driver);
+  const current = driver;
+  const folder = mkdtempSync(join(tmpdir(), 'tablica-'));
+  const file = join(folder, 'Próba żółw.tablica');
+  const layer = { id: 'smoke', pluginId: 'layer-drawing', pluginVersion: null };
+  const json = (/** @type {unknown} */ value) => strToU8(JSON.stringify(value));
+  writeFileSync(
+    file,
+    zipSync({
+      'manifest.json': json({ format: 'tablica', formatVersion: 1 }),
+      'document.json': json({
+        schemaVersion: 1,
+        layers: [{ ...layer, schemaVersion: null, data: null }],
+      }),
+    }),
+  );
+  const recentKey = 'tablica.recentFiles';
+  const previous = await current.executeScript(
+    'return localStorage.getItem(arguments[0])',
+    recentKey,
+  );
+  try {
+    await current.executeScript(
+      'localStorage.setItem(arguments[0], arguments[1])',
+      recentKey,
+      JSON.stringify([file]),
+    );
+    await current.navigate().refresh();
+    const menu = By.css('[data-testid="file-menu"]');
+    await (await current.wait(until.elementLocated(menu), 15000)).click();
+    await (
+      await current.wait(until.elementLocated(By.css('[data-testid="recent-file"]')), 5000)
+    ).click();
+    const title = await current.findElement(By.css('[data-testid="lesson-title"]'));
+    await current.wait(until.elementTextContains(title, 'Próba żółw'), 10000);
+    await current.wait(
+      until.elementLocated(By.css('.layer[data-plugin-id="layer-drawing"][data-status="ready"]')),
+      10000,
+    );
+    await current.findElement(By.css('[data-tool="layer-drawing/pen"]')).click();
+    const board = await current.findElement(By.css('[data-testid="board"]'));
+    await current
+      .actions()
+      .move({ origin: Origin.VIEWPORT, ...(await center(board)) })
+      .press()
+      .move({ origin: Origin.POINTER, x: 60, y: 30 })
+      .release()
+      .perform();
+    const dirty = async () => (await title.getAttribute('data-dirty')) === 'true';
+    await current.wait(dirty, 5000, 'the stroke did not change the lesson');
+    await current.actions().keyDown(Key.CONTROL).sendKeys('s').keyUp(Key.CONTROL).perform();
+    await current.wait(async () => !(await dirty()), 10000, 'the lesson was not saved');
+
+    const entries = unzipSync(readFileSync(file));
+    const saved = JSON.parse(strFromU8(entries['document.json']));
+    assert.equal(saved.layers.length, 1);
+    assert.equal(saved.layers[0].data, 'layers/smoke.json');
+    assert.match(strFromU8(entries['layers/smoke.json']), /"points"/);
+  } finally {
+    await current.executeScript(
+      'if (arguments[1] === null) localStorage.removeItem(arguments[0]); else localStorage.setItem(arguments[0], arguments[1])',
+      recentKey,
+      previous,
+    );
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+/** Centre of an element in window coordinates. */
+async function center(/** @type {import('selenium-webdriver').WebElement} */ element) {
+  const { x, y, width, height } = await element.getRect();
+  return { x: Math.round(x + width / 2), y: Math.round(y + height / 2) };
+}

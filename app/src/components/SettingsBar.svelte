@@ -167,10 +167,12 @@
 </header>
 
 <style>
+  /* Controls that do not fit in one row go to the next one, so none is out of reach. */
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 6px 16px;
     padding: 6px 12px;
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
@@ -191,6 +193,7 @@
     align-items: center;
     gap: 6px;
     color: var(--color-text-muted);
+    white-space: nowrap;
   }
 
   input[type='number'] {

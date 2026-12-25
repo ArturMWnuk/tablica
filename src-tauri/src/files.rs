@@ -2,6 +2,7 @@
 //! the autosave. The web interface builds and reads the `.tablica` archive; this module only moves
 //! bytes between the interface and the disk.
 
+use std::borrow::Cow;
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -83,10 +84,21 @@ fn header(request: &Request<'_>, name: &str) -> Result<String, String> {
     decode_component(value)
 }
 
-fn raw_body<'a>(request: &'a Request<'_>) -> Result<&'a [u8], String> {
-    match request.body() {
-        InvokeBody::Raw(data) => Ok(data),
-        InvokeBody::Json(_) => Err("expected raw bytes".to_string()),
+/// Bytes sent by the interface. They come raw through the custom IPC protocol. On Android, and
+/// wherever the web view cannot use that protocol, Tauri sends them as a JSON array of numbers.
+fn body_bytes(body: &InvokeBody) -> Result<Cow<'_, [u8]>, String> {
+    match body {
+        InvokeBody::Raw(data) => Ok(Cow::Borrowed(data)),
+        InvokeBody::Json(value) => value
+            .as_array()
+            .and_then(|items| {
+                items
+                    .iter()
+                    .map(|item| item.as_u64().and_then(|number| u8::try_from(number).ok()))
+                    .collect::<Option<Vec<u8>>>()
+            })
+            .map(Cow::Owned)
+            .ok_or_else(|| "expected bytes".to_string()),
     }
 }
 
@@ -111,7 +123,7 @@ pub fn lesson_read(path: String) -> Result<Response, String> {
 #[tauri::command]
 pub fn lesson_write(request: Request<'_>) -> Result<(), String> {
     let path = header(&request, "path")?;
-    write_atomic(Path::new(&path), raw_body(&request)?).map_err(|error| error.to_string())
+    write_atomic(Path::new(&path), &body_bytes(request.body())?).map_err(|error| error.to_string())
 }
 
 /// Writes the autosave copy and its description to the recovery folder (DAN-02, P5).
@@ -120,7 +132,7 @@ pub fn recovery_write<R: Runtime>(app: AppHandle<R>, request: Request<'_>) -> Re
     let folder = recovery_folder(&app)?;
     fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
     let meta = header(&request, "meta")?;
-    write_atomic(&folder.join(RECOVERY_LESSON), raw_body(&request)?)
+    write_atomic(&folder.join(RECOVERY_LESSON), &body_bytes(request.body())?)
         .and_then(|()| write_atomic(&folder.join(RECOVERY_META), meta.as_bytes()))
         .map_err(|error| error.to_string())
 }
@@ -429,6 +441,30 @@ mod tests {
             .unwrap(),
             b"damaged"
         );
+    }
+
+    #[test]
+    fn dan_01_dan_02_bytes_are_accepted_raw_and_as_a_json_array() {
+        let bytes = [0u8, 80, 75, 255];
+        assert_eq!(
+            body_bytes(&InvokeBody::Raw(bytes.to_vec()))
+                .unwrap()
+                .as_ref(),
+            bytes
+        );
+        // Android and the fallback IPC channel.
+        let json = InvokeBody::Json(serde_json::json!([0, 80, 75, 255]));
+        assert_eq!(body_bytes(&json).unwrap().as_ref(), bytes);
+        for wrong in [
+            serde_json::json!({ "path": "a" }),
+            serde_json::json!([256]),
+            serde_json::json!([-1]),
+            serde_json::json!([1.5]),
+            serde_json::json!(["1"]),
+            serde_json::json!(null),
+        ] {
+            assert!(body_bytes(&InvokeBody::Json(wrong)).is_err());
+        }
     }
 
     #[test]

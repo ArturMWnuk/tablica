@@ -8,7 +8,8 @@
 
   interface ToolItem {
     readonly key: string;
-    readonly label: string;
+    /** Translation key; translated in the markup, so the name follows the language (UI-01). */
+    readonly labelKey: string;
   }
 
   const { board }: Props = $props();
@@ -20,7 +21,7 @@
     const update = () => {
       tools = board.tools.list().map((tool) => ({
         key: tool.key,
-        label: t(`${tool.pluginId}.${tool.definition.labelKey}`),
+        labelKey: `${tool.pluginId}.${tool.definition.labelKey}`,
       }));
       activeKey = board.tools.active?.key;
     };
@@ -31,15 +32,16 @@
 
 <div class="tools" role="toolbar" aria-label={t('tools.label')} data-testid="tool-bar">
   {#each tools as tool (tool.key)}
+    {@const label = t(tool.labelKey)}
     <button
       type="button"
       data-testid="tool"
       data-tool={tool.key}
       aria-pressed={tool.key === activeKey}
-      title={t('tools.select', { name: tool.label })}
+      title={t('tools.select', { name: label })}
       onclick={() => board.tools.setActive(tool.key)}
     >
-      {tool.label}
+      {label}
     </button>
   {/each}
 </div>
@@ -47,6 +49,7 @@
 <style>
   .tools {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
   }
 

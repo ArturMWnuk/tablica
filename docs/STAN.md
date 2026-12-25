@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-3 i 1.6-poprawka-4 UKOŃCZONE (czekają na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -44,6 +44,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (czeka na weryfikację) | 9c8a6eb |
+| 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -54,11 +55,10 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-0. **Najpierw usterka U1** (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): zbudowany program nie zapisuje lekcji ani autozapisu. Właściciel: zgoda na krok poprawkowy (CSP, `raw_body`, test zapisu w zbudowanej aplikacji) oraz decyzja, czy objąć nim U2 (język paska narzędzi) i U3 (pasek ustawień szerszy niż okno).
-1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`. Właściciel: potwierdzić interpretację WAR-06 K2 dla starego uchwytu (raport 1.6-poprawka-2, zalecenie 3) oraz interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-3` i `/weryfikuj-etap 1 krok 1.6-poprawka-4`. Właściciel: potwierdzić interpretację WAR-06 K2 dla starego uchwytu (raport 1.6-poprawka-2, zalecenie 3) oraz interpretacje z dziennika kroku 1.6 (raport 1.6, sekcja 6).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): 20 zgodnych, 1 zgodny z uwagą, 1 obserwacja, 18 niezgodnych przez U1. Po poprawce powtórzyć 18 niezgodnych. Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
+4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
 5. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
 6. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
 7. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
@@ -69,9 +69,17 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 
 
 ## Blokery
-- **U1 (2026-12-25):** zbudowany program na Windows nie zapisuje lekcji ani autozapisu (DAN-01, DAN-02). Szczegóły: `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`.
+Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Krok 1.6-poprawka-4 — zapis w zbudowanym programie i pasek ustawień
+- Zgoda właściciela („Napraw wszystkie trzy”); krok dopisany do planu i tabeli kroków.
+- U1 (DAN-01, DAN-02): CSP dopuszcza kanał IPC (`connect-src 'self' ipc: http://ipc.localhost`), a `files.rs` przyjmuje bajty także jako tablicę JSON (Android, kanał zapasowy). `serde_json` tylko jako zależność testowa (była już w `Cargo.lock`).
+- U2 (UI-01): pasek narzędzi tłumaczy nazwy przy wyświetlaniu. U3 (UI-01, UI-02): kontrolki paska przechodzą do następnego wiersza, sprawdzone dla okna 1280 i 640 px.
+- Testy: Vitest +2 (`tools/tauri-config.test.ts`), Rust +1, e2e +3 na przeglądarkę, test dymny zbudowanej aplikacji otwiera i zapisuje lekcję.
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 341/341, licencje 235, build web, Playwright 108/108, cargo fmt, clippy, cargo test 13/13. Powtórzone testy na Windows: 18 z 18 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`, sekcja 6).
+- Nie sprawdzono: test dymny w WebDriver (uruchomi go CI po wypchnięciu), Linux i Android.
+- MACIERZ: DAN-01 i DAN-02 z powrotem ZAIMPL. (etap 1: 20 ZAIMPL.).
 ### 2026-12-25: Testy z list ręcznych wykonane automatycznie (Windows)
 - Polecenie właściciela. 40 testów w prawdziwej aplikacji: 20 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7), 18 niezgodnych. Wyniki w raportach kroków i w `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`; pola wyboru niezaznaczone, akceptacja należy do właściciela.
 - Usterka krytyczna U1: CSP blokuje kanał IPC, zapasowy kanał przesyła JSON, a `raw_body` go odrzuca, więc zapis i autozapis nie działają. W wersji testowej z poprawionym CSP wszystkie 18 testów przechodzi. Kod programu nie był zmieniany.

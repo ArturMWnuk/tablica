@@ -76,3 +76,10 @@ W oknie 1280 px pasek ma 1576 px, a strona nie przewija się w poziomie. Pola wy
 | H21 | 1.6-poprawka-2 | ZGODNY |
 | H22 | 1.6-poprawka-2 | NIEZGODNY (U1) |
 | H23 | 1.6-poprawka-2 | ZGODNY |
+
+## 6. Powtórzenie po kroku 1.6-poprawka-4 (2026-12-25)
+Aplikacja zbudowana z poprawionego repozytorium, bez zmian w CSP na potrzeby testów.
+- **U1 usunięta:** wszystkie 18 niezgodnych testów jest teraz zgodnych. G4 i G5 nie przeszły w pierwszym przebiegu, gdy równolegle działały testy przejmujące klawiaturę i mysz; powtórzone osobno przeszły 3 razy na 3.
+- **U2 i U3 usunięte:** nazwy narzędzi zmieniają się od razu, a wszystkie kontrolki paska mieszczą się w oknie 1280 px (dwa wiersze, 78 px wysokości).
+- Testy zgodne wcześniej powtórzone po zmianie paska: bez zmian wyników (W5f z tą samą uwagą).
+- Nie sprawdzono: Linux i Android; nowy test dymny w WebDriver (na tym komputerze sterownik nie pasuje do wersji WebView2, ten sam przebieg wykonano innym sterownikiem). Uruchomi go CI po wypchnięciu.

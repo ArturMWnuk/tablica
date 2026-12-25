@@ -63,6 +63,56 @@ test.describe('UI-01: language', () => {
     await expect(page.getByTestId('board')).toHaveAttribute('aria-label', 'Drawing board');
   });
 
+  test('UI-01: switching the language changes the tool names at once', async ({ page }) => {
+    await page.goto('/');
+    const pen = page.locator('[data-testid="tool"][data-tool="layer-drawing/pen"]');
+    const eraser = page.locator('[data-testid="tool"][data-tool="layer-drawing/eraser"]');
+    await expect(pen).toHaveText('Pióro');
+    await page.getByTestId('language-select').selectOption('en');
+    await expect(pen).toHaveText('Pen');
+    await expect(eraser).toHaveText('Eraser');
+    await expect(eraser).toHaveAttribute('title', /Eraser/);
+    await page.getByTestId('language-select').selectOption('pl');
+    await expect(eraser).toHaveText('Gumka');
+  });
+
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 640, height: 400 },
+  ]) {
+    test(`UI-01, UI-02: every control of the bar is within a ${size.width} px window`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await expect(page.getByTestId('tool').first()).toBeVisible();
+      for (const locale of ['pl', 'en']) {
+        await page.getByTestId('language-select').selectOption(locale);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        const outside = await page
+          .locator('header')
+          .locator('button, input, select')
+          .evaluateAll((elements) =>
+            elements
+              .filter((element) => {
+                const box = element.getBoundingClientRect();
+                return (
+                  box.left < 0 ||
+                  box.top < 0 ||
+                  box.right > window.innerWidth ||
+                  box.bottom > window.innerHeight
+                );
+              })
+              .map((element) => element.getAttribute('data-testid')),
+          );
+        expect(outside).toEqual([]);
+      }
+      // The board keeps a usable part of the window.
+      const board = await page.getByTestId('board').boundingBox();
+      expect(board?.height ?? 0).toBeGreaterThan(size.height / 2);
+    });
+  }
+
   test('UI-01: selected language is remembered after reload', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('language-select').selectOption('en');

@@ -1,6 +1,6 @@
 // Lesson files through Tauri (DAN-01, DAN-02): system dialogs of the dialog plugin and the file
-// commands of the Rust core (`src-tauri/src/files.rs`). Bytes travel as raw IPC bodies; paths go in
-// URI-encoded headers, because they may contain Polish letters.
+// commands of the Rust core (`src-tauri/src/files.rs`). Bytes travel as IPC bodies (raw, or as a
+// JSON array on Android); paths go in URI-encoded headers, because they may contain Polish letters.
 import { invoke } from '@tauri-apps/api/core';
 import { ask, message as dialogMessage, open, save } from '@tauri-apps/plugin-dialog';
 import {

@@ -633,6 +633,13 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   2. Opis `ToolDefinition.deactivate` i wiersz 1.2.0 w `docs/api/README.md` (oraz przewodnik) wymieniają wszystkie sytuacje wywołania haka i pomijanie poleceń starego uchwytu.
   3. Testy: Zapisz zapisuje wpisywany tekst; Nowa, Otwórz i zamknięcie pytają o niego.
   - Do potwierdzenia przez właściciela (zalecenie 3): stary uchwyt warstwy po cichu nic nie robi.
+### Krok 1.6-poprawka-4: Zapis w zbudowanym programie i pasek ustawień
+- **ID:** DAN-01 (K1, K3, K4), DAN-02 (K1–K3), UI-01, UI-02 (usterki U1–U3 z raportu `docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`). Zgoda właściciela 2026-12-25.
+- **Zakres prac:**
+  1. U1: CSP dopuszcza kanał IPC programu (`connect-src 'self' ipc: http://ipc.localhost`, bez źródeł internetowych, NF-05); polecenia zapisu w Rust przyjmują bajty także jako tablicę JSON (Android i kanał zapasowy).
+  2. U2: nazwy narzędzi w pasku zmieniają się od razu po zmianie języka.
+  3. U3: kontrolki paska, które nie mieszczą się w szerokości okna, przechodzą do następnego wiersza (od 640 px, najmniejszej szerokości okna). Docelowy układ interfejsu: krok 1.12.
+  4. Testy: konfiguracja CSP, bajty surowe i JSON (Rust), e2e języka narzędzi i szerokości paska, test dymny zbudowanej aplikacji z otwarciem i zapisem lekcji; powtórzenie 18 niezgodnych testów z raportu na Windows.
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22).
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa; każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia (RYS-14 K4).
