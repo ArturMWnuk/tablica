@@ -105,7 +105,18 @@ test('DAN-01: the built application opens a lesson and saves changes to its file
       await current.wait(until.elementLocated(By.css('[data-testid="recent-file"]')), 5000)
     ).click();
     const title = await current.findElement(By.css('[data-testid="lesson-title"]'));
-    await current.wait(until.elementTextContains(title, 'Próba żółw'), 10000);
+    // The title is read from the page: on WebKitGTK the driver's own getText() did not return it,
+    // although the lesson was open. The log keeps both, with the time of opening.
+    const started = Date.now();
+    const shown = () => current.executeScript('return arguments[0].textContent', title);
+    await current.wait(
+      async () => String(await shown()).includes('Próba żółw'),
+      10000,
+      'the lesson was not opened',
+    );
+    console.log(
+      `Lesson opened in ${Date.now() - started} ms, getText: ${JSON.stringify(await title.getText())}`,
+    );
     await current.wait(
       until.elementLocated(By.css('.layer[data-plugin-id="layer-drawing"][data-status="ready"]')),
       10000,
