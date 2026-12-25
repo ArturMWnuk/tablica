@@ -665,8 +665,9 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 - **Testy:** poprawka zapisanego tekstu i cofnięcie jego utworzenia w trakcie edycji, na zwykłej i na dodanej warstwie (tekst z poprawką zostaje, kolejne cofnięcia zabierają tekst, potem warstwę); ponowienie, które usuwa edytowany tekst; niezmieniony tekst i puste pole; e2e z przyciskiem cofania. Test ręczny H38 do powtórzenia.
 
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
-- **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22).
+- **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22); DAN-03, RYS-03, RYS-14 (cofanie w trakcie przeciągania, P28).
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa; każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia (RYS-14 K4).
+- **Cofanie w trakcie przeciągania (P28, zalecenie 1 raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`):** dopóki trwa ruch narzędzia na tablicy, cofanie i ponawianie (skróty, przyciski, gesty) nic nie robią; po jego zakończeniu działają normalnie. Rozwiązanie wspólne w rdzeniu, dla każdego narzędzia, bez wiedzy o konkretnych warstwach (WAR-12). Testy: ponowienie w trakcie wymazywania i cofnięcie w trakcie przesuwania oraz skalowania nie zmieniają dokumentu ani historii, a po puszczeniu przycisku i po przerwanym ruchu cofanie znów działa; to samo dla przesuwania figury; e2e z Ctrl+Y w trakcie wymazywania.
 
 ### Krok 1.8: Obszar tablicy i tła
 - **ID:** OBS-01, OBS-02, TLO-01, TLO-04–TLO-08.
@@ -769,6 +770,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P25 | Teksty leżą zawsze nad kreskami tej samej warstwy, więc przekreślenie piórem jest pod literami (raport 1.6, sekcja 6, pkt 4 (4)). Zostawić? | Tak | Przyjęto rekomendację (właściciel, 2026-12-25) |
 | P26 | Pozostałe interpretacje kroku 1.6 (raport 1.6, sekcja 6): Backspace usuwa zaznaczenie jak Delete; Shift + kliknięcie odznacza; jedno kliknięcie narzędziem „Tekst” otwiera edycję; prostokąt i lasso wybierają elementy leżące w całości w środku; gumka nie usuwa tekstu; kreski zachowują grubość przy skalowaniu; końcówka gumki rysika używa trybu z panelu gumki | Zostawić | Potwierdzone (właściciel, 2026-12-25) |
 | P27 | WAR-06 K2: czy polecenie ze starego uchwytu (warstwa usunięta albo lekcja wymieniona) ma być ignorowane, czy zgłaszać błąd (raport 1.6-poprawka-2, zalecenie 3)? | Ignorowane bez błędu; próba dostępu do obcej warstwy nadal zgłasza `LayerAccessError` | Przyjęto rekomendację (właściciel, 2026-12-25) |
+| P28 | Cofnięcie lub ponowienie w trakcie przeciągania (wymazywanie, przesuwanie, skalowanie) jest nadpisywane po puszczeniu przycisku (raport 1.6-poprawka-7, sekcja 6, pkt 1). Wstrzymać cofanie czy przerwać ruch? | Wstrzymać: od naciśnięcia do puszczenia przycisku (podniesienia rysika lub palca) cofanie i ponawianie nic nie robią, a rozpoczęty ruch trwa dalej | Przyjęto rekomendację (właściciel, 2026-12-25). Realizacja: krok 1.7 |
 
 ### Tabela D: parametry domyślne (zatwierdzone 2026-11-01)
 | Nr | Dotyczy | Propozycja |
