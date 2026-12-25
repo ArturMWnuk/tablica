@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-6 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-6 UKOŃCZONY (weryfikacja: WARUNKOWO); następny 1.6-poprawka-7, potem 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -46,7 +46,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`; opis `deactivate()` niepełny, WAR-12) | 9c8a6eb |
 | 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-4-weryfikacja.md`) | bbf3c12 |
 | 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`) | 427290b |
-| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (czeka na weryfikację) | 0f6003c |
+| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`; poprawka zapisanego tekstu ginie po cofnięciu jego utworzenia, RYS-13) | 0f6003c |
+| 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | OCZEKUJE | |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -57,7 +58,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.6-poprawka-6`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
+1. `/realizuj-krok 1.6-poprawka-7`, potem `/weryfikuj-etap 1 krok 1.6-poprawka-7`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -75,6 +76,16 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Weryfikacja kroku 1.6-poprawka-6, zgoda na krok 1.6-poprawka-7
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`). OK: DAN-03, WAR-12, DAN-01; CZĘŚCIOWO: RYS-13. Usterka, dla której krok powstał, jest usunięta: nowy tekst pisany na dodanej warstwie nie ginie przy cofaniu.
+- Brak (priorytet średni, kod z kroku 1.6): po ponownym otwarciu zapisanego tekstu, dopisaniu czegoś i cofnięciu utworzenia tekstu dopisana część ginie, a ponowienie przywraca starą treść. Dotyczy każdej warstwy rysunkowej (`packages/layer-drawing/src/text-tool.ts`, `commit()`).
+- Kontrole zielone: lint, typy (380 plików), Vitest 351/351, licencje npm (235) i Rust, build, e2e 114/114, cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` nie uruchomiono (program był otwarty przez właściciela, brak pasującego `msedgedriver`). Osobna kopia zbudowanej aplikacji na Windows (debug, inny identyfikator): 22/22 sprawdzeń. CI po wypchnięciu.
+- Zgoda właściciela („Dopisz krok”): **1.6-poprawka-7** dopisany do planu i tabeli kroków (zalecenie 1). Po zapisaniu poprawki ponawianie jest nieaktywne, bo zapis to nowa operacja. Kod i MACIERZ bez zmian.
+- Zalecenia niskiego priorytetu poza zakresem kroku 1.6-poprawka-7:
+  - najpóźniej krok 1.13: opis API ma mówić, że `deactivate()` bywa wywoływane drugi raz, gdy warstwy już nie ma;
+  - bez wskazanego kroku: test e2e cofania na dodanej warstwie ma sprawdzać, że tekst znika z ekranu i wraca;
+  - przy najbliższej zmianie MACIERZ: usunąć z wiersza DAN-03 nieaktualne „progi stuknięcia D18 do zatwierdzenia” (zatwierdzone 2026-11-19).
+- Testy ręczne: H28 do powtórzenia, nowe H37–H40 (sekcja 7 raportu); H38 po kroku 1.6-poprawka-7, H39 i H40 po P12.
 ### 2026-12-25: Weryfikacja kroków 1.6-poprawka-4 i 1.6-poprawka-5
 - Krok 1.6-poprawka-4: audytor, wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.6-poprawka-4-weryfikacja.md`). DAN-01, DAN-02, UI-01 i UI-02 OK w zakresie kroku. Usterki U1–U3 usunięte, potwierdzone w zbudowanej aplikacji na Windows (debug).
 - Krok 1.6-poprawka-5: audytor, wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`). RYS-12, WAR-03 i WAR-12 OK w zakresie kroku (RYS-12 K2 w kroku 1.12, P22). W zbudowanej aplikacji na Windows 25/25 sprawdzeń.

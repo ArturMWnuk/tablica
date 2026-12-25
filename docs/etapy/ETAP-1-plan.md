@@ -655,6 +655,14 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   3. Wiersze DAN-01 i RYS-13 w MACIERZ uzupełnione o testy tekstu w trakcie pisania przy poleceniach Plik.
   - Poza zakresem (bez decyzji właściciela, otwarte pytania w `docs/STAN.md`): autozapis pomijający tekst w trakcie pisania; zamykanie pola tekstowego (H26) i zaznaczenia (H27) przy Zapisz.
 - **Testy:** cofnięcie dodania warstwy w trakcie pisania na niej (pierwsze cofnięcie zabiera tekst, ponowienie go przywraca, drugie cofnięcie zabiera warstwę); ponowienie usunięcia warstwy w trakcie pisania na niej nie gubi tekstu; tekst otwarty dwuklikiem narzędziem „Zaznaczanie”: Zapisz go zapisuje, a Nowa o niego pyta; e2e Ctrl+S z fokusem w polu tekstowym zapisuje wpisywany tekst. Test ręczny H28 do powtórzenia.
+### Krok 1.6-poprawka-7: Poprawka tekstu, którego utworzenie cofnięto
+- **ID:** RYS-13, DAN-03 (zalecenie 1 z raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`). Zgoda właściciela 2026-12-25.
+- **Zakres prac:**
+  1. Gdy przy końcu edycji poprawianego tekstu nie ma już na warstwie (na przykład cofnięto jego utworzenie), zmieniona zawartość pola zapisuje się jako nowy tekst w tym samym miejscu. Zapis jest nową operacją, więc zgodnie z DAN-03 czyści ponowienia, a cofnięcie zabiera cały ten tekst.
+  2. Dotyczy każdej warstwy rysunkowej, także cofnięcia, które zabiera warstwę (krok 1.6-poprawka-6): najpierw zapisuje się tekst, a warstwa znika dopiero przy następnym cofnięciu.
+  3. Bez zmian: puste pole i niezmieniony tekst nic nie zapisują, więc cofnięcie utworzenia pozostaje w mocy, a ponowienie przywraca tekst.
+  - Poza zakresem: pozostałe zalecenia raportu (2–4) oraz otwarte pytania z `docs/STAN.md` (autozapis, H26, H27).
+- **Testy:** poprawka zapisanego tekstu i cofnięcie jego utworzenia w trakcie edycji, na zwykłej i na dodanej warstwie (tekst z poprawką zostaje, kolejne cofnięcia zabierają tekst, potem warstwę); ponowienie, które usuwa edytowany tekst; niezmieniony tekst i puste pole; e2e z przyciskiem cofania. Test ręczny H38 do powtórzenia.
 
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22).
