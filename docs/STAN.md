@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-4, 1.6-poprawka-5 i 1.6-poprawka-6 UKOŃCZONE (czekają na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-6 UKOŃCZONY (czeka na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -44,9 +44,9 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`; opis `deactivate()` niepełny, WAR-12) | 9c8a6eb |
-| 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
-| 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
-| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
+| 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-4-weryfikacja.md`) | bbf3c12 |
+| 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`) | 427290b |
+| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (czeka na weryfikację) | 0f6003c |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -57,7 +57,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.6-poprawka-4`, potem to samo dla `1.6-poprawka-5` i `1.6-poprawka-6`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-6`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -75,6 +75,18 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Weryfikacja kroków 1.6-poprawka-4 i 1.6-poprawka-5
+- Krok 1.6-poprawka-4: audytor, wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.6-poprawka-4-weryfikacja.md`). DAN-01, DAN-02, UI-01 i UI-02 OK w zakresie kroku. Usterki U1–U3 usunięte, potwierdzone w zbudowanej aplikacji na Windows (debug).
+- Krok 1.6-poprawka-5: audytor, wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`). RYS-12, WAR-03 i WAR-12 OK w zakresie kroku (RYS-12 K2 w kroku 1.12, P22). W zbudowanej aplikacji na Windows 25/25 sprawdzeń.
+- Kontrole w obu audytach zielone na 0f6003c: lint, typy (380 plików), Vitest 351/351, licencje, build, e2e 114/114, cargo fmt, clippy, cargo test 13/13. Wyjątek: `pnpm test:smoke` nie startuje na laptopie (0/2). Sterownika Edge nie ma na PATH, a ten na dysku ma wersję 156 i nie pasuje do WebView2 159. Te same testy z wyłączoną kontrolą wersji sterownika: 2/2. Pobranie zgodnego `msedgedriver` czeka na zgodę właściciela.
+- Zalecenia niskiego priorytetu do uwzględnienia w kolejnych krokach:
+  - krok 1.7: test e2e lasera ma sprawdzać ślad i jego zanik, nie tylko punkt pod wskaźnikiem;
+  - krok 1.10: test CSP ma porównywać wszystkie dyrektywy;
+  - krok 1.12: stała wysokość paska (tablica schodzi po pierwszej kresce przy niektórych szerokościach okna), przewijanie menu Plik w niskim oknie, kropka lasera pozostająca po ukryciu warstwy w trakcie świecenia, ciemniejsze łączenia śladu;
+  - bez wskazanego kroku: test przewodnika API ma sprawdzać opis `readOnly` i `deactivate`.
+- Właściciel uruchomił zbudowany program (0f6003c, Windows, debug): „Działa OK”. Nie wskazał konkretnych testów, więc pola testów ręcznych w raportach zostają niezaznaczone.
+- Nowe testy ręczne: H29–H32 (raport kroku 4) i H33–H36 (raport kroku 5), sekcja 7 raportów. H31, H32 i H36 to oceny właściciela.
+- Kod i MACIERZ bez zmian. W tabeli kroków uzupełnione hashe commitów kroków 4, 5 i 6.
 ### 2026-12-25: Krok 1.6-poprawka-6 — tekst w trakcie pisania przy cofaniu zmian struktury
 - Polecenie właściciela (realizacja tego kroku i zatrzymanie się po nim).
 - `Board.step`: gdy następny krok cofania lub ponawiania zabiera warstwę aktywnego narzędzia (`LayerStructureEntry.removes`), narzędzie najpierw kończy pracę. Tekst trafia do historii, więc pierwsze cofnięcie zabiera tekst, a drugie warstwę. Przy ponowieniu usunięcia tekst jest nową operacją, ponowienia znikają i warstwa z tekstem zostaje. Bez wpisanego tekstu i dla innej warstwy zachowanie jak dotąd.
