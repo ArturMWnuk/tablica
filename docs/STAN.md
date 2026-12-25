@@ -68,7 +68,6 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - P19 (z weryfikacji kroku 1.4, RYS-02 K2): zakreślacz mnoży kolory tylko w obrębie warstwy rysunkowej (kontener warstwy tworzy własny kontekst stosu). Czy nad obrazem lub PDF z innej warstwy (krok 1.9, MM-08) ma też mnożyć, czy wystarczy półprzezroczysta nakładka 40 %? **Do rozstrzygnięcia przed krokiem 1.9.**
 
 - P22 (z kroku 1.6): RYS-12 K2 (laser w trybie prezentacji i dwóch monitorów, krok 1.12) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej, krok 1.7) zależą od późniejszych kroków. Rekomendacja jak P16: domknąć je w krokach 1.7 i 1.12, do tego czasu W TOKU. **Do decyzji właściciela przed krokiem 1.7.**
-- P23 (z P12): właściciel nie ma komputera z Windows i ekranem dotykowym, a wymaga go WEJ-03 K3 (R12). Rekomendacja: R12 na tablecie z Androidem, dotyk na Windows opisany jako niesprawdzony na urządzeniu, chyba że uda się je pożyczyć przed krokiem 1.14. **Do decyzji właściciela przed zamknięciem etapu 1.**
 
 ## Blokery
 Brak.
@@ -76,7 +75,7 @@ Brak.
 ## Dziennik sesji
 ### 2026-12-25: Sprzęt testowy (P12), częściowa odpowiedź
 - Właściciel podał: Linux Pop!_OS 24.04 (COSMIC), tablety graficzne Wacom, różne tablety z Androidem. Zapisano w planie (P12) i w otwartych pytaniach razem z listą brakujących szczegółów. Zmiana tylko w dokumentach.
-- Właściciel nie ma komputera z Windows i ekranem dotykowym: dodano pytanie P23 (jak sprawdzić WEJ-03 K3 i R12).
+- Właściciel nie ma komputera z Windows i ekranem dotykowym: decyzja P23 (właściciel): R12 na tablecie z Androidem. Zmieniono WEJ-03 K3 i R12 w planie oraz notatkę w MACIERZ. Test W3 z raportu kroku 1.4 wykonać na tablecie. W kroku 1.14 opisać w dokumentacji wydania, że dotyk na Windows nie był sprawdzony na prawdziwym urządzeniu.
 ### 2026-12-05: Weryfikacja kroku 1.4-poprawka-2
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.4-poprawka-2-weryfikacja.md`), WEJ-04 K1: 5 kryteriów cząstkowych OK, 1 CZĘŚCIOWO. Poprawka z 1110dc0 działa na tipie `etap-1` (b7ba213) i nie koliduje z krokami 1.5 i 1.6 (brak dialogów z pułapką fokusu; ryzyko wraca przy menu kontekstowym w kroku 1.12). Kontrole zielone (lint, typy, Vitest 339/339, e2e 102/102 w Chromium i WebKit, licencje 235, build, cargo fmt, clippy, cargo test 12/12). Chromium w Playwright znów startuje; brak `oldnames.lib` nadal występuje.
 - CZĘŚCIOWO: selektor koloru jest w zakresie kroku, ale bez testu automatycznego (sonda w Chromium i Edge poprawna, jeden przebieg w Edge prawdopodobnie wyścig syntetyczny; WebKit w Playwright na Windows nie obsługuje pola koloru). Do potwierdzenia testem ręcznym W5f; na Linuksie (WebKitGTK) po P12.

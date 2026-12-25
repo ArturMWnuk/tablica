@@ -135,7 +135,7 @@ Etap 1 obejmuje 73 wymagania (sekcja 10 dokumentacji: PLAT, WEJ, WAR, RYS, TLO, 
 **WEJ-03 Ekran dotykowy**
 - K1 [A] Jeden palec rysuje aktywnym narzędziem, dopóki w sesji nie użyto rysika (D4).
 - K2 [A] Dwa palce: przesuwanie i powiększanie (pinch), bez rysowania.
-- K3 [R] Ekran dotykowy laptopa z Windows: rysowanie, gesty (R12).
+- K3 [R] Ekran dotykowy tabletu z Androidem: rysowanie, gesty (R12). Dotyk na Windows opisany w dokumentacji wydania (krok 1.14) jako niesprawdzony na prawdziwym urządzeniu, chyba że R12 wykonano także na nim (P23).
 
 **WEJ-04 Mysz i klawiatura**
 - K1 [A] Lewy przycisk używa narzędzia; kółko przewija; Ctrl + kółko powiększa; środkowy przycisk lub Spacja + przeciągnięcie przesuwa widok.
@@ -676,7 +676,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | R03 | PLAT-03 | Tablet Android | Instalacja APK, uruchomienie | Bez błędów |
 | R10 | WEJ-01, WEJ-05, RYS-01, NF-04 | Tablet Android + rysik | Pisanie zdania, kreski z różnym naciskiem, gumka rysika | Płynna kreska, nacisk widoczny, brak „ciągnięcia” |
 | R11 | WEJ-02, WEJ-05, NF-04 | Tablet graficzny (Win, Lin) | Jak R10 | Jak R10 |
-| R12 | WEJ-03, RYS-01 | Ekran dotykowy laptopa | Rysowanie palcem, pinch, przesuwanie dwoma palcami | Gesty nie rysują |
+| R12 | WEJ-03, RYS-01 | Ekran dotykowy tabletu z Androidem (P23) | Rysowanie palcem, pinch, przesuwanie dwoma palcami | Gesty nie rysują |
 | R13 | WEJ-06 | Tablet Android | Minuta pisania z dłonią na ekranie | 0 przypadkowych kresek |
 | R20 | TLO-02 | Windows, Linux | Tło przezroczyste nad przeglądarką, rysowanie | Rysunki nad stroną |
 | R21 | TLO-02 | Windows, Linux | Tryb przepuszczania: przewijanie strony, klikanie linków, powrót | Strona reaguje, rysunki widoczne |
@@ -733,7 +733,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P20 | Numer warstwy w panelu liczył jej położenie w stosie, więc przesunięcie warstwy zmieniało jej nazwę (test ręczny Q3). Jak numerować warstwy? | Numer nadawany trwale przy dodaniu: pierwsza warstwa typu bez numeru, kolejne 2, 3, …; numery zwolnione przez usunięcie nie są używane ponownie; numer zapisywany w lekcji | Przyjęto rekomendację (właściciel, 2026-11-21): nazwa warstwy nie może się zmieniać przy zmianie miejsca w stosie |
 | P21 | Interpretacje kroku 1.5 (raport weryfikacji, sekcja 6 i zalecenie 4): (1) pytanie o niezapisane zmiany; (2) dokąd zapisuje przywrócona lekcja; (3) co robi „Nie” na pytanie o przywrócenie; (5) czy przesunięcie widoku oznacza zmiany | (1) tak/nie „odrzucić zmiany?”; (2) do pierwotnego pliku; (3) usuwa kopię; (5) nie | Właściciel, 2026-12-02: (1) **zmienione:** trzy odpowiedzi Zapisz / Nie zapisuj / Anuluj; „Zapisz” bez pliku otwiera „Zapisz jako”, a anulowanie tego okna anuluje całą operację; (2) potwierdzone; (3) **zmienione:** „Nie” przenosi kopię do podkatalogu archiwum w katalogu odzyskiwania (zachowanych 5 ostatnich); kopii nieodczytanych i z nowszej wersji programu nigdy nie usuwamy automatycznie; (5) potwierdzone. Realizacja: krok 1.5-poprawka |
 | P22 | Kroku 1.6 nie da się w pełni domknąć dla dwóch kryteriów, które zależą od późniejszych kroków: RYS-12 K2 (ślad lasera widoczny w trybie prezentacji i w oknie tablicy w trybie dwóch monitorów; tryby powstają w kroku 1.12, UI-06, UI-08) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej; elementy powstają w kroku 1.7). Kiedy domknąć RYS-12 i RYS-14? | Jak P16: w kroku 1.6 mechanizm gotowy i sprawdzony na kreskach i tekście (zaznaczanie) oraz w oknie tablicy (laser); RYS-14 K4 domknąć w kroku 1.7 (każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia), RYS-12 K2 w kroku 1.12 (test lasera w trybie prezentacji i dwóch monitorów); do tego czasu oba W TOKU | Otwarte |
-| P23 | Właściciel nie ma komputera z Windows i ekranem dotykowym (P12, 2026-12-25), a WEJ-03 K3 i test R12 wymagają takiego urządzenia. Jak sprawdzić WEJ-03 K3? | R12 wykonać na tablecie z Androidem (ten sam potok wejścia i silnik Chromium); dotyk na Windows opisać w dokumentacji wydania jako niesprawdzony na prawdziwym urządzeniu, bo gestów systemowych Windows (np. przytrzymanie palca) tablet nie sprawdzi; jeśli przed krokiem 1.14 uda się pożyczyć takie urządzenie, wykonać R12 także na nim | Otwarte |
+| P23 | Właściciel nie ma komputera z Windows i ekranem dotykowym (P12, 2026-12-25), a WEJ-03 K3 i test R12 wymagają takiego urządzenia. Jak sprawdzić WEJ-03 K3? | R12 wykonać na tablecie z Androidem (ten sam potok wejścia i silnik Chromium); dotyk na Windows opisać w dokumentacji wydania jako niesprawdzony na prawdziwym urządzeniu, bo gestów systemowych Windows (np. przytrzymanie palca) tablet nie sprawdzi; jeśli przed krokiem 1.14 uda się pożyczyć takie urządzenie, wykonać R12 także na nim | Przyjęto rekomendację (właściciel, 2026-12-25) |
 
 ### Tabela D: parametry domyślne (zatwierdzone 2026-11-01)
 | Nr | Dotyczy | Propozycja |
