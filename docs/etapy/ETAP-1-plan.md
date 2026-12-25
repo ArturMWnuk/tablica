@@ -647,6 +647,14 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   2. Rdzeń nie zna lasera (WAR-12): narzędzie samo zgłasza w API wtyczek, że nie zmienia dokumentu. Rozszerzenie zgodne wstecz, nowa wersja API i opis w `docs/api`.
   3. Blokada chroni jak dotąd: polecenia wtyczki na zablokowanej warstwie są nadal odrzucane, także od takiego narzędzia.
 - **Testy:** laser na zablokowanej warstwie zostawia ślad i nie zmienia dokumentu ani historii; każde inne narzędzie na zablokowanej warstwie nadal nic nie robi; polecenie narzędzia zgłoszonego jako niezmieniające dokumentu jest odrzucone; laser na ukrytej warstwie nie działa; e2e lasera na zablokowanej warstwie.
+### Krok 1.6-poprawka-6: Tekst w trakcie pisania przy cofaniu zmian struktury
+- **ID:** RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, tylko test) (zalecenia 1, 2 i 4 z raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`). Zgoda właściciela 2026-12-25.
+- **Zakres prac:**
+  1. Cofnięcie lub ponowienie, które usuwa z lekcji warstwę, na której pracuje aktywne narzędzie (cofnięcie dodania, ponowienie usunięcia), najpierw kończy jego pracę: wpisywany tekst trafia do historii. Pierwsze cofnięcie zabiera wtedy sam tekst (ponowienie go przywraca), drugie warstwę. Przy ponowieniu usunięcia zapisany tekst jest nową operacją, więc zgodnie z DAN-03 czyści ponowienia: warstwa z tekstem zostaje w lekcji.
+  2. Opis `ToolDefinition.deactivate`, wiersz 1.2.0 w `docs/api/README.md` i przewodnik wymieniają także cofnięcie dodania i ponowienie usunięcia warstwy, a zdanie, że warstwa jest wtedy jeszcze edytowalna, jest prawdziwe w każdej opisanej sytuacji. Referencja wygenerowana ponownie.
+  3. Wiersze DAN-01 i RYS-13 w MACIERZ uzupełnione o testy tekstu w trakcie pisania przy poleceniach Plik.
+  - Poza zakresem (bez decyzji właściciela, otwarte pytania w `docs/STAN.md`): autozapis pomijający tekst w trakcie pisania; zamykanie pola tekstowego (H26) i zaznaczenia (H27) przy Zapisz.
+- **Testy:** cofnięcie dodania warstwy w trakcie pisania na niej (pierwsze cofnięcie zabiera tekst, ponowienie go przywraca, drugie cofnięcie zabiera warstwę); ponowienie usunięcia warstwy w trakcie pisania na niej nie gubi tekstu; tekst otwarty dwuklikiem narzędziem „Zaznaczanie”: Zapisz go zapisuje, a Nowa o niego pyta; e2e Ctrl+S z fokusem w polu tekstowym zapisuje wpisywany tekst. Test ręczny H28 do powtórzenia.
 
 ### Krok 1.7: Figury, przyrządy i narzędzia matematyczne
 - **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22).

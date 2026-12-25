@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-3, 1.6-poprawka-4 i 1.6-poprawka-5 UKOŃCZONE (czekają na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-4 i 1.6-poprawka-5 UKOŃCZONE (czekają na weryfikację); następny 1.6-poprawka-6, potem 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -43,9 +43,10 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6 | Edycja rysunku | RYS-03, RYS-04, RYS-12–14, domknięcie WAR-06 (K1, P16), WEJ-05 K3 (P18 a) | UKOŃCZONY (RYS-12 K2 i RYS-14 K4 do domknięcia w krokach 1.12 i 1.7, P22) | 2c92cda |
 | 1.6-poprawka | Izolacja zaznaczania po weryfikacji | WAR-06 (K2), RYS-13, RYS-03, RYS-04, RYS-14 (zalecenia raportu 1.6) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-weryfikacja.md`; WAR-06 K2 przy otwarciu lekcji) | c50783e |
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
-| 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (czeka na weryfikację) | 9c8a6eb |
+| 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`; opis `deactivate()` niepełny, WAR-12) | 9c8a6eb |
 | 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
+| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | OCZEKUJE | |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -56,7 +57,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`, potem to samo dla `1.6-poprawka-4` i `1.6-poprawka-5`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
+1. `/realizuj-krok 1.6-poprawka-6` oraz `/weryfikuj-etap 1 krok 1.6-poprawka-4` i `/weryfikuj-etap 1 krok 1.6-poprawka-5`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -66,12 +67,20 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 
 ## Otwarte pytania
 - P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Część otwarta: modele tabletów Wacom, tablet z Androidem 10+ i rysikiem do R10 i R13 (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
-
+- Autozapis a tekst w trakcie pisania (raport 1.6-poprawka-3, sekcja 6, pkt 4; DAN-02): autozapis nie przerywa pisania i pomija wpisywany tekst, więc po awarii taki tekst przepada. Zostawić czy zmienić?
+- H26 (raport 1.6-poprawka-3; RYS-13): Ctrl+S w trakcie pisania zapisuje tekst i zamyka pole, więc dalsze litery się nie pojawiają. Czy tak ma być?
+- H27 (raport 1.6-poprawka-3; RYS-14): Ctrl+S kończy zaznaczenie, więc Delete nie usuwa potem zaznaczonej wcześniej kreski. Czy tak ma być?
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Weryfikacja kroku 1.6-poprawka-3, zgoda na krok 1.6-poprawka-6
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`). OK: RYS-13, DAN-01; CZĘŚCIOWO: WAR-12 (opis `deactivate()` pomija cofnięcie dodania i ponowienie usunięcia warstwy, a zdanie o edytowalnej warstwie jest wtedy nieprawdziwe). Kontrole zielone: lint, typy (380 plików), Vitest 344/344, licencje npm (235) i Rust, build, e2e 110/110, cargo fmt, clippy, cargo test 13/13. Zbudowanej aplikacji Tauri audytor nie uruchamiał.
+- Usterka starsza niż ten krok: tekst pisany na nowo dodanej warstwie ginie po kliknięciu cofania, a ponowienie przywraca pustą warstwę (RYS-13, DAN-03).
+- Zgoda właściciela („Dopisz krok”): **1.6-poprawka-6** dopisany do planu i tabeli kroków (zalecenia 1, 2 i 4). Kod i MACIERZ bez zmian. Zalecenie 3 (autozapis, H26, H27) czeka na decyzję właściciela, zapisane w otwartych pytaniach.
+- Potwierdzenie właściciela (2026-12-25, „Tak, ma zostać”): po „Ponów” usunięcia warstwa ze świeżo wpisanym tekstem zostaje w lekcji. Zakres kroku 1.6-poprawka-6 w planie bez zmian.
+- Testy ręczne H24–H28 w raporcie (sekcja 7); H28 do powtórzenia po kroku 1.6-poprawka-6.
 ### 2026-12-25: Krok 1.6-poprawka-5 — laser na zablokowanej warstwie
 - Polecenie właściciela („Tak, wykonaj”), decyzja P24. Laser działa na zablokowanej warstwie rysunkowej, na ukrytej nadal nie.
 - API wtyczek 1.3.0 (zgodne wstecz): opcjonalne pole narzędzia `readOnly`. Rdzeń dostarcza takiemu narzędziu zdarzenia na zablokowanej warstwie, a jego polecenia są tam nadal odrzucane (WAR-03 K1). Rdzeń nie zna lasera (WAR-12).
