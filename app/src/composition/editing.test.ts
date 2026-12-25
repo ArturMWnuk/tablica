@@ -1184,6 +1184,120 @@ describe('RYS-13, DAN-03: undo and redo that take away the layer being typed on 
   });
 });
 
+describe('RYS-13, DAN-03: undo of a text that is open for editing (1.6-poprawka-7)', () => {
+  /** Opens the text written at (40, 60) again and types, without ending the editing. */
+  function retyping(board: Board, value: string): void {
+    board.tools.setActive(TOOL.text);
+    click(board, 45, 70);
+    const field = editor();
+    if (!field?.value) throw new Error('The text did not open');
+    field.value = value;
+  }
+
+  function endEditing(): void {
+    editor()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(editor()).toBeNull();
+  }
+
+  const textsOf = (board: Board, id = 'd') => data(board, id).texts.map(({ text }) => text);
+
+  it('RYS-13: a changed text is stored as a new one when undo took it away while editing', async () => {
+    const board = await editingBoard();
+    writeText(board, 40, 60, 'Stary');
+    retyping(board, 'Stary i nowy');
+    expect(board.undo()).toBe(true);
+    expect(textsOf(board)).toEqual([]);
+    expect(editor()?.value).toBe('Stary i nowy');
+    endEditing();
+    expect(data(board).texts).toEqual([
+      expect.objectContaining({ x: 40, y: 60, text: 'Stary i nowy' }),
+    ]);
+    // Storing it is a new change: nothing is left to redo, and one undo takes the whole text.
+    expect(board.history.canRedo).toBe(false);
+    board.undo();
+    expect(textsOf(board)).toEqual([]);
+    expect(board.history.canUndo).toBe(false);
+    board.redo();
+    expect(textsOf(board)).toEqual(['Stary i nowy']);
+  });
+
+  it('RYS-13: on an added layer undo takes the changed text first, then the layer', async () => {
+    const board = await editingBoard();
+    const added = await board.addLayer('layer-drawing');
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    typeText('Stary');
+    retyping(board, 'Stary i nowy');
+    board.undo();
+    expect(textsOf(board, added)).toEqual([]);
+    // The next step takes the layer away, so the text is stored and undone first.
+    expect(board.undo()).toBe(true);
+    expect(editor()).toBeNull();
+    expect(board.document.getLayer(added)).toBeDefined();
+    expect(textsOf(board, added)).toEqual([]);
+    board.redo();
+    expect(textsOf(board, added)).toEqual(['Stary i nowy']);
+    board.undo();
+    expect(board.undo()).toBe(true);
+    expect(board.document.getLayer(added)).toBeUndefined();
+    board.redo();
+    board.redo();
+    expect(textsOf(board, added)).toEqual(['Stary i nowy']);
+  });
+
+  it('RYS-13: a changed text is stored when redo removed it while editing', async () => {
+    const board = await editingBoard();
+    writeText(board, 40, 60, 'Stary');
+    retyping(board, '');
+    endEditing();
+    expect(textsOf(board)).toEqual([]);
+    board.undo();
+    retyping(board, 'Stary i nowy');
+    expect(board.redo()).toBe(true);
+    expect(textsOf(board)).toEqual([]);
+    endEditing();
+    expect(textsOf(board)).toEqual(['Stary i nowy']);
+  });
+
+  it.each(['Stary', ''])(
+    'DAN-03: an unchanged text or an empty field (%j) stores nothing, so the undo holds',
+    async (value) => {
+      const board = await editingBoard();
+      writeText(board, 40, 60, 'Stary');
+      retyping(board, value);
+      board.undo();
+      endEditing();
+      expect(textsOf(board)).toEqual([]);
+      expect(board.redo()).toBe(true);
+      expect(textsOf(board)).toEqual(['Stary']);
+      // On an added layer the second undo takes the layer at once.
+      const added = await board.addLayer('layer-drawing');
+      board.tools.setActive(TOOL.text);
+      click(board, 40, 60);
+      typeText('Stary');
+      retyping(board, value);
+      board.undo();
+      expect(board.undo()).toBe(true);
+      expect(board.document.getLayer(added)).toBeUndefined();
+      expect(textsOf(board)).toEqual(['Stary']);
+    },
+  );
+
+  it('RYS-13: undo of an earlier correction does not duplicate the text being edited', async () => {
+    const board = await editingBoard();
+    const { id } = writeText(board, 40, 60, 'Pierwszy');
+    retyping(board, 'Drugi');
+    endEditing();
+    retyping(board, 'Trzeci');
+    board.undo();
+    expect(textsOf(board)).toEqual(['Pierwszy']);
+    endEditing();
+    expect(data(board).texts).toEqual([expect.objectContaining({ id, text: 'Trzeci' })]);
+    board.undo();
+    expect(textsOf(board)).toEqual(['Pierwszy']);
+  });
+});
+
 describe('RYS-04, RYS-14: tolerance from the drawn outline at full pressure (1.6-poprawka-2)', () => {
   function pressedLine(board: Board): void {
     board.tools.setActive(TOOL.pen);

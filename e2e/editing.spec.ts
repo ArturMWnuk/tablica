@@ -195,6 +195,34 @@ test.describe('RYS-13: text', () => {
     await page.getByTestId('undo').click();
     await expect(layers).toHaveCount(3);
   });
+
+  test('RYS-13: a correction is kept when undo takes the text away while editing', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await selectTool(page, 'text');
+    await boardClick(page, 120, 120);
+    await page.keyboard.type('Stary');
+    await page.keyboard.press('Escape');
+    await boardClick(page, 130, 135);
+    const field = page.getByTestId('drawing-text-editor');
+    await expect(field).toHaveValue('Stary');
+    await page.keyboard.press('End');
+    await page.keyboard.type(' i nowy');
+    await page.getByTestId('undo').click();
+    await expect(field).toHaveValue('Stary i nowy');
+    await field.press('Escape');
+    await expect(field).toHaveCount(0);
+    expect(await inkArea(page, [115, 115, 250, 50])).toBeGreaterThan(50);
+    await expect(page.getByTestId('redo')).toBeDisabled();
+    await boardClick(page, 130, 135);
+    await expect(field).toHaveValue('Stary i nowy');
+    await page.keyboard.press('Escape');
+    // One undo takes the whole text.
+    await page.getByTestId('undo').click();
+    expect(await inkArea(page, [115, 115, 250, 50])).toBe(0);
+    await expect(page.getByTestId('undo')).toBeDisabled();
+  });
 });
 
 test.describe('RYS-14: selection', () => {

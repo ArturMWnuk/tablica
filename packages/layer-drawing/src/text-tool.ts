@@ -86,16 +86,20 @@ export class TextTool {
     if (value.trim().length === 0) {
       if (original) texts = texts.filter((item) => item.id !== original.id);
     } else {
+      // Undo or redo may have taken the edited text off the layer: a correction is then stored as
+      // a new text, so it is not lost (RYS-13).
+      const replaced = texts.find((item) => item.id === original?.id);
       const text: TextElement = {
-        id: original?.id ?? newElementId('text'),
+        id: replaced?.id ?? newElementId('text'),
         x: editor.at.x,
         y: editor.at.y,
         text: value,
         ...style,
       };
-      if (!original) texts = [...texts, text];
-      else if (!sameText(original, text)) {
-        texts = texts.map((item) => (item.id === original.id ? text : item));
+      if (!original || !sameText(original, text)) {
+        texts = replaced
+          ? texts.map((item) => (item === replaced ? text : item))
+          : [...texts, text];
       }
     }
     const after = { strokes: before.strokes, texts };

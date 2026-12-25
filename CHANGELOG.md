@@ -38,6 +38,7 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - API wtyczek 1.3.0 (zgodne wstecz): narzędzie może zgłosić polem `readOnly`, że nie zmienia danych warstwy, i działa wtedy na zablokowanej warstwie (WAR-12).
 
 ### Poprawiono
+- Poprawka wpisywana w zapisanym wcześniej tekście nie ginie, gdy w trakcie edycji cofnięto utworzenie tego tekstu: zostaje zapisana jako nowy tekst (RYS-13, DAN-03).
 - Tekst pisany na nowo dodanej warstwie nie ginie po cofnięciu: pierwsze cofnięcie zabiera sam tekst, który można przywrócić, a drugie warstwę; ponowienie usunięcia warstwy nie usuwa świeżo wpisanego na niej tekstu (RYS-13, DAN-03).
 - Opis metody `deactivate()` w API wtyczek wymienia także cofnięcie dodania i ponowienie usunięcia warstwy (WAR-12).
 - Zbudowany program zapisuje lekcje i autozapis: zasady bezpieczeństwa okna blokowały przesyłanie danych pliku i każdy zapis kończył się błędem (DAN-01, DAN-02).
