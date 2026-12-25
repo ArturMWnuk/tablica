@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7 po P22; 1.1 W TOKU (Linux i Android czekają na P12) |
+| Bieżący krok | 1.6-poprawka-3 UKOŃCZONY (czeka na weryfikację); następny 1.7 po P22; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -60,11 +60,11 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 5. Właściciel, w aplikacji Tauri (`pnpm tauri dev`, Windows): testy ręczne kroku 1.5 (raport 1.5, sekcja 7: F1, F1a, F2, F2a, F3a, F6, Q4, ostatnia część P2) i kroku 1.5-poprawka (raport 1.5-poprawka, sekcja 7: G1–G11, zastępują F3, F4 i F5). Pozostaje 13 testów po P12; P7 (polecenie wtyczki na ukrytej warstwie) można już wykonać: zaznaczyć kreskę, ukryć warstwę, nacisnąć Delete.
 6. Właściciel: naprawić środowisko laptopa: Visual Studio Installer → Build Tools 2022 → Napraw (w `lib\x64` brak `oldnames.lib`; obejściem jest pusta biblioteka x64 z `lib.exe /DEF` podana w zmiennej `LIB`). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
-7. Właściciel: podać brakujące dane sprzętu (P12), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
+7. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
 8. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
-- P12 (sprzęt testowy), część otwarta: dystrybucja Linuksa i sesja (X11/Wayland), tablet z Androidem i wersja systemu, model tabletu graficznego, urządzenie z ekranem dotykowym do R12 (laptop referencyjny go nie ma). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
+- P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS, tablety graficzne Wacom, różne tablety z Androidem. Część otwarta: wersja Pop!_OS i sesja (X11/Wayland), modele tabletów Wacom, tablet z Androidem 10+ i rysikiem do R10 i R13 (model, wersja), urządzenie z Windows i ekranem dotykowym do R12 (laptop referencyjny go nie ma). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
 - P19 (z weryfikacji kroku 1.4, RYS-02 K2): zakreślacz mnoży kolory tylko w obrębie warstwy rysunkowej (kontener warstwy tworzy własny kontekst stosu). Czy nad obrazem lub PDF z innej warstwy (krok 1.9, MM-08) ma też mnożyć, czy wystarczy półprzezroczysta nakładka 40 %? **Do rozstrzygnięcia przed krokiem 1.9.**
 
 - P22 (z kroku 1.6): RYS-12 K2 (laser w trybie prezentacji i dwóch monitorów, krok 1.12) i RYS-14 K4 (zaznaczanie figur, układu współrzędnych i osi liczbowej, krok 1.7) zależą od późniejszych kroków. Rekomendacja jak P16: domknąć je w krokach 1.7 i 1.12, do tego czasu W TOKU. **Do decyzji właściciela przed krokiem 1.7.**
@@ -73,6 +73,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Sprzęt testowy (P12), częściowa odpowiedź
+- Właściciel podał: Linux Pop!_OS, tablety graficzne Wacom, różne tablety z Androidem. Zapisano w planie (P12) i w otwartych pytaniach razem z listą brakujących szczegółów. Zmiana tylko w dokumentach.
 ### 2026-12-05: Weryfikacja kroku 1.4-poprawka-2
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.4-poprawka-2-weryfikacja.md`), WEJ-04 K1: 5 kryteriów cząstkowych OK, 1 CZĘŚCIOWO. Poprawka z 1110dc0 działa na tipie `etap-1` (b7ba213) i nie koliduje z krokami 1.5 i 1.6 (brak dialogów z pułapką fokusu; ryzyko wraca przy menu kontekstowym w kroku 1.12). Kontrole zielone (lint, typy, Vitest 339/339, e2e 102/102 w Chromium i WebKit, licencje 235, build, cargo fmt, clippy, cargo test 12/12). Chromium w Playwright znów startuje; brak `oldnames.lib` nadal występuje.
 - CZĘŚCIOWO: selektor koloru jest w zakresie kroku, ale bez testu automatycznego (sonda w Chromium i Edge poprawna, jeden przebieg w Edge prawdopodobnie wyścig syntetyczny; WebKit w Playwright na Windows nie obsługuje pola koloru). Do potwierdzenia testem ręcznym W5f; na Linuksie (WebKitGTK) po P12.
