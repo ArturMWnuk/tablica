@@ -8,7 +8,8 @@
 
 A tool of the plugin. The program delivers events only while the tool is active, and only
 together with the active layer of the plugin's type; the tool cannot reach other layers.
-No events are delivered while that layer is hidden or locked by the user.
+No events are delivered while that layer is hidden or locked by the user; a tool marked as
+[ToolDefinition.readOnly](#readonly) also gets them on a locked layer.
 
 Every sample of a fast movement is delivered as its own `move` event (coalesced events), so
 the tool sees the full path. Handle the events synchronously and draw the new piece at once:
@@ -35,6 +36,20 @@ Identifier unique within the plugin.
 > `readonly` **labelKey**: `string`
 
 Translation key of the tool name (in the plugin's catalog).
+
+***
+
+### readOnly?
+
+> `readonly` `optional` **readOnly?**: `boolean`
+
+The tool never changes the layer data (e.g. a pointer that only shows something for a
+moment), so it also works while the layer is locked. The lock still protects the layer:
+commands executed on a locked layer are ignored, also from such a tool. Default: false.
+
+#### Since
+
+API 1.3.0
 
 ## Methods
 

@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-3 i 1.6-poprawka-4 UKOŃCZONE (czekają na weryfikację); następny 1.6-poprawka-5, potem 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-3, 1.6-poprawka-4 i 1.6-poprawka-5 UKOŃCZONE (czekają na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -45,7 +45,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-2 | Zaznaczanie przy wymianie lekcji i zmianach struktury | WAR-06 (K2), RYS-13, RYS-04, RYS-14 (zalecenia raportu 1.6-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-2-weryfikacja.md`; WAR-06 OK) | f84a15a |
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (czeka na weryfikację) | 9c8a6eb |
 | 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
-| 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | OCZEKUJE | |
+| 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -56,8 +56,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.6-poprawka-3` i `/weryfikuj-etap 1 krok 1.6-poprawka-4`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
-2. `/realizuj-krok 1.6-poprawka-5` (laser na zablokowanej warstwie, P24), potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-3`, potem to samo dla `1.6-poprawka-4` i `1.6-poprawka-5`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
+2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
 5. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
@@ -72,6 +72,12 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Krok 1.6-poprawka-5 — laser na zablokowanej warstwie
+- Polecenie właściciela („Tak, wykonaj”), decyzja P24. Laser działa na zablokowanej warstwie rysunkowej, na ukrytej nadal nie.
+- API wtyczek 1.3.0 (zgodne wstecz): opcjonalne pole narzędzia `readOnly`. Rdzeń dostarcza takiemu narzędziu zdarzenia na zablokowanej warstwie, a jego polecenia są tam nadal odrzucane (WAR-03 K1). Rdzeń nie zna lasera (WAR-12).
+- Testy: Vitest +3 (laser na zablokowanej i ukrytej warstwie; żadne inne narzędzie rysunkowe nie dostaje zdarzeń; polecenie narzędzia `readOnly` odrzucone), e2e +1 na przeglądarkę.
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 344/344, licencje 235, build web, Playwright 110/110, cargo fmt, clippy, cargo test.
+- Nie sprawdzono w zbudowanej aplikacji Tauri (tylko WebKit i Edge w Playwright). CI po wypchnięciu.
 ### 2026-12-25: Decyzje właściciela P19, P24–P27
 - P19: zakreślacz nad innymi warstwami to półprzezroczysta nakładka 40 %. P24: laser ma działać na zablokowanej warstwie (nowy krok 1.6-poprawka-5 w planie, kod jeszcze niezmieniony). P25, P26: interpretacje kroku 1.6 bez zmian. P27: polecenie ze starego uchwytu jest ignorowane bez błędu.
 - Nadal czekają na właściciela: H5, H18 prawdziwym rysikiem, akceptacja wyników 40 testów, szczegóły sprzętu (P12).

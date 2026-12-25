@@ -34,6 +34,8 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - Zaznaczanie kliknięciem, prostokątem i lassem (Shift dodaje), przesuwanie, skalowanie uchwytami (Shift proporcjonalnie) i usuwanie (Delete, Backspace, przycisk); każda operacja to jeden krok cofania (RYS-14, częściowo: figury i narzędzia matematyczne w kroku 1.7).
 - Test izolacji warstw z gumką i zaznaczaniem: dane tła i multimediów bez zmian (WAR-06).
 - API wtyczek 1.2.0 (zgodne wstecz): `shiftKey` w zdarzeniu narzędzia i opcjonalne `deactivate()` narzędzia (WAR-12).
+- Wskaźnik laserowy działa także wtedy, gdy warstwa rysunkowa jest zablokowana (RYS-12, WAR-03).
+- API wtyczek 1.3.0 (zgodne wstecz): narzędzie może zgłosić polem `readOnly`, że nie zmienia danych warstwy, i działa wtedy na zablokowanej warstwie (WAR-12).
 
 ### Poprawiono
 - Zbudowany program zapisuje lekcje i autozapis: zasady bezpieczeństwa okna blokowały przesyłanie danych pliku i każdy zapis kończył się błędem (DAN-01, DAN-02).

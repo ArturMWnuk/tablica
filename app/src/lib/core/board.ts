@@ -527,8 +527,9 @@ export class Board {
     if (!tool) return false;
     const record = this.document.activeLayerOf(tool.pluginId);
     if (!record || record.status !== 'ready') return false;
-    // WAR-02 K1: a hidden layer takes no input; WAR-03 K1: a locked layer cannot be edited.
-    if (!record.visible || record.locked) return false;
+    // WAR-02 K1: a hidden layer takes no input; WAR-03 K1: a locked layer cannot be edited,
+    // so only a tool that declares it changes nothing works there (P24); its commands are ignored.
+    if (!record.visible || (record.locked && !tool.definition.readOnly)) return false;
     try {
       tool.definition.onPointer(event, this.handle(record));
     } catch (error) {

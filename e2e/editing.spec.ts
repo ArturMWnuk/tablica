@@ -51,6 +51,19 @@ async function ink(page: Page, x: number, y: number): Promise<number> {
   );
 }
 
+/** Number of painted pixels of the laser canvas. */
+function laserTrail(page: Page): Promise<number> {
+  return board(page).evaluate((element) => {
+    const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-laser');
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) throw new Error('No laser canvas');
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let index = 3; index < data.length; index += 4) if ((data[index] ?? 0) > 0) count += 1;
+    return count;
+  });
+}
+
 /** Number of painted pixels of the drawing canvas in a board region. */
 async function inkArea(
   page: Page,
@@ -201,16 +214,7 @@ test.describe('RYS-12: laser', () => {
   }) => {
     await openBoard(page);
     await selectTool(page, 'laser');
-    const trail = () =>
-      board(page).evaluate((element) => {
-        const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-laser');
-        const context = canvas?.getContext('2d');
-        if (!canvas || !context) throw new Error('No laser canvas');
-        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let count = 0;
-        for (let index = 3; index < data.length; index += 4) if ((data[index] ?? 0) > 0) count += 1;
-        return count;
-      });
+    const trail = () => laserTrail(page);
     const box = await board(page).boundingBox();
     if (!box) throw new Error('Board not visible');
     await page.mouse.move(box.x + 100, box.y + 100);
@@ -223,6 +227,31 @@ test.describe('RYS-12: laser', () => {
     await expect(page.getByTestId('undo')).toBeDisabled();
     // The trail is gone after D1 (2 s).
     await expect.poll(trail, { timeout: 5000 }).toBe(0);
+  });
+
+  test('RYS-12: the laser works on a locked drawing layer, the pen does not', async ({ page }) => {
+    await openBoard(page);
+    const lock = page
+      .getByTestId('layers-panel')
+      .locator('li[data-plugin-id="layer-drawing"]')
+      .getByTestId('layer-locked');
+    await lock.click();
+    await expect(lock).toHaveAttribute('aria-pressed', 'true');
+    const box = await board(page).boundingBox();
+    if (!box) throw new Error('Board not visible');
+    await selectTool(page, 'pen');
+    await mouseDrag(page, [
+      [100, 100],
+      [300, 200],
+    ]);
+    await selectTool(page, 'laser');
+    await page.mouse.move(box.x + 100, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
+    expect(await laserTrail(page)).toBeGreaterThan(0);
+    await page.mouse.up();
+    expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
+    await expect(page.getByTestId('undo')).toBeDisabled();
   });
 });
 

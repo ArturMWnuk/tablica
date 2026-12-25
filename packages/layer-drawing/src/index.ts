@@ -117,6 +117,8 @@ export default defineLayerPlugin<DrawingData>({
     context.registerTool<DrawingData>({
       id: 'laser',
       labelKey: 'tool.laser',
+      // The trail never reaches the lesson, so the laser also works on a locked layer (P24).
+      readOnly: true,
       onPointer: (event, layer) => laser.onPointer(event, layer),
     });
 

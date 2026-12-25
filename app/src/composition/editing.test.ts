@@ -276,6 +276,82 @@ describe('RYS-12: laser pointer', () => {
     // The trail is painted on its own canvas of the layer.
     expect(document.querySelector('canvas.drawing-laser')).not.toBeNull();
   });
+
+  const press = (board: Board) =>
+    board.dispatchPointer({
+      phase: 'down',
+      world: { x: 10, y: 10 },
+      screen: { x: 10, y: 10 },
+      pointerType: 'mouse',
+      pressure: 0.5,
+      tilt: 0,
+      buttons: 1,
+      predicted: [],
+      shiftKey: false,
+    });
+
+  it('RYS-12: the laser works on a locked layer and changes nothing; not on a hidden one', async () => {
+    const board = await editingBoard();
+    penLine(board, [0, 0], [50, 50]);
+    board.tools.setActive(TOOL.laser);
+    board.setLayerLocked('d', true);
+    const before = JSON.stringify(board.serialize());
+    const steps = board.history.entries.length;
+    expect(press(board)).toBe(true);
+    drag(board, [
+      [10, 10],
+      [100, 100],
+    ]);
+    expect(JSON.stringify(board.serialize())).toBe(before);
+    expect(board.history.entries.length).toBe(steps);
+    board.setLayerVisible('d', false);
+    expect(press(board)).toBe(false);
+    board.setLayerLocked('d', false);
+    expect(press(board)).toBe(false);
+  });
+
+  it('WAR-03: the laser is the only drawing tool that gets events on a locked layer', async () => {
+    const board = await editingBoard();
+    board.setLayerLocked('d', true);
+    const working = board.tools.list().filter(({ key: tool }) => {
+      board.tools.setActive(tool);
+      return press(board);
+    });
+    expect(working.map(({ key: tool }) => tool)).toEqual([TOOL.laser]);
+  });
+
+  it('WAR-03: a command of a read-only tool is ignored on a locked layer', async () => {
+    const apply = vi.fn();
+    const onPointer = vi.fn<ToolDefinition<null>['onPointer']>((_event, layer) =>
+      layer.execute({ apply, revert: () => undefined }),
+    );
+    const plugin = defineLayerPlugin<null>({
+      schemaVersion: 1,
+      createData: () => null,
+      serialize: () => null,
+      deserialize: () => null,
+      activate: (context) =>
+        context.registerTool({ id: 'viewer', labelKey: 'viewer', readOnly: true, onPointer }),
+      mountLayer: () => ({ render: () => undefined }),
+    });
+    const manifest = {
+      id: 'viewer',
+      version: '1.0.0',
+      apiVersion: '1.3.0',
+      translations: { pl: { name: 'V', description: 'V.' }, en: { name: 'V', description: 'V.' } },
+    };
+    const board = createTestBoard(
+      [{ manifest, load: () => Promise.resolve({ default: plugin }) }],
+      documentOf(layerOf('viewer', 'v')),
+    );
+    await board.loadLayers();
+    board.tools.setActive('viewer/viewer');
+    board.setLayerLocked('v', true);
+    expect(press(board)).toBe(true);
+    expect(onPointer).toHaveBeenCalledTimes(1);
+    expect(apply).not.toHaveBeenCalled();
+    expect(board.history.canUndo).toBe(false);
+  });
 });
 
 describe('RYS-13: text', () => {

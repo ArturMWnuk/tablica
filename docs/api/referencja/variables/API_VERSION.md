@@ -6,7 +6,7 @@
 
 # Variable: API\_VERSION
 
-> `const` **API\_VERSION**: `"1.2.0"` = `'1.2.0'`
+> `const` **API\_VERSION**: `"1.3.0"` = `'1.3.0'`
 
 Version of the plugin API implemented by this package (SemVer).
 
