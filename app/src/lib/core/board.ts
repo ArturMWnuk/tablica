@@ -122,6 +122,11 @@ class LayerStructureEntry implements HistoryEntry {
     if (this.kind === 'add') this.document.removeLayer(this.layerId);
     else this.document.restoreLayer(this.record, this.index);
   }
+
+  /** True when undoing or redoing the entry takes the layer out of the document. */
+  removes(direction: 'undo' | 'redo'): boolean {
+    return this.kind === (direction === 'undo' ? 'add' : 'remove');
+  }
 }
 
 /** WAR-04 K2, D12: a change of layer order is undoable. */
@@ -224,8 +229,9 @@ export class Board {
   }
 
   /**
-   * The layer is about to stop taking input (locked or hidden): the active tool working on it
-   * finishes first, while the layer is still editable, so e.g. a text being typed is kept.
+   * The layer is about to stop taking input (locked, hidden or removed, also by undo or redo): the
+   * active tool working on it finishes first, while the layer is still editable, so e.g. a text
+   * being typed is kept.
    */
   private finishToolOn(layerId: string): void {
     const tool = this.tools.active;
@@ -476,6 +482,12 @@ export class Board {
 
   private step(run: () => boolean, direction: 'undo' | 'redo'): boolean {
     if (this.stepBlocked(direction)) return false;
+    // A text being typed on the layer the step takes away is stored first (RYS-13): undo then
+    // takes back that text, and redo has nothing left to repeat, because the text is a new change.
+    const next = this.history.peek(direction);
+    if (next instanceof LayerStructureEntry && next.removes(direction)) {
+      this.finishToolOn(next.layerId);
+    }
     // The entry about to be undone or redone is the one whose layer gets redrawn.
     const before = this.peek(direction);
     try {

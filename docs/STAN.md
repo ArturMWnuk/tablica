@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-4 i 1.6-poprawka-5 UKOŃCZONE (czekają na weryfikację); następny 1.6-poprawka-6, potem 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.6-poprawka-4, 1.6-poprawka-5 i 1.6-poprawka-6 UKOŃCZONE (czekają na weryfikację); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -46,7 +46,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-3 | Tekst w trakcie pisania przy poleceniach Plik i opis API | RYS-13, DAN-01 (K4), WAR-12 (zalecenia 1–2 raportu 1.6-poprawka-2) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`; opis `deactivate()` niepełny, WAR-12) | 9c8a6eb |
 | 1.6-poprawka-4 | Zapis w zbudowanym programie i pasek ustawień | DAN-01, DAN-02, UI-01, UI-02 (usterki U1–U3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
-| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | OCZEKUJE | |
+| 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (czeka na weryfikację) | (ten commit) |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22) | OCZEKUJE | |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
@@ -57,7 +57,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.6-poprawka-6` oraz `/weryfikuj-etap 1 krok 1.6-poprawka-4` i `/weryfikuj-etap 1 krok 1.6-poprawka-5`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
+1. `/weryfikuj-etap 1 krok 1.6-poprawka-4`, potem to samo dla `1.6-poprawka-5` i `1.6-poprawka-6`. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
 2. Potem `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22).
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -75,6 +75,14 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-25: Krok 1.6-poprawka-6 — tekst w trakcie pisania przy cofaniu zmian struktury
+- Polecenie właściciela (realizacja tego kroku i zatrzymanie się po nim).
+- `Board.step`: gdy następny krok cofania lub ponawiania zabiera warstwę aktywnego narzędzia (`LayerStructureEntry.removes`), narzędzie najpierw kończy pracę. Tekst trafia do historii, więc pierwsze cofnięcie zabiera tekst, a drugie warstwę. Przy ponowieniu usunięcia tekst jest nową operacją, ponowienia znikają i warstwa z tekstem zostaje. Bez wpisanego tekstu i dla innej warstwy zachowanie jak dotąd.
+- WAR-12: opis `ToolDefinition.deactivate`, wiersz 1.2.0 i przewodnik uzupełnione, referencja wygenerowana. Zdanie o edytowalnej warstwie doprecyzowane: warstwa jest wtedy w lekcji i da się edytować, chyba że użytkownik zablokował lub ukrył ją wcześniej. Typy i wersja API bez zmian.
+- Testy: Vitest +7 (`editing.test.ts` 5, `lesson-file.test.ts` 2: tekst otwarty dwuklikiem zaznaczaniem przy Zapisz i Nowa), e2e +2 na przeglądarkę (Ctrl+S w polu tekstowym; przyciski cofnij i ponów w trakcie pisania na dodanej warstwie). Bez poprawki nie przechodzą 3 testy Vitest i test e2e z przyciskiem cofania.
+- Kontrole: lint i prettier, typy (380 plików, 0 błędów), Vitest 351/351, licencje npm 235 i Rust, build web, Playwright 114/114, cargo fmt, clippy, cargo test 13/13.
+- MACIERZ: RYS-13, DAN-01 i DAN-03 ZAIMPL., WAR-12 nadal W TOKU (domknięcie w 1.13); podsumowanie bez zmian (20 ZAIMPL.).
+- Nie sprawdzono w zbudowanej aplikacji Tauri: test ręczny H28 do powtórzenia (oczekiwane: pierwsze cofnięcie zabiera tekst, ponowienie go przywraca, drugie cofnięcie zabiera warstwę). CI po wypchnięciu.
 ### 2026-12-25: Weryfikacja kroku 1.6-poprawka-3, zgoda na krok 1.6-poprawka-6
 - Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.6-poprawka-3-weryfikacja.md`). OK: RYS-13, DAN-01; CZĘŚCIOWO: WAR-12 (opis `deactivate()` pomija cofnięcie dodania i ponowienie usunięcia warstwy, a zdanie o edytowalnej warstwie jest wtedy nieprawdziwe). Kontrole zielone: lint, typy (380 plików), Vitest 344/344, licencje npm (235) i Rust, build, e2e 110/110, cargo fmt, clippy, cargo test 13/13. Zbudowanej aplikacji Tauri audytor nie uruchamiał.
 - Usterka starsza niż ten krok: tekst pisany na nowo dodanej warstwie ginie po kliknięciu cofania, a ponowienie przywraca pustą warstwę (RYS-13, DAN-03).

@@ -4,7 +4,7 @@
 // (WAR-06 K1, P16), the eraser end of the pen (WEJ-05 K3, P18 a) and the tools on a locked layer
 // (WAR-03 K1). Every new kind of element is saved, read back and undone (step 1.5 rule).
 import type { DrawingData, Stroke, TextElement } from '@tablica/layer-drawing';
-import { defineLayerPlugin, type ToolDefinition } from '@tablica/plugin-api';
+import { defineLayerPlugin, type LayerHandle, type ToolDefinition } from '@tablica/plugin-api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Board } from '../lib/core/board';
 import type { InputPointerEvent } from '../lib/core/input-router';
@@ -1056,6 +1056,131 @@ describe('WAR-06: a new lesson and changes of layers end the work of the tool (1
     expect(editor()).toBeNull();
     board.undo();
     expect(data(board).texts.map(({ text }) => text)).toEqual(['Na usuniętej']);
+  });
+});
+
+describe('RYS-13, DAN-03: undo and redo that take away the layer being typed on (1.6-poprawka-6)', () => {
+  /** Opens a text field on the active drawing layer and types, without ending the editing. */
+  function typing(board: Board, value: string): void {
+    board.tools.setActive(TOOL.text);
+    click(board, 40, 60);
+    const field = editor();
+    if (!field) throw new Error('No editor');
+    field.value = value;
+  }
+
+  const textsOf = (board: Board, id: string) => data(board, id).texts.map(({ text }) => text);
+
+  it('RYS-13: undo takes the text typed on an added layer first, then the layer', async () => {
+    const board = await editingBoard();
+    const added = await board.addLayer('layer-drawing');
+    typing(board, 'Na nowej');
+    expect(board.undo()).toBe(true);
+    expect(editor()).toBeNull();
+    expect(board.document.getLayer(added)).toBeDefined();
+    expect(textsOf(board, added)).toEqual([]);
+    // Redo brings the text back; it is not lost.
+    expect(board.redo()).toBe(true);
+    expect(textsOf(board, added)).toEqual(['Na nowej']);
+    board.undo();
+    expect(board.undo()).toBe(true);
+    expect(board.document.getLayer(added)).toBeUndefined();
+    // The whole way forward: the layer and then its text.
+    board.redo();
+    board.redo();
+    expect(textsOf(board, added)).toEqual(['Na nowej']);
+  });
+
+  it('RYS-13: redo of a removal keeps the layer with the text typed on it', async () => {
+    const board = await editingBoard();
+    expect(board.removeLayer('d')).toBe(true);
+    board.undo();
+    typing(board, 'Po cofnięciu');
+    // The stored text is a new change, so there is nothing left to redo (DAN-03).
+    expect(board.redo()).toBe(false);
+    expect(editor()).toBeNull();
+    expect(textsOf(board, 'd')).toEqual(['Po cofnięciu']);
+    expect(board.history.canRedo).toBe(false);
+    board.undo();
+    expect(textsOf(board, 'd')).toEqual([]);
+  });
+
+  it('DAN-03: with nothing typed, undo and redo change the layers in one step', async () => {
+    const board = await editingBoard();
+    const added = await board.addLayer('layer-drawing');
+    typing(board, '');
+    expect(board.undo()).toBe(true);
+    expect(editor()).toBeNull();
+    expect(board.document.getLayer(added)).toBeUndefined();
+    board.redo();
+    expect(board.document.getLayer(added)).toBeDefined();
+    expect(board.removeLayer(added)).toBe(true);
+    board.undo();
+    typing(board, '');
+    expect(board.redo()).toBe(true);
+    expect(board.document.getLayer(added)).toBeUndefined();
+  });
+
+  it('DAN-03: undoing the addition of another layer does not end the typing', async () => {
+    const board = await editingBoard();
+    const media = await board.addLayer('layer-media');
+    typing(board, 'Dalej piszę');
+    expect(board.undo()).toBe(true);
+    expect(board.document.getLayer(media)).toBeUndefined();
+    expect(editor()?.value).toBe('Dalej piszę');
+    expect(textsOf(board, 'd')).toEqual([]);
+  });
+
+  it('WAR-12: a command from deactivate is stored when undo or redo takes the layer away', async () => {
+    let layer: LayerHandle<string[]> | undefined;
+    const plugin = defineLayerPlugin<string[]>({
+      schemaVersion: 1,
+      createData: () => [],
+      serialize: (list) => [...list],
+      deserialize: (json) => json as string[],
+      activate: (context) =>
+        context.registerTool<string[]>({
+          id: 'probe',
+          labelKey: 'probe',
+          onPointer: (_event, handle) => {
+            layer = handle;
+          },
+          deactivate: () => {
+            layer?.execute({
+              apply: (list) => void list.push('done'),
+              revert: (list) => void list.pop(),
+            });
+            layer = undefined;
+          },
+        }),
+      mountLayer: () => ({ render: () => undefined }),
+    });
+    const manifest = {
+      id: 'probe',
+      version: '1.0.0',
+      apiVersion: '1.2.0',
+      translations: { pl: { name: 'P', description: 'P.' }, en: { name: 'P', description: 'P.' } },
+    };
+    const board = createTestBoard(
+      [...builtinPlugins, { manifest, load: () => Promise.resolve({ default: plugin }) }],
+      documentOf(layerOf('probe', 'p'), layerOf('layer-drawing', 'd')),
+    );
+    await board.loadLayers();
+    attachToBody(board);
+    board.tools.setActive('probe/probe');
+    const added = await board.addLayer('probe');
+    const stored = () => board.document.getLayer(added)?.data;
+    click(board, 10, 10);
+    board.undo();
+    expect(stored()).toEqual([]);
+    board.redo();
+    expect(stored()).toEqual(['done']);
+    expect(board.removeLayer(added)).toBe(true);
+    board.undo();
+    board.document.setActiveLayer(added);
+    click(board, 10, 10);
+    board.redo();
+    expect(stored()).toEqual(['done', 'done']);
   });
 });
 

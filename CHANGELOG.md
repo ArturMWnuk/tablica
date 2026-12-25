@@ -38,6 +38,8 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - API wtyczek 1.3.0 (zgodne wstecz): narzędzie może zgłosić polem `readOnly`, że nie zmienia danych warstwy, i działa wtedy na zablokowanej warstwie (WAR-12).
 
 ### Poprawiono
+- Tekst pisany na nowo dodanej warstwie nie ginie po cofnięciu: pierwsze cofnięcie zabiera sam tekst, który można przywrócić, a drugie warstwę; ponowienie usunięcia warstwy nie usuwa świeżo wpisanego na niej tekstu (RYS-13, DAN-03).
+- Opis metody `deactivate()` w API wtyczek wymienia także cofnięcie dodania i ponowienie usunięcia warstwy (WAR-12).
 - Zbudowany program zapisuje lekcje i autozapis: zasady bezpieczeństwa okna blokowały przesyłanie danych pliku i każdy zapis kończył się błędem (DAN-01, DAN-02).
 - Nazwy narzędzi w pasku zmieniają się od razu po zmianie języka (UI-01).
 - Ustawienia paska, które nie mieszczą się w szerokości okna, przechodzą do następnego wiersza, więc wybór języka i motywu jest zawsze dostępny (UI-01, UI-02).

@@ -332,6 +332,48 @@ describe('DAN-01: File commands of the lesson session', () => {
     },
   );
 
+  /** Opens the written text with a double click of the selection tool and changes it. */
+  function retyping(from: string, value: string): void {
+    board.tools.setActive('layer-drawing/select');
+    for (let clicks = 0; clicks < 2; clicks += 1) {
+      const at = { x: 45, y: 70, pointerId: 1, pointerType: 'mouse', pressure: 0.5 } as const;
+      board.input.pointerDown(pen(at.x, at.y, at));
+      board.input.pointerUp(pen(at.x, at.y, { ...at, buttons: 0 }));
+    }
+    const field = document.querySelector<HTMLTextAreaElement>(
+      '[data-testid="drawing-text-editor"]',
+    );
+    if (field?.value !== from) throw new Error('The text is not open again');
+    field.value = value;
+  }
+
+  it('RYS-13: Save stores a text opened again with the selection tool (1.6-poprawka-6)', async () => {
+    await sessionWith();
+    typing('Pierwszy');
+    retyping('Pierwszy', 'Poprawiony');
+    platform.saveAnswers = ['/t.tablica'];
+    expect(await session.save()).toBe(true);
+    const saved = decodeLesson(platform.files.get('/t.tablica')!).document;
+    const layer = saved.layers.find(({ pluginId }) => pluginId === 'layer-drawing');
+    expect(layer?.data).toMatchObject({ texts: [{ text: 'Poprawiony' }] });
+    expect(session.dirty).toBe(false);
+  });
+
+  it('RYS-13: New asks about a text opened again with the selection tool (1.6-poprawka-6)', async () => {
+    await sessionWith();
+    typing('Pierwszy');
+    platform.saveAnswers = ['/t.tablica'];
+    expect(await session.save()).toBe(true);
+    // Only the text being typed makes the lesson unsaved now.
+    retyping('Pierwszy', 'Poprawiony');
+    expect(session.dirty).toBe(false);
+    platform.changesAnswers = ['cancel'];
+    expect(await session.newLesson()).toBe(false);
+    expect(platform.questions).toHaveLength(1);
+    expect(texts()).toEqual(['Poprawiony']);
+    expect(session.dirty).toBe(true);
+  });
+
   it('DAN-01: Save asks for a file the first time, adds the extension and then saves in place', async () => {
     await sessionWith();
     expect(session.dirty).toBe(false);

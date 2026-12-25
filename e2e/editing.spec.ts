@@ -168,6 +168,33 @@ test.describe('RYS-13: text', () => {
     await expect(field).toHaveCount(0);
     expect(await inkArea(page, [200, 115, 150, 50])).toBeGreaterThan(20);
   });
+
+  test('RYS-13: undo while typing on an added layer takes the text, redo brings it back', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    const layers = board(page).locator(':scope > .layer');
+    await page.getByTestId('layer-add-type').selectOption('layer-drawing');
+    await page.getByTestId('layer-add').click();
+    await expect(board(page).locator(':scope > .layer[data-status="ready"]')).toHaveCount(4);
+    await selectTool(page, 'text');
+    await boardClick(page, 120, 120);
+    const field = page.getByTestId('drawing-text-editor');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('Nowa');
+    await page.getByTestId('undo').click();
+    await expect(field).toHaveCount(0);
+    await expect(layers).toHaveCount(4);
+    await page.getByTestId('redo').click();
+    // The text is back on the added layer: the text tool opens it.
+    await boardClick(page, 130, 135);
+    await expect(field).toHaveValue('Nowa');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('undo').click();
+    await expect(layers).toHaveCount(4);
+    await page.getByTestId('undo').click();
+    await expect(layers).toHaveCount(3);
+  });
 });
 
 test.describe('RYS-14: selection', () => {

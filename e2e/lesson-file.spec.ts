@@ -321,6 +321,30 @@ test('DAN-02 K1, D7: the autosave field keeps 1–60 minutes, switches off and i
   await expect(page.getByTestId('autosave-minutes')).toHaveValue('45');
 });
 
+test('RYS-13, DAN-01 K4: Ctrl+S in the text field saves the text being typed', async ({ page }) => {
+  await memoryFiles(page, ['/lekcje/tekst', '/lekcje/tekst.tablica']);
+  await openBoard(page);
+  await page.locator('[data-testid="tool"][data-tool="layer-drawing/text"]').click();
+  const box = await board(page).boundingBox();
+  if (!box) throw new Error('Board not visible');
+  await page.mouse.click(box.x + 120, box.y + 120);
+  const field = page.getByTestId('drawing-text-editor');
+  await expect(field).toBeFocused();
+  await page.keyboard.type('Zażółć');
+  await page.keyboard.press('Control+s');
+  await expect(page.getByTestId('lesson-title')).toHaveText('tekst.tablica');
+  await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-dirty', 'false');
+
+  // The text is in the file: a new lesson, then the saved one opened again.
+  await page.keyboard.press('Control+n');
+  await expect(page.getByTestId('lesson-title')).not.toHaveText('tekst.tablica');
+  await page.keyboard.press('Control+o');
+  await expect(page.getByTestId('lesson-title')).toHaveText('tekst.tablica');
+  await page.locator('[data-testid="tool"][data-tool="layer-drawing/text"]').click();
+  await page.mouse.click(box.x + 130, box.y + 135);
+  await expect(field).toHaveValue('Zażółć');
+});
+
 test('DAN-01 K4: a held Ctrl+S opens only one Save dialog', async ({ page }) => {
   await memoryFiles(page, []);
   await openBoard(page);
