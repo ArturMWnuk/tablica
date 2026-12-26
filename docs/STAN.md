@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.7-poprawka UKOŃCZONY (przed weryfikacją); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.7-poprawka UKOŃCZONY (weryfikacja: ZALICZONY); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -49,7 +49,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`; poprawka zapisanego tekstu ginie po cofnięciu jego utworzenia, RYS-13) | 0f6003c |
 | 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`) | 9f70a1c |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; RYS-10 K1 i RYS-11 K1: wartość wpisana w panelu przepada po kliknięciu tablicy) | 9111e09 |
-| 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (kontrole zielone, przed weryfikacją audytora) | (ten commit) |
+| 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`) | f29e892 |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
@@ -59,8 +59,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.7-poprawka`, najlepiej w nowej sesji.
-2. Właściciel: odpowiedzieć na pytania o interpretacje z kroku 1.7 (otwarte pytania poniżej). Potem `/realizuj-krok 1.8`.
+1. Właściciel: odpowiedzieć na pytania o interpretacje z kroku 1.7 (otwarte pytania poniżej).
+2. Potem `/realizuj-krok 1.8`, najlepiej w nowej sesji.
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 5. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -81,6 +81,13 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Weryfikacja kroku 1.7-poprawka
+- Audytor: wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`). RYS-09, RYS-10, RYS-11 i RYS-14 OK, bez braków i odstępstw. Usterki U1–U3 odtworzone na poprzednim kodzie, na obecnym nie występują. Status ZAIMPL. dla RYS-10 i RYS-11 w MACIERZ jest teraz uzasadniony.
+- Kontrole zielone: lint, typy (393 pliki), Vitest 455/455, licencje npm (235) i Rust, build web, e2e 150/150 w jednym przebiegu bez powtórek, cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela). CI po wypchnięciu.
+- Usterki niskiego priorytetu poza zakresem kroku, bez wskazanego kroku: N1 (zmiana osi z panelu klawiaturą w trakcie przeciągania ginie; sprzed kroku), N2 (przerwany obrót cyrkla przy narzędziu „Tekst” otwiera puste pole; sprzed kroku; razem z U7, najpóźniej w 1.13), N3 (dłoń odrzucana przy rysiku kończy pisanie w polu panelu; skutek uboczny poprawki U1, do oceny po teście H60).
+- Zalecenie do testów: Delete zaraz po zakończonym przedziale także w Vitest (dziś sprawdza to tylko e2e).
+- Sprostowanie do raportu kroku 1.7: rozmiar tekstu wpisany bez Enter też ginął; poprawka U1 usunęła także to.
+- Testy ręczne: nowe H57–H61 (sekcja 7 raportu); H57 to reszta H50 (oś liczbowa), H60 i H61 po P12. Kod, plan i MACIERZ bez zmian.
 ### 2026-12-26: Uwaga właściciela o przewijaniu paneli
 - Właściciel sprawdził w uruchomionym programie wpisywanie zakresu „x do” bez Enter (test ręczny H50, część dotycząca układu współrzędnych): działa. Część H50 o osi liczbowej nie została osobno potwierdzona.
 - Uwaga właściciela: przy pracy nad interfejsem koniecznie usunąć przewijanie prawej kolumny do ustawień narzędzia. Zapisane w planie w kroku 1.12 (UI-05 K1, „panele zwijane”); rozwiązanie do uzgodnienia przed rozpoczęciem tego kroku. Dokumentacja wymagań i kod bez zmian.
