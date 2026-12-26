@@ -176,6 +176,11 @@ export class InputRouter {
   private readonly tracks = new Map<number, Track>();
   /** Positions of the touches that move the view. */
   private readonly touches = new Map<number, { x: number; y: number }>();
+  /**
+   * Beginning of the gesture that zooms the view: the spread of the fingers and the zoom at that
+   * moment, and the zoom set since then. Starts anew when a finger lands or is lifted.
+   */
+  private pinch: { spread: number; from: number; zoom: number } | undefined;
   /** Two fingers whose gesture was taken by the active tool (API 1.4.0); the view stays still. */
   private toolGesture: readonly [number, number] | undefined;
   /** The finger left on the board after such a gesture; alone it does not move the view. */
@@ -276,7 +281,9 @@ export class InputRouter {
     const dy = event.deltaY * unit;
     if (event.ctrlKey) {
       const anchor = { x: event.x, y: event.y };
-      this.transformView(anchor, anchor, Math.exp(-dy * WHEEL_ZOOM_SPEED));
+      const { zoom } = this.camera.state;
+      const wanted = zoom * Math.exp(-dy * WHEEL_ZOOM_SPEED);
+      this.transformView(anchor, anchor, this.limitZoom(wanted, zoom));
     } else {
       this.camera.panBy(-dx, -dy);
     }
@@ -362,6 +369,7 @@ export class InputRouter {
       this.dispatch('cancel', drawing.track.last, drawing.track.last.buttons, []);
       this.tracks.set(drawing.pointerId, { kind: 'gesture' });
       this.touches.set(drawing.pointerId, { x: drawing.track.last.x, y: drawing.track.last.y });
+      this.pinch = undefined;
     }
     const fingerDraws =
       !(this.penUsed && this.settings.penDisablesFingerDrawing) && this.touches.size === 0;
@@ -375,6 +383,7 @@ export class InputRouter {
     // A third finger is a different gesture: the tool drops the one of two fingers.
     this.endToolGesture('cancel');
     this.touches.set(event.pointerId, { x: event.x, y: event.y });
+    this.pinch = undefined;
     this.resting = undefined;
     this.offerGesture();
     return true;
@@ -404,6 +413,7 @@ export class InputRouter {
       }
       this.feedTap(phase, event);
       this.touches.delete(event.pointerId);
+      this.pinch = undefined;
       if (this.touches.size === 0) this.resting = undefined;
     }
   }
@@ -521,6 +531,7 @@ export class InputRouter {
       this.taps.handle({ type: 'cancel', pointerId, x: position.x, y: position.y, time });
     }
     this.touches.clear();
+    this.pinch = undefined;
   }
 
   private feedTap(type: 'down' | 'move' | 'up' | 'cancel', event: InputPointer): void {
@@ -546,8 +557,26 @@ export class InputRouter {
     }
     if (this.resting === event.pointerId) return;
     const after = this.touchMetrics();
-    const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1;
-    this.transformView(before.center, after.center, factor);
+    this.transformView(before.center, after.center, this.pinchZoom(before.spread, after.spread));
+  }
+
+  /**
+   * Zoom of the view for the present spread of the fingers. Every finger sends its own events, so
+   * the spread changes back and forth even when the fingers move together. That is why the zoom
+   * follows the spread since the beginning of the gesture; steps added up would grow at the ends
+   * of the range, where only one direction counts.
+   */
+  private pinchZoom(before: number, spread: number): number {
+    const { zoom } = this.camera.state;
+    // Also when something else has zoomed the view meanwhile (the wheel, "show all").
+    if (!this.pinch || this.pinch.zoom !== zoom || this.pinch.spread === 0) {
+      this.pinch = { spread: before, from: zoom, zoom };
+    }
+    const { pinch } = this;
+    if (pinch.spread > 0 && spread > 0) {
+      pinch.zoom = this.limitZoom((pinch.from * spread) / pinch.spread, pinch.from);
+    }
+    return pinch.zoom;
   }
 
   private touchMetrics(): { center: { x: number; y: number }; spread: number } {
@@ -563,17 +592,20 @@ export class InputRouter {
   }
 
   /**
-   * Moves and zooms the view in one step: the board point under `from` lands under `to`, and
-   * the zoom changes by `factor` within the range of D5. A view that "show all" made smaller
-   * (P31) stays as it is when moved, gets no smaller and is magnified without a jump.
+   * Keeps a zoom changed by the user within the range of D5. A view that "show all" made smaller
+   * (P31), zoomed from `start`, gets no smaller and is magnified without a jump.
    */
+  private limitZoom(zoom: number, start: number): number {
+    return clamp(zoom, Math.min(MIN_ZOOM, start), MAX_ZOOM);
+  }
+
+  /** Moves and zooms the view in one step: the board point under `from` lands under `to`. */
   private transformView(
     from: { x: number; y: number },
     to: { x: number; y: number },
-    factor: number,
+    zoom: number,
   ): void {
     const state = this.camera.state;
-    const zoom = clamp(state.zoom * factor, Math.min(MIN_ZOOM, state.zoom), MAX_ZOOM);
     const world = this.camera.screenToWorld(from);
     if (zoom === state.zoom && from.x === to.x && from.y === to.y) return;
     this.camera.set({ x: to.x - world.x * zoom, y: to.y - world.y * zoom, zoom });

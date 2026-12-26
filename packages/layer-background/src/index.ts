@@ -97,18 +97,28 @@ export default defineLayerPlugin<BackgroundData>({
             // Loading takes a while, so the image is for the layer and the background (of the
             // lesson or of a single page) of the moment of choosing.
             const layer = context.document.layer<BackgroundData>(id);
+            const { data } = layer;
             const shownPage = context.document.page()?.id;
-            const ownPage = hasOwnBackground(layer.data, shownPage) ? shownPage : undefined;
+            const ownPage = hasOwnBackground(data, shownPage) ? shownPage : undefined;
+            // Another lesson can have a layer with the same identifier, but not the same data.
+            const gone = () =>
+              !context.document
+                .layers()
+                .some((item) => item.id === id && item.pluginId === context.pluginId) ||
+              context.document.layer<BackgroundData>(id).data !== data;
             const bytes = new Uint8Array(await file.arrayBuffer());
+            if (gone()) return 'dropped';
             const type = imageType(bytes);
             if (!type) return 'unreadable';
             const asset = store.add(bytes, type);
             const picture = await images?.load(asset);
+            // Checked first: the image of a closed lesson cannot be loaded, but the file is good.
+            if (gone()) return 'dropped';
             if (!picture) return 'unreadable';
             // The page is gone or looks like the lesson again: no other background takes the image.
-            if (ownPage !== undefined && !hasOwnBackground(layer.data, ownPage)) return 'dropped';
+            if (ownPage !== undefined && !hasOwnBackground(data, ownPage)) return 'dropped';
             const image = { asset, ...naturalSize(picture) };
-            const command = changeBackground(layer.data, ownPage, {
+            const command = changeBackground(data, ownPage, {
               kind: 'image',
               image,
               ...areaChange(),
@@ -117,15 +127,13 @@ export default defineLayerPlugin<BackgroundData>({
             layer.execute({
               ...command,
               ...(ownPage === undefined ? {} : { page: ownPage }),
-              apply(data) {
+              apply(target) {
                 applied = true;
-                command.apply(data);
+                command.apply(target);
               },
             });
-            if (applied) return 'done';
-            // WAR-03: ignored on a locked (or hidden) layer; a removed layer needs no explanation.
-            const present = context.document.layers().some((item) => item.id === id);
-            return present ? 'blocked' : 'dropped';
+            // WAR-03: a command is ignored on a locked (or hidden) layer.
+            return applied ? 'done' : 'blocked';
           },
         }),
     });

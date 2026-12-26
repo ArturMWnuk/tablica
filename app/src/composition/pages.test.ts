@@ -307,6 +307,32 @@ describe('OBS-02: pages', () => {
     expect(board.pages.ids).toEqual(['p1', middle, last]);
   });
 
+  it.each([
+    ['a page the lesson does not have', 'bg', 'missing'],
+    ['a page, given by a layer with separate data on every page', 'd', 'p1'],
+  ])(
+    'WAR-12: the page of a command is ignored when it is %s (API 1.6.0)',
+    async (_, layerId, named) => {
+      const { board } = await openBoard('16:9');
+      const second = board.pages.add()!;
+      const dataOf = (pageId: string) => board.document.getLayer(layerId)?.live.of(pageId);
+      const calls: Array<[string, unknown]> = [];
+      board.execute(layerId, {
+        page: named,
+        apply: (target) => calls.push(['apply', target]),
+        revert: (target) => calls.push(['revert', target]),
+      });
+      // The change is about the page shown now: undo and redo show it and get its data.
+      for (const run of [() => board.undo(), () => board.redo()]) {
+        board.pages.show('p1');
+        expect(run()).toBe(true);
+        expect(board.pages.currentId).toBe(second);
+      }
+      expect(calls.map(([name]) => name)).toEqual(['apply', 'revert', 'apply']);
+      for (const [, target] of calls) expect(target).toBe(dataOf(second));
+    },
+  );
+
   it('OBS-02: pages are added after the current one, duplicated, moved and removed (D16)', async () => {
     const { board } = await openBoard('16:9');
     draw(board);

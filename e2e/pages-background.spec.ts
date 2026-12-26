@@ -129,16 +129,17 @@ async function inkDifference(page: Page): Promise<number> {
   });
 }
 
-/** Middle rows of the horizontal strokes crossing the middle column of the board. */
-async function strokeRows(page: Page): Promise<number[]> {
+/** Middle rows of the horizontal strokes crossing a column `shift` px from the board's middle. */
+async function strokeRows(page: Page, shift = 0): Promise<number[]> {
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   );
-  return board(page).evaluate((element) => {
+  return board(page).evaluate((element, offset) => {
     const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-canvas');
     const context = canvas?.getContext('2d');
     if (!canvas || !context) throw new Error('No drawing canvas');
-    const { data } = context.getImageData(Math.round(canvas.width / 2), 0, 1, canvas.height);
+    const column = canvas.width / 2 + (offset * canvas.width) / element.clientWidth;
+    const { data } = context.getImageData(Math.round(column), 0, 1, canvas.height);
     const rows: number[] = [];
     let start = -1;
     for (let y = 0; y <= canvas.height; y += 1) {
@@ -150,7 +151,40 @@ async function strokeRows(page: Page): Promise<number[]> {
       }
     }
     return rows;
-  });
+  }, shift);
+}
+
+/**
+ * Draws a wide horizontal stroke in the middle of each of the given screens of the lesson. All
+ * events are sent at once: separate mouse commands take WebKit over 20 s on a busy computer.
+ */
+async function strokeOnScreens(page: Page, screens: readonly number[]): Promise<void> {
+  await board(page).evaluate((element, list) => {
+    const box = element.getBoundingClientRect();
+    const place = { bubbles: true, cancelable: true, clientY: box.top + box.height / 2 };
+    const send = (type: string, x: number, buttons: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          ...place,
+          pointerId: 1,
+          pointerType: 'mouse',
+          isPrimary: true,
+          clientX: box.left + x,
+          pressure: buttons ? 0.5 : 0,
+          buttons,
+          button: type === 'pointermove' ? -1 : 0,
+        }),
+      );
+    let shown = 0;
+    for (const screen of list) {
+      const deltaY = (screen - shown) * box.height;
+      element.dispatchEvent(new WheelEvent('wheel', { ...place, clientX: box.left, deltaY }));
+      shown = screen;
+      send('pointerdown', 100, 1);
+      send('pointermove', box.width - 100, 1);
+      send('pointerup', box.width - 100, 0);
+    }
+  }, screens);
 }
 
 test.describe('OBS-01: infinite canvas', () => {
@@ -211,16 +245,7 @@ test.describe('OBS-01: infinite canvas', () => {
       page,
     }) => {
       await openBoard(page);
-      const { width, height } = (await board(page).boundingBox())!;
-      let shown = 0;
-      for (const screen of screens) {
-        await scrollBy(page, 0, (screen - shown) * height);
-        shown = screen;
-        await mouseStroke(page, [
-          [100, height / 2],
-          [width - 100, height / 2],
-        ]);
-      }
+      await strokeOnScreens(page, screens);
       await page.getByTestId('view-all').click();
       const rows = await strokeRows(page);
       expect(rows).toHaveLength(screens.length);
@@ -288,6 +313,41 @@ test.describe('OBS-01: infinite canvas', () => {
     await page.getByTestId('view-100').click();
     const normal = await ink(page);
     expect(Math.abs(normal.right - normal.left - (all.right - all.left))).toBeLessThan(3);
+  });
+});
+
+test.describe('WEJ-03: two fingers in a very small view', () => {
+  test.use({ hasTouch: true });
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Real touches need the CDP session');
+
+  test('WEJ-03: two fingers moved together under 10 % move the view and keep its zoom (OBS-01, P31)', async ({
+    page,
+  }) => {
+    await openBoard(page);
+    await strokeOnScreens(page, [0, 12]);
+    await page.getByTestId('view-all').click();
+    const before = await strokeRows(page);
+    expect(before).toHaveLength(2);
+    const { x, y } = (await board(page).boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          type === 'touchEnd'
+            ? []
+            : [300, 500].map((left, id) => ({ x: x + left + by, y: y + 300, id })),
+      });
+    await touch('touchStart');
+    for (let by = 10; by <= 150; by += 10) await touch('touchMove', by);
+    await touch('touchEnd');
+    // The strokes are 150 px to the right and as far from each other as before.
+    expect(await strokeRows(page)).toEqual([]);
+    const after = await strokeRows(page, 150);
+    expect(after).toHaveLength(2);
+    for (const [index, row] of after.entries()) {
+      expect(Math.abs(row - before[index]!)).toBeLessThanOrEqual(1);
+    }
   });
 });
 

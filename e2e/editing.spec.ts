@@ -66,36 +66,23 @@ function laserTrail(page: Page): Promise<number> {
 
 /** Opacity (0–255) of the laser trail at a board point: the strongest pixel within 3 px. */
 function laserAt(page: Page, x: number, y: number): Promise<number> {
-  return laserFading(page, x, y, 1).then(([alpha = 0]) => alpha);
-}
-
-/** Opacities of the laser trail at a board point in consecutive frames, until it is gone. */
-function laserFading(page: Page, x: number, y: number, frames = 600): Promise<number[]> {
   return board(page).evaluate(
-    async (element, [px, py, limit]) => {
+    (element, [px, py]) => {
       const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-laser');
       const context = canvas?.getContext('2d');
       if (!canvas || !context) throw new Error('No laser canvas');
       const ratio = canvas.width / element.clientWidth;
-      const read = () => {
-        const size = Math.round(6 * ratio);
-        const left = Math.round((px - 3) * ratio);
-        const top = Math.round((py - 3) * ratio);
-        const { data } = context.getImageData(left, top, size, size);
-        let strongest = 0;
-        for (let index = 3; index < data.length; index += 4) {
-          strongest = Math.max(strongest, data[index] ?? 0);
-        }
-        return strongest;
-      };
-      const alphas = [read()];
-      while (alphas.length < limit && alphas.at(-1) !== 0) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        alphas.push(read());
+      const size = Math.round(6 * ratio);
+      const left = Math.round((px - 3) * ratio);
+      const top = Math.round((py - 3) * ratio);
+      const { data } = context.getImageData(left, top, size, size);
+      let strongest = 0;
+      for (let index = 3; index < data.length; index += 4) {
+        strongest = Math.max(strongest, data[index] ?? 0);
       }
-      return alphas;
+      return strongest;
     },
-    [x, y, frames] as const,
+    [x, y] as const,
   );
 }
 
@@ -320,22 +307,29 @@ test.describe('RYS-12: laser', () => {
   });
 
   test('RYS-12: the trail away from the pointer fades out smoothly', async ({ page }) => {
+    // The clock of the page (also of its animation frames) is moved by the test, so the result
+    // does not depend on the number of frames a busy computer manages to show.
+    await page.clock.install({ time: 0 });
     await openBoard(page);
     await selectTool(page, 'laser');
+    await page.clock.pauseAt(60_000);
     await mouseDrag(page, [
       [100, 100],
       [300, 200],
     ]);
-    const alphas = await laserFading(page, 200, 150);
-    const [first = 0] = alphas;
-    expect(first).toBeGreaterThan(100);
-    expect(alphas.at(-1)).toBe(0);
-    // It never gets stronger and passes through values in between: it fades, it does not vanish.
-    for (const [index, alpha] of alphas.entries()) {
-      expect(alpha).toBeLessThanOrEqual(alphas[index - 1] ?? 255);
+    // D1: the opacity falls evenly to nothing in 2 s: the trail fades, it does not vanish. The
+    // place is in the middle of a piece of the trail, away from the overlapping ends of pieces.
+    const at = [212, 156] as const;
+    await page.clock.runFor(20);
+    expect(await laserAt(page, ...at)).toBeGreaterThan(245);
+    for (let age = 220; age <= 2020; age += 200) {
+      await page.clock.fastForward(200);
+      const expected = 255 * Math.max(0, 1 - age / 2000);
+      const alpha = await laserAt(page, ...at);
+      // A frame is up to 16 ms old, which is 2 of 255.
+      expect(Math.abs(alpha - expected), `after ${age} ms`).toBeLessThan(5);
     }
-    const between = new Set(alphas.filter((alpha) => alpha > first * 0.2 && alpha < first * 0.8));
-    expect(between.size).toBeGreaterThan(3);
+    expect(await laserAt(page, ...at)).toBe(0);
   });
 
   test('RYS-12: the laser works on a locked drawing layer, the pen does not', async ({ page }) => {

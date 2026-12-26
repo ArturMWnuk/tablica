@@ -191,6 +191,99 @@ describe('WEJ-03: touch screen', () => {
     expect(phases(drawn)).toEqual(['down', 'cancel']);
   });
 
+  /** Moves both fingers by the same distance in 20 steps; every finger has its own events. */
+  function moveTogether(board: Board, [dx, dy]: readonly [number, number], order = [0, 1]): void {
+    const fingers = [
+      [300, 300],
+      [500, 300],
+    ] as const;
+    fingers.forEach(([x, y], n) => board.input.pointerDown(pointer('touch', n + 1, x, y)));
+    for (let step = 1; step <= 20; step += 1) {
+      for (const n of order) {
+        const [x, y] = fingers[n]!;
+        const at = [x + (dx * step) / 20, y + (dy * step) / 20] as const;
+        board.input.pointerMove(pointer('touch', n + 1, ...at));
+      }
+    }
+  }
+
+  const DIRECTIONS = [
+    ['along the line of the fingers', [200, 0]],
+    ['back along the line of the fingers', [-200, 0]],
+    ['across the line of the fingers', [0, 200]],
+  ] as const;
+  it.each(
+    [0.05, 0.1, 1, 10].flatMap((zoom) =>
+      DIRECTIONS.map(([name, by]) => ({ percent: zoom * 100, zoom, name, by })),
+    ),
+  )(
+    'WEJ-03: two fingers moved $name do not change the zoom of $percent % (OBS-01, P31, D5)',
+    async ({ zoom, by }) => {
+      for (const order of [
+        [0, 1],
+        [1, 0],
+      ]) {
+        const board = await recorderBoard();
+        board.camera.set({ x: 10, y: 20, zoom });
+        moveTogether(board, by, order);
+        expect(board.camera.state.zoom / zoom).toBeCloseTo(1, 9);
+        expect(board.camera.state.x).toBeCloseTo(10 + by[0], 6);
+        expect(board.camera.state.y).toBeCloseTo(20 + by[1], 6);
+      }
+    },
+  );
+
+  it('WEJ-03: under 10 % fingers brought together do nothing, spread apart they zoom without a jump (OBS-01, P31)', async () => {
+    const board = await recorderBoard();
+    const small = { x: 40, y: 30, zoom: 0.04 };
+    board.camera.set(small);
+    const spread = (half: number) => {
+      board.input.pointerMove(pointer('touch', 1, 400 - half, 300));
+      board.input.pointerMove(pointer('touch', 2, 400 + half, 300));
+    };
+    board.input.pointerDown(pointer('touch', 1, 300, 300));
+    board.input.pointerDown(pointer('touch', 2, 500, 300));
+    const middle = board.camera.screenToWorld({ x: 400, y: 300 });
+    for (const half of [90, 70, 50]) spread(half);
+    expect(board.camera.state.zoom).toBe(0.04);
+    expect(board.camera.state.x).toBeCloseTo(40, 6);
+    expect(board.camera.state.y).toBeCloseTo(30, 6);
+    // The zoom follows the distance of the fingers, in and above the range of D5.
+    for (const half of [100, 105, 150, 200, 400]) {
+      spread(half);
+      expect(board.camera.state.zoom).toBeCloseTo((0.04 * half) / 100, 9);
+      const at = board.camera.worldToScreen(middle);
+      expect(at.x).toBeCloseTo(400, 6);
+      expect(at.y).toBeCloseTo(300, 6);
+    }
+    // The next gesture starts at 16 %, so the lower end of D5 holds again.
+    board.input.pointerUp(pointer('touch', 1, 0, 300));
+    board.input.pointerUp(pointer('touch', 2, 800, 300));
+    board.input.pointerDown(pointer('touch', 1, 0, 300));
+    board.input.pointerDown(pointer('touch', 2, 800, 300));
+    spread(100);
+    expect(board.camera.state.zoom).toBe(MIN_ZOOM);
+  });
+
+  it('WEJ-03: the zoom of a gesture starts anew when a finger is added or something else zooms (D5)', async () => {
+    const board = await recorderBoard();
+    board.input.pointerDown(pointer('touch', 1, 300, 300));
+    board.input.pointerDown(pointer('touch', 2, 500, 300));
+    board.input.pointerMove(pointer('touch', 2, 700, 300));
+    expect(board.camera.state.zoom).toBeCloseTo(2);
+    // The view does not jump back to the zoom from the beginning of the gesture.
+    board.camera.set({ x: 0, y: 0, zoom: 0.5 });
+    board.input.pointerMove(pointer('touch', 2, 704, 300));
+    expect(board.camera.state.zoom).toBeCloseTo((0.5 * 404) / 400);
+    const { zoom } = board.camera.state;
+    board.input.pointerDown(pointer('touch', 3, 500, 600));
+    board.input.pointerMove(pointer('touch', 3, 500, 601));
+    expect(board.camera.state.zoom / zoom).toBeCloseTo(1, 2);
+    board.input.pointerUp(pointer('touch', 3, 500, 601));
+    board.input.pointerMove(pointer('touch', 2, 705, 300));
+    expect(board.camera.state.zoom / zoom).toBeCloseTo(1, 1);
+  });
+
   it('WEJ-03: a finger left after a two-finger gesture does not start drawing', async () => {
     const board = await recorderBoard();
     board.input.pointerDown(pointer('touch', 1, 100, 100));

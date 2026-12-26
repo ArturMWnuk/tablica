@@ -376,6 +376,31 @@ describe('TLO-08: own image', () => {
     expect(settings(board).pages['p1']?.image).toBeNull();
   });
 
+  it.each([
+    ['is loaded', false],
+    ['cannot be loaded any more', true],
+  ])(
+    'TLO-08: another lesson opened meanwhile does not take the image that %s and shows no message',
+    async (_, damaged) => {
+      const { board, panel } = await openBoard();
+      chooseKind(panel, 'image');
+      // The same lesson, so also the same identifier and kind of the background.
+      const other = board.serialize();
+      FakeImage.damaged = damaged;
+      FakeImage.slow = true;
+      await chooseFile(panel, PNG, 'a.png');
+      const finish = FakeImage.finish;
+      expect(finish).toBeDefined();
+      await board.openDocument(other);
+      const before = structuredClone(settings(board));
+      finish?.();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(settings(board)).toEqual(before);
+      expect(board.history.undoCount).toBe(0);
+      expect(find(panel, '[data-testid="background-image-error"]').textContent).toBe('');
+    },
+  );
+
   it('WAR-03: an image chosen on a locked or hidden background changes nothing and says why (TLO-08)', async () => {
     const { board, panel } = await openBoard();
     chooseKind(panel, 'image');

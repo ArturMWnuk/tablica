@@ -41,7 +41,7 @@ export const LINE_PALETTE: readonly string[] = [
 
 /**
  * What happened to a chosen file: it is the background now, it is not an image, the layer is locked
- * or hidden, or its place (the page, the layer) was removed before it was loaded.
+ * or hidden, or its place (the page, the layer, the lesson) was gone before it was loaded.
  */
 export type ImportResult = 'done' | 'unreadable' | 'blocked' | 'dropped';
 

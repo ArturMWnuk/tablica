@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.8-poprawka UKOŃCZONY (weryfikacja: WARUNKOWO); następny 1.8-poprawka-2; 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.8-poprawka-2 UKOŃCZONY (przed weryfikacją audytora); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -52,7 +52,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`) | f29e892 |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | UKOŃCZONY (P30; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-weryfikacja.md`; OBS-01 K2: „Pokaż całość” nie pokazuje całej długiej lekcji) | a9da387 |
 | 1.8-poprawka | „Pokaż całość” w długiej lekcji i drobne usterki tła | OBS-01 (K1, K2, P31), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3–U5 i luki T1, T2 raportu 1.8) | UKOŃCZONY (P31; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-weryfikacja.md`; OBS-01 K2: przesuwanie dwoma palcami poniżej 10 % powiększa widok) | 9696154 |
-| 1.8-poprawka-2 | Dwa palce w bardzo małym widoku i stabilność testów | OBS-01 (K2, P31), WEJ-03 (K2), TLO-08 (K1), WAR-12 (testy), RYS-12 (test) (usterki N1, N2, luki T3, T4 i zalecenie 2 raportu 1.8-poprawka) | OCZEKUJE | |
+| 1.8-poprawka-2 | Dwa palce w bardzo małym widoku i stabilność testów | OBS-01 (K2, P31), WEJ-03 (K2), TLO-08 (K1), WAR-12 (testy), RYS-12 (test) (usterki N1, N2, luki T3, T4 i zalecenie 2 raportu 1.8-poprawka) | UKOŃCZONY (przed weryfikacją audytora) | (ten commit) |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
@@ -61,7 +61,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.8-poprawka-2`, potem `/weryfikuj-etap 1 krok 1.8-poprawka-2`.
+1. `/weryfikuj-etap 1 krok 1.8-poprawka-2`.
 2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75–H78 (raport 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -83,6 +83,17 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Krok 1.8-poprawka-2 — dwa palce w bardzo małym widoku i stabilność testów
+- Polecenie właściciela (krok 1 planu z okna następnych działań). Zakres według planu: N1, N2, T3, T4 i test lasera RYS-12.
+- N1: powiększenie liczy się z odległości palców względem początku gestu (`app/src/lib/core/input-router.ts`). Gest zaczyna się od nowa, gdy palec dojdzie lub zostanie podniesiony albo gdy widok powiększy w tym czasie coś innego (np. kółko).
+- Interpretacja: w jednym geście zaczętym poniżej 10 % rozsunięcie i ponowne zsunięcie palców wraca najwyżej do powiększenia z początku gestu, także poniżej 10 %. Dolna granica 10 % obowiązuje od następnego gestu. Wynika to z zasady „powiększenie zależy od odległości palców względem początku gestu”.
+- N2: wtyczka tła rozpoznaje, że lekcję zamknięto, po danych warstwy, nie po samym identyfikatorze. Nie pojawia się też komunikat o złym pliku, gdy obraz nie wczytał się, bo zamknięto jego lekcję. Wtyczka tła 0.2.2. API wtyczek (1.6.0) i format lekcji bez zmian, bez nowych zależności.
+- RYS-12: test przesuwa zegar strony co 200 ms i sprawdza, że krycie spada równomiernie do zera w 2 s (D1). Zanikanie w czasie rzeczywistym sprawdza nadal osobny test RYS-12 (ślad znika po 2 s).
+- T4: test „content on 16 screens” wysyła rysowanie na 16 ekranach jednym wywołaniem. W pełnych przebiegach trwa w WebKit 3,7–4,9 s (wcześniej 20–28 s przy limicie 30 s).
+- Kontrole: lint i prettier, typy (406 plików, 0 błędów), Vitest 554/554, licencje npm (235) i Rust, build web, cargo fmt, clippy, cargo test 13/13. Playwright, trzy kolejne pełne przebiegi na wersji końcowej: po 193 zaliczone, 1 pominięty, bez niepowodzeń i powtórek (test lasera w WebKit 7,7–8,7 s). Trzy wcześniejsze przebiegi, przed skróceniem testów T4 i lasera, też bez niepowodzeń; w jednym z nich istniejący test TLO-06 trwał w WebKit 26,5 s przy limicie 30 s, na wersji końcowej poniżej 15 s. Pominięty jest test dotyku w WebKit, bo prawdziwe zdarzenia dotyku można wysłać tylko w Chromium. `pnpm test:smoke` pominięto (steruje programem właściciela), kroku nie sprawdzono w aplikacji Tauri ani na urządzeniu dotykowym. CI po wypchnięciu.
+- Celowe psucie kodu: 11 z 11 zepsuć wykrytych (N1: 5, N2: 1, T3: 2, laser: ślad znikający od razu, w 4 skokach i zanikający w 3 s; N1 także w e2e).
+- Zmieniony istniejący test: „the trail away from the pointer fades out smoothly” (zakres kroku). Warunek jest ostrzejszy: każda z 10 próbek musi leżeć na prostej z dokładnością do 5 z 255.
+- Testy ręczne: H79 (Android) po P12; pozostałe bez zmian.
 ### 2026-12-26: Krok 1.8-poprawka-2 w planie
 - Decyzja właściciela („Dopisz krok”): krok 1.8-poprawka-2 dopisany do planu i tabeli kroków: N1, N2, T3, T4 i test lasera RYS-12 niezależny od liczby klatek. N3 do decyzji po H71. Kod i MACIERZ bez zmian.
 ### 2026-12-26: Weryfikacja kroku 1.8-poprawka
