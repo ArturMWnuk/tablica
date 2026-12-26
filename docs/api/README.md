@@ -1,6 +1,6 @@
 # API wtyczek warstw Tablicy
 
-Wersja API: **1.3.0** (pakiet `@tablica/plugin-api`). Wymaganie: WAR-12.
+Wersja API: **1.4.0** (pakiet `@tablica/plugin-api`). Wymaganie: WAR-12.
 
 | Dokument | Zawartość |
 |---|---|
@@ -18,6 +18,7 @@ Referencji nie edytuje się ręcznie. Po zmianie typów w `packages/plugin-api` 
 ## Historia wersji
 | Wersja | Krok | Zmiany |
 |---|---|---|
+| 1.4.0 | 1.7 | Narzędzie może mieć opcjonalną metodę `onGesture(event, layer)`, która dostaje gest dwoma palcami (`ToolGestureEvent`, punkty `ToolGesturePoint`); zwrócenie `true` na początku gestu przejmuje go w całości, a zwrócenie `false` zostawia go widokowi. Program nie cofa ani nie ponawia zmian, dopóki trwa przeciąganie lub przejęty gest (P28). Zgodne wstecz: wtyczki dla 1.0.0–1.3.0 działają bez zmian. |
 | 1.3.0 | 1.6-poprawka-5 | Narzędzie może zgłosić polem `readOnly: true`, że nie zmienia danych warstwy; dostaje wtedy zdarzenia także na zablokowanej warstwie, a jego polecenia są tam nadal pomijane. Zgodne wstecz: wtyczki dla 1.0.0–1.2.0 działają bez zmian. |
 | 1.2.0 | 1.6 | Zdarzenie narzędzia mówi, czy wciśnięty jest Shift (`shiftKey`: dodawanie do zaznaczenia, skalowanie proporcjonalne); narzędzie może mieć opcjonalną metodę `deactivate()`, wywoływaną, gdy przestaje być aktywne (zakończenie zaznaczenia lub wpisywanego tekstu; wywoływaną przy zmianie narzędzia, zmianie aktywnej warstwy typu wtyczki, dodaniu warstwy tego typu, usunięciu (także przez cofnięcie dodania lub ponowienie usunięcia), zablokowaniu lub ukryciu warstwy narzędzia, otwarciu innej lekcji oraz przed poleceniami Plik: Nowa, Otwórz, Zapisz, Zapisz jako, zamknięcie okna); `DocumentAccess.activeLayerId()` podaje aktywną warstwę typu wtyczki; polecenie `execute` dla warstwy, której nie ma już w dokumencie (usuniętej albo z poprzedniej lekcji), jest pomijane bez błędu. Zgodne wstecz: wtyczki dla 1.0.0 i 1.1.0 działają bez zmian. |
 | 1.1.0 | 1.4 | Zdarzenie narzędzia ma nachylenie rysika (`tilt`) i przewidywane pozycje (`predicted`, typ `ToolPointerSample`); opis fazy `cancel`, zdarzeń scalonych i pomiaru opóźnienia rysowania. Zgodne wstecz: wtyczki dla 1.0.0 działają bez zmian. |

@@ -21,7 +21,8 @@ function zoomOf(view: DrawingView | undefined): number {
  * The eraser. Mode "stroke" (RYS-03) removes every stroke it touches, with a hit tolerance of
  * 8 screen pixels; mode "fragment" (RYS-04) cuts out the part of the strokes under it, the rest
  * becoming independent strokes. The change is shown at once and stored when the pointer is lifted,
- * as one undo step for the whole drag (RYS-03 K2, RYS-04 K3). Texts are not erased.
+ * as one undo step for the whole drag (RYS-03 K2, RYS-04 K3). Only strokes are erased:
+ * shapes, texts and mathematical objects are deleted with the selection.
  */
 export class EraserTool {
   private session:
@@ -92,7 +93,7 @@ export class EraserTool {
       const changed =
         strokes.length !== current.strokes.length ||
         strokes.some((stroke, index) => stroke !== current.strokes[index]);
-      if (changed) session.current = { strokes, texts: current.texts };
+      if (changed) session.current = { ...current, strokes };
     }
     session.last = point;
     if (session.current !== current) view?.setPreview(session.current);

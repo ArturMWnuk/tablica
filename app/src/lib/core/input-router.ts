@@ -1,7 +1,12 @@
 // Input pipeline (WEJ-01–06, NF-04): pointer events of the pen, fingers and mouse go either to the
 // active tool or to the view (moving and zooming). Framework-independent; the board component
 // feeds it with DOM events converted by `toInputEvent`.
-import type { PointerKind, ToolPointerEvent, ToolPointerSample } from '@tablica/plugin-api';
+import type {
+  PointerKind,
+  ToolGestureEvent,
+  ToolPointerEvent,
+  ToolPointerSample,
+} from '@tablica/plugin-api';
 import type { Board } from './board';
 import type { Camera } from './camera';
 import { LatencyMeter } from './latency';
@@ -171,6 +176,10 @@ export class InputRouter {
   private readonly tracks = new Map<number, Track>();
   /** Positions of the touches that move the view. */
   private readonly touches = new Map<number, { x: number; y: number }>();
+  /** Two fingers whose gesture was taken by the active tool (API 1.4.0); the view stays still. */
+  private toolGesture: readonly [number, number] | undefined;
+  /** The finger left on the board after such a gesture; alone it does not move the view. */
+  private resting: number | undefined;
   private readonly penContacts = new Set<number>();
   private penHover = false;
   private lastPenTime = Number.NEGATIVE_INFINITY;
@@ -189,6 +198,14 @@ export class InputRouter {
   /** Tells whether the pen was used in this session (D4). */
   get penWasUsed(): boolean {
     return this.penUsed;
+  }
+
+  /**
+   * P28: a tool is working on the board, from the press to the lift of the button, pen or finger.
+   * Undo and redo wait until it ends.
+   */
+  get toolBusy(): boolean {
+    return this.toolGesture !== undefined || this.activeToolTrack() !== undefined;
   }
 
   /** Space is held: the left mouse button moves the view (WEJ-04 K1). */
@@ -355,7 +372,11 @@ export class InputRouter {
     }
     // WEJ-06 K2, D4: after the pen was used a finger only moves the view.
     this.tracks.set(event.pointerId, { kind: 'gesture' });
+    // A third finger is a different gesture: the tool drops the one of two fingers.
+    this.endToolGesture('cancel');
     this.touches.set(event.pointerId, { x: event.x, y: event.y });
+    this.resting = undefined;
+    this.offerGesture();
     return true;
   }
 
@@ -374,9 +395,41 @@ export class InputRouter {
       if (track.pointerType === 'touch') this.feedTap(phase, event);
       if (track.restore) this.restoreTool(track.restore.tool);
     } else if (track.kind === 'gesture') {
+      if (this.toolGesture?.includes(event.pointerId)) {
+        const touch = this.touches.get(event.pointerId);
+        if (touch && phase === 'up') Object.assign(touch, { x: event.x, y: event.y });
+        const [a, b] = this.toolGesture;
+        this.endToolGesture(phase === 'up' ? 'end' : 'cancel');
+        this.resting = a === event.pointerId ? b : a;
+      }
       this.feedTap(phase, event);
       this.touches.delete(event.pointerId);
+      if (this.touches.size === 0) this.resting = undefined;
     }
+  }
+
+  /** Offers the gesture of two fingers on the board to the active tool (API 1.4.0). */
+  private offerGesture(): void {
+    const [a, b, ...more] = this.touches.keys();
+    if (a === undefined || b === undefined || more.length > 0) return;
+    this.toolGesture = [a, b];
+    if (!this.dispatchGesture('start')) this.toolGesture = undefined;
+  }
+
+  private endToolGesture(phase: 'end' | 'cancel'): void {
+    if (!this.toolGesture) return;
+    this.dispatchGesture(phase);
+    this.toolGesture = undefined;
+  }
+
+  private dispatchGesture(phase: ToolGestureEvent['phase']): boolean {
+    const [a, b] = (this.toolGesture ?? []).map((id) => {
+      const { x, y } = this.touches.get(id) ?? { x: 0, y: 0 };
+      return { screen: { x, y }, world: this.camera.screenToWorld({ x, y }) };
+    });
+    return a !== undefined && b !== undefined
+      ? this.board.dispatchGesture({ phase, points: [a, b] })
+      : false;
   }
 
   private restoreTool(key: string | undefined): void {
@@ -453,6 +506,8 @@ export class InputRouter {
 
   /** Stops all touches (they are taken as a palm); a stroke drawn by a finger is dropped. */
   private rejectTouches(time: number): void {
+    this.endToolGesture('cancel');
+    this.resting = undefined;
     for (const [pointerId, track] of this.tracks) {
       let position: { x: number; y: number } | undefined;
       if (track.kind === 'tool' && track.pointerType === 'touch') {
@@ -485,6 +540,11 @@ export class InputRouter {
     const before = this.touchMetrics();
     touch.x = event.x;
     touch.y = event.y;
+    if (this.toolGesture) {
+      this.dispatchGesture('move');
+      return;
+    }
+    if (this.resting === event.pointerId) return;
     const after = this.touchMetrics();
     const factor = before.spread > 0 && after.spread > 0 ? after.spread / before.spread : 1;
     this.transformView(before.center, after.center, factor);

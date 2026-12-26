@@ -78,6 +78,36 @@ API 1.2.0
 
 ***
 
+### onGesture()?
+
+> `optional` **onGesture**(`event`, `layer`): `boolean`
+
+Handles a gesture of two fingers, e.g. to move and turn something shown on the board. The
+result matters only for the phase `start`: true takes the gesture (the tool gets its next
+phases and the view stays still), false leaves it to the program, which moves and zooms the
+view. A stroke started by the first finger is cancelled before (`onPointer`, `cancel`).
+Optional; without it every two-finger gesture belongs to the view.
+
+#### Parameters
+
+##### event
+
+[`ToolGestureEvent`](ToolGestureEvent.md)
+
+##### layer
+
+[`LayerHandle`](LayerHandle.md)\<`TData`\>
+
+#### Returns
+
+`boolean`
+
+#### Since
+
+API 1.4.0
+
+***
+
 ### onPointer()
 
 > **onPointer**(`event`, `layer`): `void`

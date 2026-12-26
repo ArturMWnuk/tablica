@@ -64,6 +64,41 @@ function laserTrail(page: Page): Promise<number> {
   });
 }
 
+/** Opacity (0–255) of the laser trail at a board point: the strongest pixel within 3 px. */
+function laserAt(page: Page, x: number, y: number): Promise<number> {
+  return laserFading(page, x, y, 1).then(([alpha = 0]) => alpha);
+}
+
+/** Opacities of the laser trail at a board point in consecutive frames, until it is gone. */
+function laserFading(page: Page, x: number, y: number, frames = 600): Promise<number[]> {
+  return board(page).evaluate(
+    async (element, [px, py, limit]) => {
+      const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-laser');
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) throw new Error('No laser canvas');
+      const ratio = canvas.width / element.clientWidth;
+      const read = () => {
+        const size = Math.round(6 * ratio);
+        const left = Math.round((px - 3) * ratio);
+        const top = Math.round((py - 3) * ratio);
+        const { data } = context.getImageData(left, top, size, size);
+        let strongest = 0;
+        for (let index = 3; index < data.length; index += 4) {
+          strongest = Math.max(strongest, data[index] ?? 0);
+        }
+        return strongest;
+      };
+      const alphas = [read()];
+      while (alphas.length < limit && alphas.at(-1) !== 0) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        alphas.push(read());
+      }
+      return alphas;
+    },
+    [x, y, frames] as const,
+  );
+}
+
 /** Number of painted pixels of the drawing canvas in a board region. */
 async function inkArea(
   page: Page,
@@ -275,13 +310,32 @@ test.describe('RYS-12: laser', () => {
     await page.mouse.move(box.x + 100, box.y + 100);
     await page.mouse.down();
     await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
-    // While the button is held, the trail and its bright tip are visible.
-    expect(await trail()).toBeGreaterThan(0);
+    // While the button is held, the trail is visible also far from the tip under the pointer.
+    expect(await laserAt(page, 200, 150)).toBeGreaterThan(0);
     await page.mouse.up();
     expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
     await expect(page.getByTestId('undo')).toBeDisabled();
     // The trail is gone after D1 (2 s).
     await expect.poll(trail, { timeout: 5000 }).toBe(0);
+  });
+
+  test('RYS-12: the trail away from the pointer fades out smoothly', async ({ page }) => {
+    await openBoard(page);
+    await selectTool(page, 'laser');
+    await mouseDrag(page, [
+      [100, 100],
+      [300, 200],
+    ]);
+    const alphas = await laserFading(page, 200, 150);
+    const [first = 0] = alphas;
+    expect(first).toBeGreaterThan(100);
+    expect(alphas.at(-1)).toBe(0);
+    // It never gets stronger and passes through values in between: it fades, it does not vanish.
+    for (const [index, alpha] of alphas.entries()) {
+      expect(alpha).toBeLessThanOrEqual(alphas[index - 1] ?? 255);
+    }
+    const between = new Set(alphas.filter((alpha) => alpha > first * 0.2 && alpha < first * 0.8));
+    expect(between.size).toBeGreaterThan(3);
   });
 
   test('RYS-12: the laser works on a locked drawing layer, the pen does not', async ({ page }) => {
@@ -303,7 +357,7 @@ test.describe('RYS-12: laser', () => {
     await page.mouse.move(box.x + 100, box.y + 100);
     await page.mouse.down();
     await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
-    expect(await laserTrail(page)).toBeGreaterThan(0);
+    expect(await laserAt(page, 200, 150)).toBeGreaterThan(0);
     await page.mouse.up();
     expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
     await expect(page.getByTestId('undo')).toBeDisabled();

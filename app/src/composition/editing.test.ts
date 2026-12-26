@@ -492,8 +492,8 @@ describe('RYS-13: text', () => {
       }),
     );
     await board.loadLayers();
-    expect(data(board)).toEqual({ strokes: [stroke], texts: [] });
-    expect(board.serialize().layers[0]?.schemaVersion).toBe(3);
+    expect(data(board)).toEqual({ objects: [], shapes: [], strokes: [stroke], texts: [] });
+    expect(board.serialize().layers[0]?.schemaVersion).toBe(4);
   });
 });
 
@@ -655,7 +655,7 @@ describe('WAR-06: erasers and selection do not change other layers (K1, P16)', (
       [0, 500],
     ]);
     key(board, 'Delete');
-    expect(data(board)).toEqual({ strokes: [], texts: [] });
+    expect(data(board)).toEqual({ objects: [], shapes: [], strokes: [], texts: [] });
     for (const id of ['bg', 'media'] as const) {
       expect(JSON.stringify(layers(id))).toBe(JSON.stringify(before[id]));
     }

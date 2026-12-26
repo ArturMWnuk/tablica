@@ -156,6 +156,33 @@ export interface ToolPointerEvent {
 }
 
 /**
+ * Position of one finger of a two-finger gesture.
+ * @since API 1.4.0
+ */
+export interface ToolGesturePoint {
+  /** Position on the board. */
+  readonly world: Point;
+  /** Position in the board container. */
+  readonly screen: Point;
+}
+
+/**
+ * A two-finger gesture offered to the active tool before it moves and zooms the view.
+ * @since API 1.4.0
+ */
+export interface ToolGestureEvent {
+  /**
+   * Phase of the gesture: `start` when the second finger lands, `move` for every movement of
+   * either finger, `end` when one of them is lifted. `cancel` ends the gesture without a result
+   * (e.g. a third finger landed or the pen took over): the tool must go back to the state from
+   * before the gesture.
+   */
+  readonly phase: 'start' | 'move' | 'end' | 'cancel';
+  /** Positions of both fingers, always in the same order. */
+  readonly points: readonly [ToolGesturePoint, ToolGesturePoint];
+}
+
+/**
  * A tool of the plugin. The program delivers events only while the tool is active, and only
  * together with the active layer of the plugin's type; the tool cannot reach other layers.
  * No events are delivered while that layer is hidden or locked by the user; a tool marked as
@@ -179,6 +206,15 @@ export interface ToolDefinition<TData> {
   readonly readOnly?: boolean;
   /** Handles a pointer event on the active layer of the plugin's type. */
   onPointer(event: ToolPointerEvent, layer: LayerHandle<TData>): void;
+  /**
+   * Handles a gesture of two fingers, e.g. to move and turn something shown on the board. The
+   * result matters only for the phase `start`: true takes the gesture (the tool gets its next
+   * phases and the view stays still), false leaves it to the program, which moves and zooms the
+   * view. A stroke started by the first finger is cancelled before (`onPointer`, `cancel`).
+   * Optional; without it every two-finger gesture belongs to the view.
+   * @since API 1.4.0
+   */
+  onGesture?(event: ToolGestureEvent, layer: LayerHandle<TData>): boolean;
   /**
    * Called when the tool stops working on its layer: the user chose another tool, the eraser end
    * of the pen took over for a moment, another layer of the plugin's type became active, a layer

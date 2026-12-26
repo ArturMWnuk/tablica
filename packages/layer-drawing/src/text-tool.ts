@@ -4,7 +4,14 @@
 // click with the selection tool, opens it for editing again (RYS-13 K3).
 import type { LayerHandle, Point, ToolPointerEvent } from '@tablica/plugin-api';
 import { HIT_TOLERANCE_PX, hitElement } from './geometry';
-import { contentOf, type DrawingData, newElementId, replaceContent, sameContent } from './model';
+import {
+  contentOf,
+  type DrawingData,
+  EMPTY_CONTENT,
+  newElementId,
+  replaceContent,
+  sameContent,
+} from './model';
 import type { DrawingSettings, TextStyle } from './settings';
 import { fontOf, LINE_HEIGHT, lineWidth, linesOf, type TextElement } from './text';
 import type { DrawingView } from './view';
@@ -51,7 +58,7 @@ export class TextTool {
     const view = this.viewOf(layer.id);
     if (!view) return;
     const tolerance = HIT_TOLERANCE_PX / view.layer.camera.state.zoom;
-    const hit = hitElement({ strokes: [], texts: layer.data.texts }, event.world, tolerance);
+    const hit = hitElement({ ...EMPTY_CONTENT, texts: layer.data.texts }, event.world, tolerance);
     if (hit?.kind === 'text') this.edit(layer, hit.item);
     else this.open(layer, view, event.world, undefined);
   }
@@ -102,7 +109,7 @@ export class TextTool {
           : [...texts, text];
       }
     }
-    const after = { strokes: before.strokes, texts };
+    const after = { ...before, texts };
     if (!sameContent(before, after)) editor.layer.execute(replaceContent(before, after));
   }
 

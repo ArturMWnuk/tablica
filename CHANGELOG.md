@@ -36,6 +36,14 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - API wtyczek 1.2.0 (zgodne wstecz): `shiftKey` w zdarzeniu narzędzia i opcjonalne `deactivate()` narzędzia (WAR-12).
 - Wskaźnik laserowy działa także wtedy, gdy warstwa rysunkowa jest zablokowana (RYS-12, WAR-03).
 - API wtyczek 1.3.0 (zgodne wstecz): narzędzie może zgłosić polem `readOnly`, że nie zmienia danych warstwy, i działa wtedy na zablokowanej warstwie (WAR-12).
+- Figury: linia, strzałka z grotem na jednym lub obu końcach, prostokąt, elipsa i wielokąt; kolor i grubość konturu, wypełnienie, Shift (kąty co 15°, kwadrat, koło), uchwyty wierzchołków i rozmiaru zaraz po narysowaniu (RYS-05).
+- Przyrządy: linijka (RYS-06), ekierki 45° i 30°/60° (RYS-07), kątomierz z pomiarem kąta (RYS-08) i cyrkiel (RYS-09). Przesuwa się je i obraca uchwytem lub dwoma palcami (Shift co 15°), a kreska pióra prowadzona bliżej niż 20 px od krawędzi układa się wzdłuż niej. Przyrządy nie są częścią lekcji.
+- Układ współrzędnych z regulowanym zakresem, siatką i opisami osi (RYS-10) oraz oś liczbowa z punktami i przedziałami o końcach otwartych i zamkniętych (RYS-11).
+- Zaznaczanie, przesuwanie, skalowanie i usuwanie działa też na figurach, układzie współrzędnych i osi liczbowej (RYS-14); nowe elementy są zapisywane w lekcji (format warstwy rysunkowej 4, starsze lekcje nadal się otwierają) (DAN-01).
+- API wtyczek 1.4.0 (zgodne wstecz): narzędzie może przejąć gest dwoma palcami metodą `onGesture` (WAR-12).
+
+### Zmieniono
+- Cofanie i ponawianie nic nie robią w trakcie przeciągania na tablicy (rysowania, wymazywania, przesuwania, skalowania); działają znów po puszczeniu przycisku lub podniesieniu rysika (DAN-03, RYS-03, RYS-14).
 
 ### Poprawiono
 - Poprawka wpisywana w zapisanym wcześniej tekście nie ginie, gdy w trakcie edycji cofnięto utworzenie tego tekstu: zostaje zapisana jako nowy tekst (RYS-13, DAN-03).

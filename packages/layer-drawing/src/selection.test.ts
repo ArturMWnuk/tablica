@@ -9,6 +9,8 @@ import { TextTool } from './text-tool';
 
 function layerHandle(id: string): LayerHandle<DrawingData> & { execute: ReturnType<typeof vi.fn> } {
   const data: DrawingData = {
+    objects: [],
+    shapes: [],
     strokes: [
       {
         id: 's',

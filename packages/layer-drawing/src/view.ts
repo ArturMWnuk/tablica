@@ -9,7 +9,9 @@
 import type { CameraState, LayerContext, Point } from '@tablica/plugin-api';
 import type { Rect } from './geometry';
 import { LASER_COLOR, LASER_WIDTH_PX, laserAlpha, LaserTrail } from './laser';
+import { paintMath } from './math';
 import type { DrawingContent, DrawingData } from './model';
+import { paintShape } from './shapes';
 import { HIGHLIGHTER_OPACITY, type Stroke, type StrokePoint, strokeOutline } from './stroke';
 import { fontOf, LINE_HEIGHT, linesOf, type TextElement } from './text';
 
@@ -19,6 +21,10 @@ export interface Overlay {
   readonly selection?: Rect | undefined;
   /** Corner handles for scaling (RYS-14 K2). */
   readonly handles?: boolean | undefined;
+  /** Distance of the frame and its handles from the selected elements, in screen pixels. */
+  readonly margin?: number | undefined;
+  /** Vertices of the selected shape that can be dragged (RYS-05 K4). */
+  readonly points?: readonly Point[] | undefined;
   /** Rectangle being dragged to select (RYS-14 K1). */
   readonly marquee?: Rect | undefined;
   /** Lasso being drawn (RYS-14 K1). */
@@ -56,6 +62,12 @@ function outlineOf(stroke: Stroke): number[][] {
 }
 
 type Context2D = CanvasRenderingContext2D;
+
+/**
+ * Paints something that is being created (a shape, an arc); the context is in board coordinates,
+ * `zoom` is the current zoom.
+ */
+export type Draft = (context: Context2D, zoom: number) => void;
 
 /**
  * Paints a stroke outline. The outline is filled once, so the overlapping parts of one
@@ -145,6 +157,7 @@ export class DrawingView {
   private previewContent: DrawingContent | undefined;
   private hidden: ReadonlySet<string> = new Set();
   private overlayState: Overlay | undefined;
+  private draft: Draft | undefined;
   private laserFrame: number | undefined;
   /** RYS-12: the laser trail of this layer (never stored). */
   readonly laser: LaserTrail;
@@ -195,6 +208,24 @@ export class DrawingView {
     this.paintOverlay();
   }
 
+  /** Shows an element being created on the live canvas; undefined removes it (RYS-05). */
+  setDraft(draft: Draft | undefined): void {
+    this.draft = draft;
+    this.paintDraft();
+  }
+
+  private paintDraft(): void {
+    const context = this.liveContext;
+    if (!context) return;
+    this.clearLive();
+    if (!this.draft) return;
+    this.live.style.opacity = '';
+    this.live.style.mixBlendMode = '';
+    const camera = this.layer.camera.state;
+    this.applyCamera(context, camera);
+    this.draft(context, camera.zoom);
+  }
+
   /** Redraws all finished elements and the overlay. */
   render(): void {
     this.resize();
@@ -204,11 +235,19 @@ export class DrawingView {
       context.clearRect(0, 0, this.canvas.width, this.canvas.height);
       this.applyCamera(context, this.layer.camera.state);
       const content = this.content;
+      const decimal = this.layer.t('math.decimal');
+      for (const object of content.objects) {
+        if (!this.hidden.has(object.id)) paintMath(context, object, decimal);
+      }
+      for (const shape of content.shapes) {
+        if (!this.hidden.has(shape.id)) paintShape(context, shape);
+      }
       for (const stroke of content.strokes) {
         if (!this.hidden.has(stroke.id)) paintStroke(context, stroke, outlineOf(stroke));
       }
       for (const text of content.texts) if (!this.hidden.has(text.id)) paintText(context, text);
     }
+    if (this.draft) this.paintDraft();
     this.paintOverlay();
     this.paintLaser();
     for (const hook of this.renderHooks) hook();
@@ -300,7 +339,10 @@ export class DrawingView {
     context.strokeStyle = SELECTION_COLOR;
     context.lineWidth = ratio;
     if (overlay.selection) {
-      const { x, y, width, height } = screenRect(overlay.selection);
+      const bounds = screenRect(overlay.selection);
+      const margin = (overlay.margin ?? 0) * ratio;
+      const [x, y] = [bounds.x - margin, bounds.y - margin];
+      const [width, height] = [bounds.width + 2 * margin, bounds.height + 2 * margin];
       context.setLineDash([4 * ratio, 3 * ratio]);
       context.strokeRect(x, y, width, height);
       context.setLineDash([]);
@@ -317,6 +359,14 @@ export class DrawingView {
           context.strokeRect(hx - size / 2, hy - size / 2, size, size);
         }
       }
+    }
+    context.fillStyle = '#ffffff';
+    for (const point of overlay.points ?? []) {
+      const { x, y } = screen(point);
+      context.beginPath();
+      context.arc(x, y, (HANDLE_PX / 2) * ratio, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
     }
     context.fillStyle = 'rgba(30, 136, 229, 0.08)';
     if (overlay.marquee) {
@@ -347,7 +397,7 @@ export class DrawingView {
     context.restore();
   }
 
-  /** Starts showing a new stroke being drawn. */
+  /** Starts showing a stroke being drawn (or shows it anew when its points changed). */
   beginLive(stroke: Stroke): void {
     this.clearLive();
     // The live canvases are painted opaque; the highlighter's opacity and multiplication are
@@ -357,15 +407,18 @@ export class DrawingView {
       canvas.style.opacity = highlighter ? String(HIGHLIGHTER_OPACITY) : '';
       canvas.style.mixBlendMode = highlighter ? 'multiply' : '';
     }
-    this.extendLive(stroke, []);
+    this.extendLive(stroke, [], 0);
   }
 
   /** Draws the newest piece of the stroke and the predicted tail (NF-04). */
-  extendLive(stroke: Stroke, predicted: readonly StrokePoint[]): void {
+  extendLive(
+    stroke: Stroke,
+    predicted: readonly StrokePoint[],
+    start = tailStart(stroke.points, stroke.width),
+  ): void {
     const live = this.liveContext;
     if (!live) return;
     const camera = this.layer.camera.state;
-    const start = tailStart(stroke.points, stroke.width);
     const piece = { ...stroke, points: stroke.points.slice(start) };
     this.applyCamera(live, camera);
     paintStroke(live, piece, strokeOutline(piece), true);

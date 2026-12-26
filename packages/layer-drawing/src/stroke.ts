@@ -90,9 +90,10 @@ export function strokeOutline(stroke: Stroke, extra: readonly StrokePoint[] = []
 /** Rounds a point for storage (hundredths of a pixel, thousandths of pressure). */
 export function roundPoint(point: StrokePoint): StrokePoint {
   const [x, y, pressure, tilt] = point;
+  // Adding 0 turns −0 into 0, which is what a lesson file can hold.
   return [
-    Math.round(x * 100) / 100,
-    Math.round(y * 100) / 100,
+    Math.round(x * 100) / 100 + 0,
+    Math.round(y * 100) / 100 + 0,
     Math.round(clamp(pressure, 0, 1) * 1000) / 1000,
     Math.round(clamp(tilt, 0, 90) * 10) / 10,
   ];

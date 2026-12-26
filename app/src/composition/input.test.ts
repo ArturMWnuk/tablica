@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 // Input pipeline: pen, fingers, mouse and keyboard routed to the active tool or the view
 // (WEJ-01, WEJ-03–06, NF-04, D3, D4, D5).
-import { defineLayerPlugin, type ToolPointerEvent } from '@tablica/plugin-api';
+import {
+  defineLayerPlugin,
+  type ToolGestureEvent,
+  type ToolPointerEvent,
+} from '@tablica/plugin-api';
 import fixtureManifest from '@tablica/test-fixture-layer/manifest.json';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Board } from '../lib/core/board';
 import {
   type InputPointer,
@@ -22,6 +26,9 @@ import { createTestBoard, documentOf, layerOf } from './test-support';
 
 let drawn: ToolPointerEvent[] = [];
 let erased: ToolPointerEvent[] = [];
+let gestures: ToolGestureEvent[] = [];
+/** Answer of the tool `hold` to the start of a two-finger gesture. */
+let takesGesture = true;
 
 const recorder = defineLayerPlugin<{ count: number }>({
   schemaVersion: 1,
@@ -35,6 +42,15 @@ const recorder = defineLayerPlugin<{ count: number }>({
       labelKey: 'erase',
       onPointer: (event) => erased.push(event),
     });
+    context.registerTool({
+      id: 'hold',
+      labelKey: 'hold',
+      onPointer: (event) => drawn.push(event),
+      onGesture: (event) => {
+        gestures.push(event);
+        return takesGesture;
+      },
+    });
   },
   mountLayer: () => ({ render: () => undefined }),
 });
@@ -43,7 +59,7 @@ const recorderSource: PluginSource = {
   manifest: {
     ...fixtureManifest,
     id: 'recorder',
-    apiVersion: '1.1.0',
+    apiVersion: '1.4.0',
   },
   load: () => Promise.resolve({ default: recorder }),
 };
@@ -103,6 +119,8 @@ function phases(events: readonly ToolPointerEvent[]): string[] {
 beforeEach(() => {
   drawn = [];
   erased = [];
+  gestures = [];
+  takesGesture = true;
   time += 10_000;
 });
 
@@ -203,6 +221,105 @@ describe('WEJ-03: touch screen', () => {
     for (const id of [1, 2, 3]) board.input.pointerUp(pointer('touch', id, id * 20, 50));
     expect(board.history.canUndo).toBe(true);
     expect(board.history.canRedo).toBe(false);
+  });
+});
+
+describe('WAR-12: two-finger gestures of tools (API 1.4.0)', () => {
+  const touch = (id: number, x: number, y: number, buttons = 1) =>
+    pointer('touch', id, x, y, { buttons });
+
+  async function holdBoard(): Promise<Board> {
+    const board = await recorderBoard();
+    board.tools.setActive('recorder/hold');
+    return board;
+  }
+
+  it('WAR-12: a tool that takes the gesture gets all its phases and the view stays still', async () => {
+    const board = await holdBoard();
+    board.camera.set({ x: 10, y: 20, zoom: 2 });
+    board.input.pointerDown(touch(1, 100, 100));
+    board.input.pointerDown(touch(2, 200, 100));
+    // The stroke started by the first finger is dropped before the gesture (WEJ-03 K2).
+    expect(phases(drawn)).toEqual(['down', 'cancel']);
+    board.input.pointerMove(touch(1, 110, 120));
+    board.input.pointerUp(touch(2, 210, 100, 0));
+    expect(gestures.map(({ phase }) => phase)).toEqual(['start', 'move', 'end']);
+    expect(gestures[1]?.points.map(({ screen }) => screen)).toEqual([
+      { x: 110, y: 120 },
+      { x: 200, y: 100 },
+    ]);
+    expect(gestures[0]?.points[0].world).toEqual({ x: 45, y: 40 });
+    expect(gestures[2]?.points[1].screen).toEqual({ x: 210, y: 100 });
+    // The finger left on the board neither draws nor moves the view.
+    board.input.pointerMove(touch(1, 300, 300));
+    board.input.pointerUp(touch(1, 300, 300, 0));
+    expect(board.camera.state).toEqual({ x: 10, y: 20, zoom: 2 });
+    expect(phases(drawn)).toEqual(['down', 'cancel']);
+    expect(gestures).toHaveLength(3);
+  });
+
+  it('WEJ-03: a gesture the tool does not take moves the view as before', async () => {
+    const board = await holdBoard();
+    takesGesture = false;
+    board.input.pointerDown(touch(1, 100, 100));
+    board.input.pointerDown(touch(2, 200, 100));
+    expect(board.input.toolBusy).toBe(false);
+    board.input.pointerMove(touch(1, 100, 150));
+    board.input.pointerMove(touch(2, 200, 150));
+    expect(board.camera.state.y).toBeCloseTo(50);
+    expect(gestures.map(({ phase }) => phase)).toEqual(['start']);
+  });
+
+  it('WAR-12: a third finger, a lost touch and the pen cancel the gesture', async () => {
+    const board = await holdBoard();
+    const start = () => {
+      gestures = [];
+      board.input.pointerDown(touch(1, 100, 100));
+      board.input.pointerDown(touch(2, 200, 100));
+      expect(board.input.toolBusy).toBe(true);
+    };
+    start();
+    board.input.pointerDown(touch(3, 300, 100));
+    expect(gestures.map(({ phase }) => phase)).toEqual(['start', 'cancel']);
+    for (const id of [1, 2, 3]) board.input.pointerCancel(touch(id, 100, 100, 0));
+    start();
+    board.input.pointerCancel(touch(1, 100, 100, 0));
+    board.input.pointerCancel(touch(2, 200, 100, 0));
+    expect(gestures.map(({ phase }) => phase)).toEqual(['start', 'cancel']);
+    start();
+    board.input.pointerDown(pointer('pen', 9, 50, 50));
+    expect(gestures.map(({ phase }) => phase)).toEqual(['start', 'cancel']);
+    board.input.pointerUp(pointer('pen', 9, 50, 50, { buttons: 0 }));
+    expect(board.input.toolBusy).toBe(false);
+  });
+
+  it('WAR-03: a locked or hidden layer gets no gestures', async () => {
+    const board = await holdBoard();
+    for (const block of [
+      () => board.setLayerLocked('r', true),
+      () => {
+        board.setLayerLocked('r', false);
+        board.setLayerVisible('r', false);
+      },
+    ]) {
+      block();
+      board.input.pointerDown(touch(1, 100, 100));
+      board.input.pointerDown(touch(2, 200, 100));
+      board.input.pointerCancel(touch(1, 100, 100, 0));
+      board.input.pointerCancel(touch(2, 200, 100, 0));
+    }
+    expect(gestures).toEqual([]);
+  });
+
+  it('WAR-06: an error in the gesture breaks only the layer; the view takes the gesture', async () => {
+    const board = await holdBoard();
+    gestures = Object.freeze([]) as unknown as ToolGestureEvent[];
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    board.input.pointerDown(touch(1, 100, 100));
+    board.input.pointerDown(touch(2, 200, 100));
+    silence.mockRestore();
+    expect(board.document.getLayer('r')?.status).toBe('broken');
+    expect(board.input.toolBusy).toBe(false);
   });
 });
 

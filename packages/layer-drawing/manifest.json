@@ -1,7 +1,7 @@
 {
   "id": "layer-drawing",
-  "version": "0.3.0",
-  "apiVersion": "1.3.0",
+  "version": "0.4.0",
+  "apiVersion": "1.4.0",
   "translations": {
     "pl": {
       "name": "Rysunek",
@@ -12,6 +12,9 @@
         "eraser": "Gumka",
         "select": "Zaznaczanie",
         "lasso": "Lasso",
+        "shape": "Figury",
+        "axes": "Układ współrzędnych",
+        "number-line": "Oś liczbowa",
         "text": "Tekst",
         "laser": "Laser"
       },
@@ -22,6 +25,66 @@
         "fragment": "Fragment",
         "size": "Rozmiar gumki",
         "sizePreset": "Rozmiar gumki {value} px"
+      },
+      "shape": {
+        "title": "Figury",
+        "kind": "Rodzaj figury",
+        "line": "Linia",
+        "arrow": "Strzałka",
+        "rect": "Prostokąt",
+        "ellipse": "Elipsa",
+        "polygon": "Wielokąt",
+        "heads": "Groty strzałki",
+        "heads-end": "Grot na końcu",
+        "heads-both": "Groty na obu końcach",
+        "outline": "Kolor obrysu",
+        "fill": "Wypełnienie",
+        "fillNone": "Brak"
+      },
+      "instrument": {
+        "title": "Przyrządy",
+        "ruler": "Linijka",
+        "square45": "Ekierka 45°",
+        "square30": "Ekierka 30°/60°",
+        "protractor": "Kątomierz",
+        "compass": "Cyrkiel",
+        "angle": "Obrót {value}°",
+        "measure": "Kąt {value}°",
+        "radius": "r = {value} cm"
+      },
+      "axes": {
+        "title": "Układ współrzędnych",
+        "range": "Zakres osi",
+        "xMin": "x od",
+        "xMax": "x do",
+        "yMin": "y od",
+        "yMax": "y do",
+        "labels": "Podpisy osi",
+        "labelX": "Podpis X",
+        "labelY": "Podpis Y",
+        "grid": "Siatka"
+      },
+      "line": {
+        "title": "Oś liczbowa",
+        "range": "Zakres i podziałka",
+        "min": "od",
+        "max": "do",
+        "step": "co",
+        "ends": "Końce przedziału",
+        "left": "Lewy koniec",
+        "right": "Prawy koniec",
+        "closed": "domknięty",
+        "open": "otwarty",
+        "mark": "Punkt lub przedział",
+        "from": "od",
+        "to": "do",
+        "add": "Zaznacz",
+        "selectFirst": "Najpierw zaznacz oś liczbową",
+        "marks": "Zaznaczone punkty i przedziały",
+        "remove": "Usuń {value}"
+      },
+      "math": {
+        "decimal": ","
       },
       "text": {
         "title": "Tekst",
@@ -56,6 +119,9 @@
         "eraser": "Eraser",
         "select": "Select",
         "lasso": "Lasso",
+        "shape": "Shapes",
+        "axes": "Coordinate system",
+        "number-line": "Number line",
         "text": "Text",
         "laser": "Laser"
       },
@@ -66,6 +132,66 @@
         "fragment": "Part",
         "size": "Eraser size",
         "sizePreset": "Eraser size {value} px"
+      },
+      "shape": {
+        "title": "Shapes",
+        "kind": "Kind of shape",
+        "line": "Line",
+        "arrow": "Arrow",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "polygon": "Polygon",
+        "heads": "Arrow heads",
+        "heads-end": "Head at the end",
+        "heads-both": "Heads at both ends",
+        "outline": "Outline colour",
+        "fill": "Fill",
+        "fillNone": "None"
+      },
+      "instrument": {
+        "title": "Instruments",
+        "ruler": "Ruler",
+        "square45": "Set square 45°",
+        "square30": "Set square 30°/60°",
+        "protractor": "Protractor",
+        "compass": "Compass",
+        "angle": "Rotation {value}°",
+        "measure": "Angle {value}°",
+        "radius": "r = {value} cm"
+      },
+      "axes": {
+        "title": "Coordinate system",
+        "range": "Range of the axes",
+        "xMin": "x from",
+        "xMax": "x to",
+        "yMin": "y from",
+        "yMax": "y to",
+        "labels": "Axis labels",
+        "labelX": "Label X",
+        "labelY": "Label Y",
+        "grid": "Grid"
+      },
+      "line": {
+        "title": "Number line",
+        "range": "Range and tick step",
+        "min": "from",
+        "max": "to",
+        "step": "step",
+        "ends": "Ends of an interval",
+        "left": "Left end",
+        "right": "Right end",
+        "closed": "closed",
+        "open": "open",
+        "mark": "Point or interval",
+        "from": "from",
+        "to": "to",
+        "add": "Mark",
+        "selectFirst": "Select a number line first",
+        "marks": "Marked points and intervals",
+        "remove": "Remove {value}"
+      },
+      "math": {
+        "decimal": "."
       },
       "text": {
         "title": "Text",

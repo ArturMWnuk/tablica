@@ -166,6 +166,9 @@ test.describe('WEJ-04: every tool works with the mouse', () => {
       'layer-drawing/eraser',
       'layer-drawing/select',
       'layer-drawing/lasso',
+      'layer-drawing/shape',
+      'layer-drawing/axes',
+      'layer-drawing/number-line',
       'layer-drawing/text',
       'layer-drawing/laser',
     ]);
@@ -175,7 +178,7 @@ test.describe('WEJ-04: every tool works with the mouse', () => {
       'true',
     );
     // The drawing tools here; the eraser, selection, lasso, text and laser are used with the
-    // mouse alone in editing.spec.ts.
+    // mouse alone in editing.spec.ts, shapes, axes and the number line in shapes.spec.ts.
     const drawingTools = ['layer-drawing/pen', 'layer-drawing/highlighter'];
     for (const [index, key] of drawingTools.entries()) {
       await selectTool(page, key);

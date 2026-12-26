@@ -14,7 +14,7 @@ import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './text';
 
 const TOOLS: readonly StrokeTool[] = ['pen', 'highlighter'];
 
-function element<K extends keyof HTMLElementTagNameMap>(
+export function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   properties: Partial<Record<string, string>> = {},
 ): HTMLElementTagNameMap[K] {
@@ -28,6 +28,11 @@ function element<K extends keyof HTMLElementTagNameMap>(
 const BUTTON_STYLE =
   'min-width:24px;height:24px;padding:0 4px;font:inherit;font-size:12px;color:var(--color-text);' +
   'background:none;border:1px solid var(--color-border);border-radius:4px;cursor:pointer;';
+
+/** Look of a text or number field. */
+export const FIELD_STYLE =
+  'font:inherit;color:var(--color-text);background:var(--color-surface);' +
+  'border:1px solid var(--color-border);border-radius:4px;padding:1px 4px;';
 
 function toolSection(tool: StrokeTool, settings: DrawingSettings, t: Translate) {
   const section = element('fieldset', {
@@ -158,23 +163,65 @@ export function mountStylePanel(
   };
 }
 
-function pressed(button: HTMLButtonElement, on: boolean): void {
+export function pressed(button: HTMLButtonElement, on: boolean): void {
   button.setAttribute('aria-pressed', String(on));
   button.style.borderColor = on ? 'var(--color-accent)' : 'var(--color-border)';
   button.style.boxShadow = on ? 'inset 0 0 0 1px var(--color-accent)' : '';
 }
 
-function textButton(label: string, testId: string): HTMLButtonElement {
+export function textButton(label: string, testId: string): HTMLButtonElement {
   const button = element('button', { type: 'button', 'data-testid': testId });
   button.style.cssText = BUTTON_STYLE;
   button.textContent = label;
   return button;
 }
 
-function row(label?: string): HTMLDivElement {
+export function row(label?: string): HTMLDivElement {
   const line = element('div', label ? { role: 'group', 'aria-label': label } : {});
   line.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-bottom:6px;';
   return line;
+}
+
+/** A row with the palette and a field for any colour; `testId` marks its buttons. */
+export function colorRow(
+  label: string,
+  testId: string,
+  t: Translate,
+  choose: (color: string) => void,
+): { line: HTMLDivElement; update: (color: string | null) => void } {
+  const line = row(label);
+  const buttons = PALETTE.map((color) => {
+    const button = element('button', {
+      type: 'button',
+      'data-testid': testId,
+      'data-color': color,
+      'aria-label': t('panel.swatch', { value: color }),
+      title: t('panel.swatch', { value: color }),
+    });
+    button.style.cssText = `${BUTTON_STYLE}width:22px;min-width:22px;height:22px;background:${color};`;
+    button.addEventListener('click', () => choose(color));
+    line.append(button);
+    return button;
+  });
+  const picker = element('input', {
+    type: 'color',
+    'data-testid': `${testId}-picker`,
+    'aria-label': t('panel.customColor'),
+    title: t('panel.customColor'),
+  });
+  picker.style.cssText = 'width:32px;height:24px;padding:0;border:1px solid var(--color-border);';
+  picker.addEventListener('input', () => choose(picker.value));
+  line.append(picker);
+  const update = (color: string | null) => {
+    for (const button of buttons) {
+      const on = button.dataset['color'] === color;
+      button.setAttribute('aria-pressed', String(on));
+      button.style.outline = on ? '2px solid var(--color-accent)' : '';
+      button.style.outlineOffset = on ? '1px' : '';
+    }
+    if (color !== null) picker.value = color;
+  };
+  return { line, update };
 }
 
 /** RYS-03, RYS-04: the eraser mode and the ready sizes of the fragment eraser (K2). */
@@ -253,29 +300,9 @@ export function mountTextPanel(
   });
   sizes.append(sizeField);
 
-  const colors = row(t('panel.color'));
-  const colorButtons = PALETTE.map((color) => {
-    const button = element('button', {
-      type: 'button',
-      'data-testid': 'drawing-text-swatch',
-      'data-color': color,
-      'aria-label': t('panel.swatch', { value: color }),
-      title: t('panel.swatch', { value: color }),
-    });
-    button.style.cssText = `${BUTTON_STYLE}width:22px;min-width:22px;height:22px;background:${color};`;
-    button.addEventListener('click', () => settings.updateText({ color }));
-    colors.append(button);
-    return button;
-  });
-  const picker = element('input', {
-    type: 'color',
-    'data-testid': 'drawing-text-color-picker',
-    'aria-label': t('panel.customColor'),
-    title: t('panel.customColor'),
-  });
-  picker.style.cssText = 'width:32px;height:24px;padding:0;border:1px solid var(--color-border);';
-  picker.addEventListener('input', () => settings.updateText({ color: picker.value }));
-  colors.append(picker);
+  const colors = colorRow(t('panel.color'), 'drawing-text-swatch', t, (color) =>
+    settings.updateText({ color }),
+  );
 
   const styles = row();
   const bold = textButton(t('text.bold'), 'drawing-text-bold');
@@ -286,19 +313,13 @@ export function mountTextPanel(
   italic.addEventListener('click', () => settings.updateText({ italic: !settings.text.italic }));
   styles.append(bold, italic);
 
-  root.append(sizes, colors, styles);
+  root.append(sizes, colors.line, styles);
   const update = () => {
     const style = settings.text;
     for (const button of sizeButtons)
       pressed(button, Number(button.dataset['size']) === style.size);
     if (document.activeElement !== sizeField) sizeField.value = String(style.size);
-    for (const button of colorButtons) {
-      const on = button.dataset['color'] === style.color;
-      button.setAttribute('aria-pressed', String(on));
-      button.style.outline = on ? '2px solid var(--color-accent)' : '';
-      button.style.outlineOffset = on ? '1px' : '';
-    }
-    picker.value = style.color;
+    colors.update(style.color);
     pressed(bold, style.bold);
     pressed(italic, style.italic);
   };
@@ -307,7 +328,7 @@ export function mountTextPanel(
   return () => {
     unsubscribe();
     sizes.remove();
-    colors.remove();
+    colors.line.remove();
     styles.remove();
   };
 }

@@ -86,6 +86,8 @@ describe('RYS-04: eraser of fragments', () => {
 
 describe('RYS-14: selection geometry', () => {
   const content = {
+    objects: [],
+    shapes: [],
     strokes: [line('a', [0, 0], [10, 10]), line('b', [50, 50], [90, 60])],
     texts: [text],
   };
@@ -151,7 +153,12 @@ describe('RYS-14: selection geometry', () => {
   });
 
   it('RYS-14: a replacement command restores exactly the previous elements', () => {
-    const data: DrawingData = { strokes: [...content.strokes], texts: [...content.texts] };
+    const data: DrawingData = {
+      objects: [],
+      shapes: [],
+      strokes: [...content.strokes],
+      texts: [...content.texts],
+    };
     const after = translateElements(content, new Set(['a']), 1, 1);
     const command = replaceContent(content, after);
     command.apply(data);

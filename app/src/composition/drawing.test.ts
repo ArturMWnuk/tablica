@@ -134,7 +134,7 @@ describe('RYS-01: pen', () => {
       documentOf({ ...layerOf('layer-drawing', 'd'), schemaVersion: 1, data: {} }),
     );
     await old.loadLayers();
-    expect(data(old)).toEqual({ strokes: [], texts: [] });
+    expect(data(old)).toEqual({ objects: [], shapes: [], strokes: [], texts: [] });
   });
 });
 

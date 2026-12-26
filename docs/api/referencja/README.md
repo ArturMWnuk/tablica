@@ -31,6 +31,8 @@ Guide: `docs/api/jak-napisac-warstwe.md`.
 - [SemVer](interfaces/SemVer.md)
 - [ShortcutDefinition](interfaces/ShortcutDefinition.md)
 - [ToolDefinition](interfaces/ToolDefinition.md)
+- [ToolGestureEvent](interfaces/ToolGestureEvent.md)
+- [ToolGesturePoint](interfaces/ToolGesturePoint.md)
 - [ToolPointerEvent](interfaces/ToolPointerEvent.md)
 - [ToolPointerSample](interfaces/ToolPointerSample.md)
 

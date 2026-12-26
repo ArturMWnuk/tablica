@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.6-poprawka-7 UKOŃCZONY (weryfikacja: ZALICZONY); następny 1.7; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.7 UKOŃCZONY (przed weryfikacją); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -48,7 +48,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`) | 427290b |
 | 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`; poprawka zapisanego tekstu ginie po cofnięciu jego utworzenia, RYS-13) | 0f6003c |
 | 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`) | 9f70a1c |
-| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | OCZEKUJE | |
+| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (kontrole zielone, przed weryfikacją audytora) | (ten commit) |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
@@ -58,8 +58,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.7` (z domknięciem RYS-14 K4, P22, i cofaniem w trakcie przeciągania, P28), najlepiej w nowej sesji. Interpretacje z kroku 1.6 i WAR-06 K2 potwierdzone przez właściciela 2026-12-25 (P24–P27).
-2. Potem `/weryfikuj-etap 1 krok 1.7`.
+1. `/weryfikuj-etap 1 krok 1.7`, najlepiej w nowej sesji.
+2. Właściciel: potwierdzić lub zmienić interpretacje z kroku 1.7 (lista we wpisie dziennika z 2026-12-26). Potem `/realizuj-krok 1.8`.
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
 5. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
@@ -76,6 +76,22 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Krok 1.7 — figury, przyrządy i narzędzia matematyczne
+- Zrealizowane: RYS-05–RYS-11, domknięcie RYS-14 (K4, P22), wstrzymanie cofania w trakcie przeciągania (P28: DAN-03, RYS-03, RYS-14). ZAIMPL. ma teraz 28 wymagań.
+- Warstwa rysunkowa 0.4.0, format danych 4 (dochodzą `shapes` i `objects`; wersje 1–3 nadal czytane). Trzy nowe narzędzia w pasku: Figury, Układ współrzędnych, Oś liczbowa; przyrządy włącza się w panelu.
+- Rdzeń: `Board.step` nie cofa ani nie ponawia, dopóki `InputRouter.toolBusy` (wciśnięty wskaźnik narzędzia albo przejęty gest). API wtyczek 1.4.0, zgodne wstecz: opcjonalne `onGesture` (dwa palce na przyrządzie). Bez nowego ADR i bez nowych zależności.
+- Kontrole: lint i prettier, typy (393 pliki, 0 błędów), Vitest 451/451, licencje npm 235 i Rust, build web, Playwright 138/138 (Chromium i WebKit po 69), cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela).
+- Problem: przy pierwszym przebiegu e2e w WebKit padły NF-04 (p95 5 ms) i jeden test linijki, gdy w tle kompilował się Rust. Na wolnym komputerze oba przeszły 5/5, a potem cały zestaw. Testy e2e, zwłaszcza NF-04, uruchamiać bez równoległej kompilacji.
+- Zmienione istniejące testy: numer formatu warstwy (3 → 4) i wersja wtyczki, wersja API (1.4.0), lista narzędzi w e2e WEJ-04; testy lasera zaostrzone (ślad z dala od wskaźnika i jego zanikanie, zalecenie audytu).
+- **Interpretacje do potwierdzenia przez właściciela** (plan ich nie rozstrzyga):
+  - kolejność rysowania na warstwie: układ współrzędnych i oś, figury, kreski, tekst;
+  - gumki usuwają tylko kreski; figury i narzędzia matematyczne usuwa zaznaczanie;
+  - do krawędzi przyciąga się tylko pióro (zakreślacz nie); o przyciąganiu decyduje początek kreski, a kreska prowadzona w poprzek krawędzi (ponad 60°) zostaje swobodna;
+  - niedokończony wielokąt z co najmniej 3 wierzchołkami zapisuje się przy zmianie narzędzia, krótszy przepada;
+  - panel figur ustawia styl następnych figur, nie zmienia już narysowanych;
+  - prostokąt i elipsa zmieniają rozmiar uchwytami zaznaczenia, więc Shift zachowuje tam proporcje (RYS-14 K2);
+  - kolor układu współrzędnych, osi i jej oznaczeń to bieżący kolor pióra;
+  - przyrządy zostają widoczne do schowania lub zamknięcia programu, leżą na aktywnej warstwie rysunkowej i nie dają się przesuwać laserem ani na zablokowanej warstwie.
 ### 2026-12-25: Decyzja P28 (cofanie w trakcie przeciągania)
 - Decyzja właściciela („Wstrzymaj cofanie”): dopóki trwa ruch narzędzia na tablicy, cofanie i ponawianie nic nie robią; po puszczeniu przycisku działają normalnie. Zapisane w planie jako P28 i dopisane z testami do zakresu kroku 1.7. Kod i MACIERZ bez zmian.
 ### 2026-12-25: Weryfikacja kroku 1.6-poprawka-7

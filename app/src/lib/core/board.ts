@@ -9,6 +9,7 @@ import {
   type PluginContext,
   type PluginManifest,
   type ToolDefinition,
+  type ToolGestureEvent,
   type ToolPointerEvent,
   type TranslationParams,
 } from '@tablica/plugin-api';
@@ -481,6 +482,9 @@ export class Board {
   }
 
   private step(run: () => boolean, direction: 'undo' | 'redo'): boolean {
+    // P28: while a tool is working on the board (from the press to the lift), undo and redo do
+    // nothing: the tool stores its result when lifted and would overwrite the step.
+    if (this.input.toolBusy) return false;
     if (this.stepBlocked(direction)) return false;
     // A text being typed on the layer the step takes away is stored first (RYS-13): undo then
     // takes back that text, and redo has nothing left to repeat, because the text is a new change.
@@ -535,19 +539,40 @@ export class Board {
    * type (WAR-06 K2). Returns false when no tool could take it.
    */
   dispatchPointer(event: ToolPointerEvent): boolean {
-    const tool = this.tools.active;
-    if (!tool) return false;
-    const record = this.document.activeLayerOf(tool.pluginId);
-    if (!record || record.status !== 'ready') return false;
-    // WAR-02 K1: a hidden layer takes no input; WAR-03 K1: a locked layer cannot be edited,
-    // so only a tool that declares it changes nothing works there (P24); its commands are ignored.
-    if (!record.visible || (record.locked && !tool.definition.readOnly)) return false;
+    const target = this.toolTarget();
+    if (!target) return false;
     try {
-      tool.definition.onPointer(event, this.handle(record));
+      target.tool.onPointer(event, this.handle(target.record));
     } catch (error) {
-      this.breakLayer(record, error);
+      this.breakLayer(target.record, error);
     }
     return true;
+  }
+
+  /**
+   * Offers a two-finger gesture to the active tool (API 1.4.0). Returns true when the tool takes
+   * it; otherwise the gesture moves the view.
+   */
+  dispatchGesture(event: ToolGestureEvent): boolean {
+    const target = this.toolTarget();
+    if (!target?.tool.onGesture) return false;
+    try {
+      return target.tool.onGesture(event, this.handle(target.record)) === true;
+    } catch (error) {
+      this.breakLayer(target.record, error);
+      return false;
+    }
+  }
+
+  /** The active tool with the layer it may work on now. */
+  private toolTarget(): { tool: ToolDefinition<unknown>; record: LayerRecord } | undefined {
+    const tool = this.tools.active?.definition;
+    const record = this.currentToolLayer();
+    if (!tool || !record || record.status !== 'ready') return undefined;
+    // WAR-02 K1: a hidden layer takes no input; WAR-03 K1: a locked layer cannot be edited,
+    // so only a tool that declares it changes nothing works there (P24); its commands are ignored.
+    if (!record.visible || (record.locked && !tool.readOnly)) return undefined;
+    return { tool, record };
   }
 
   /**

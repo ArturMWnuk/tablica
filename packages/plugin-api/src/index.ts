@@ -33,6 +33,8 @@ export {
   type PointerKind,
   type ShortcutDefinition,
   type ToolDefinition,
+  type ToolGestureEvent,
+  type ToolGesturePoint,
   type ToolPointerEvent,
   type ToolPointerSample,
   type Translate,

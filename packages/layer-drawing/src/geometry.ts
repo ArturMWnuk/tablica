@@ -2,6 +2,8 @@
 // (RYS-03, RYS-04, RYS-14). All coordinates are board coordinates.
 import type { Point } from '@tablica/plugin-api';
 import { type DrawingContent, type DrawingElement, elementsOf, newElementId } from './model';
+import { type MathElement, mathHeight, mathLines, scaleMath } from './math';
+import { arrowHeads, isClosed, type Shape, shapeMargin, shapeOutline, shapePoint } from './shapes';
 import { type Stroke, type StrokePoint, widthFactor } from './stroke';
 import { normalizeFontSize, type TextElement, textSize } from './text';
 
@@ -92,8 +94,38 @@ export function textBounds(text: TextElement): Rect {
   return { x: text.x, y: text.y, width, height };
 }
 
+/** Bounding box of a shape with its outline (RYS-05). */
+export function shapeBounds(shape: Shape): Rect {
+  const outline = shapeOutline(shape);
+  const xs = outline.map(({ x }) => x);
+  const ys = outline.map(({ y }) => y);
+  const margin = shapeMargin(shape);
+  const left = Math.min(...xs) - margin;
+  const top = Math.min(...ys) - margin;
+  return {
+    x: left,
+    y: top,
+    width: Math.max(...xs) + margin - left,
+    height: Math.max(...ys) + margin - top,
+  };
+}
+
+/** Frame of a coordinate system or a number line (RYS-10, RYS-11). */
+export function mathBounds(element: MathElement): Rect {
+  return { x: element.x, y: element.y, width: element.width, height: mathHeight(element) };
+}
+
 export function elementBounds(element: DrawingElement): Rect {
-  return element.kind === 'stroke' ? strokeBounds(element.item) : textBounds(element.item);
+  switch (element.kind) {
+    case 'math':
+      return mathBounds(element.item);
+    case 'shape':
+      return shapeBounds(element.item);
+    case 'stroke':
+      return strokeBounds(element.item);
+    case 'text':
+      return textBounds(element.item);
+  }
 }
 
 /** Union of rectangles; undefined for none. */
@@ -148,6 +180,35 @@ function segmentsCross(p: Point, q: Point, a: Point, b: Point): boolean {
   return d1 * d2 < 0 && d3 * d4 < 0;
 }
 
+/** Tells whether a point touches the visible part of a shape: its outline, heads or fill. */
+function hitShape(shape: Shape, point: Point, tolerance: number): boolean {
+  const outline = shapeOutline(shape);
+  if (shape.fill !== null && inPolygon(point, outline)) return true;
+  if (arrowHeads(shape).some((head) => inPolygon(point, head))) return true;
+  const reach = shape.width / 2 + tolerance;
+  const edges = isClosed(shape.kind) ? outline.length : outline.length - 1;
+  for (let index = 0; index < edges; index += 1) {
+    const a = outline[index];
+    const b = outline[(index + 1) % outline.length];
+    if (a && b && distanceToSegment(point, a, b) <= reach) return true;
+  }
+  return false;
+}
+
+function hits(element: DrawingElement, point: Point, tolerance: number): boolean {
+  switch (element.kind) {
+    case 'math':
+      // Only the axes themselves: a press between them can start a selection area.
+      return mathLines(element.item).some(([a, b]) => distanceToSegment(point, a, b) <= tolerance);
+    case 'shape':
+      return hitShape(element.item, point, tolerance);
+    case 'stroke':
+      return distanceToStroke(point, element.item) <= strokeRadius(element.item) + tolerance;
+    case 'text':
+      return inRect(point, textBounds(element.item), tolerance);
+  }
+}
+
 /**
  * The topmost element under a point (RYS-14 K1: selection by click). `tolerance` is in board
  * units (the screen tolerance divided by the zoom).
@@ -160,12 +221,7 @@ export function hitElement(
   const elements = elementsOf(content);
   for (let index = elements.length - 1; index >= 0; index -= 1) {
     const element = elements[index];
-    if (!element) continue;
-    if (element.kind === 'text') {
-      if (inRect(point, textBounds(element.item), tolerance)) return element;
-    } else if (distanceToStroke(point, element.item) <= strokeRadius(element.item) + tolerance) {
-      return element;
-    }
+    if (element && hits(element, point, tolerance)) return element;
   }
   return undefined;
 }
@@ -173,7 +229,8 @@ export function hitElement(
 /** Points that decide whether an element lies inside a selection area. */
 function outlinePoints(element: DrawingElement): Point[] {
   if (element.kind === 'stroke') return element.item.points.map(toPoint);
-  const { x, y, width, height } = textBounds(element.item);
+  if (element.kind === 'shape') return shapeOutline(element.item);
+  const { x, y, width, height } = elementBounds(element);
   return [
     { x, y },
     { x: x + width, y },
@@ -283,6 +340,14 @@ export function translateElements(
 ): DrawingContent {
   const round = (value: number) => Math.round(value * 100) / 100;
   return {
+    objects: content.objects.map((object) =>
+      ids.has(object.id) ? { ...object, x: round(object.x + dx), y: round(object.y + dy) } : object,
+    ),
+    shapes: content.shapes.map((shape) =>
+      ids.has(shape.id)
+        ? { ...shape, points: shape.points.map(([x, y]) => shapePoint({ x: x + dx, y: y + dy })) }
+        : shape,
+    ),
     strokes: content.strokes.map((stroke) =>
       ids.has(stroke.id)
         ? {
@@ -303,8 +368,8 @@ export function translateElements(
 }
 
 /**
- * Scales elements from an anchor point (RYS-14 K2). Strokes keep their width; texts scale their
- * font size by the mean of both factors.
+ * Scales elements from an anchor point (RYS-14 K2). Strokes and outlines of shapes keep their
+ * width; texts scale their font size by the mean of both factors.
  */
 export function scaleElements(
   content: DrawingContent,
@@ -319,6 +384,14 @@ export function scaleElements(
     y: round(anchor.y + (y - anchor.y) * sy),
   });
   return {
+    objects: content.objects.map((object) =>
+      ids.has(object.id) ? scaleMath(object, anchor, sx, sy) : object,
+    ),
+    shapes: content.shapes.map((shape) =>
+      ids.has(shape.id)
+        ? { ...shape, points: shape.points.map(([x, y]) => shapePoint(map(x, y))) }
+        : shape,
+    ),
     strokes: content.strokes.map((stroke) =>
       ids.has(stroke.id)
         ? {
@@ -341,6 +414,8 @@ export function scaleElements(
 /** Removes elements (RYS-14 K2). */
 export function removeElements(content: DrawingContent, ids: ReadonlySet<string>): DrawingContent {
   return {
+    objects: content.objects.filter((object) => !ids.has(object.id)),
+    shapes: content.shapes.filter((shape) => !ids.has(shape.id)),
     strokes: content.strokes.filter((stroke) => !ids.has(stroke.id)),
     texts: content.texts.filter((text) => !ids.has(text.id)),
   };

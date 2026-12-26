@@ -1,4 +1,13 @@
 // Colour and width of the pen and the highlighter (RYS-01 K2). Kept for the session.
+import {
+  type AxesOptions,
+  DEFAULT_AXES,
+  DEFAULT_NUMBER_LINE,
+  type NumberLineOptions,
+  validAxes,
+  validNumberLine,
+} from './math';
+import type { ArrowHeads, ShapeKind } from './shapes';
 import { isHexColor, normalizeWidth, type StrokeTool } from './stroke';
 import { normalizeFontSize } from './text';
 
@@ -57,7 +66,33 @@ export interface TextStyle {
   readonly italic: boolean;
 }
 
+/** RYS-05 K1, K3: what the shape tool draws. */
+export interface ShapeStyle {
+  readonly kind: ShapeKind;
+  readonly heads: ArrowHeads;
+  readonly color: string;
+  readonly width: number;
+  /** Colour of the inside; null for none. */
+  readonly fill: string | null;
+}
+
+/** RYS-11 K2, D15: which ends of a new interval are closed (a point uses the left one). */
+export interface MarkStyle {
+  readonly left: boolean;
+  readonly right: boolean;
+}
+
 export class DrawingSettings {
+  private shapeStyle: ShapeStyle = {
+    kind: 'line',
+    heads: 'end',
+    color: '#000000',
+    width: 4,
+    fill: null,
+  };
+  private axesOptions: AxesOptions = DEFAULT_AXES;
+  private lineOptions: NumberLineOptions = DEFAULT_NUMBER_LINE;
+  private markStyle: MarkStyle = { left: true, right: true };
   private styles: Record<StrokeTool, ToolStyle> = { ...DEFAULTS };
   private eraserStyle: EraserStyle = { mode: 'stroke', size: 16 };
   private textStyle: TextStyle = { size: 32, color: '#000000', bold: false, italic: false };
@@ -106,6 +141,60 @@ export class DrawingSettings {
     )
       return;
     this.textStyle = next;
+    this.notify();
+  }
+
+  get shape(): ShapeStyle {
+    return this.shapeStyle;
+  }
+
+  /** Changes what the shape tool draws next; invalid colours are ignored. */
+  updateShape(change: Partial<ShapeStyle>): void {
+    const current = this.shapeStyle;
+    const color = change.color?.toLowerCase();
+    const fill = change.fill?.toLowerCase();
+    this.shapeStyle = {
+      kind: change.kind ?? current.kind,
+      heads: change.heads ?? current.heads,
+      color: color !== undefined && isHexColor(color) ? color : current.color,
+      width: change.width !== undefined ? normalizeWidth(change.width) : current.width,
+      fill: change.fill === null ? null : isHexColor(fill) ? fill : current.fill,
+    };
+    this.notify();
+  }
+
+  /** RYS-10 K1: ranges, grid and labels of the next coordinate system. */
+  get axes(): AxesOptions {
+    return this.axesOptions;
+  }
+
+  /** Returns false (and changes nothing) when the options are not valid. */
+  updateAxes(options: AxesOptions): boolean {
+    if (!validAxes(options)) return false;
+    this.axesOptions = options;
+    this.notify();
+    return true;
+  }
+
+  /** RYS-11 K1: range and step of the next number line. */
+  get numberLine(): NumberLineOptions {
+    return this.lineOptions;
+  }
+
+  /** Returns false (and changes nothing) when the options are not valid. */
+  updateNumberLine(options: NumberLineOptions): boolean {
+    if (!validNumberLine(options)) return false;
+    this.lineOptions = options;
+    this.notify();
+    return true;
+  }
+
+  get mark(): MarkStyle {
+    return this.markStyle;
+  }
+
+  updateMark(change: Partial<MarkStyle>): void {
+    this.markStyle = { ...this.markStyle, ...change };
     this.notify();
   }
 
