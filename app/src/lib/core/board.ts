@@ -1,11 +1,15 @@
 // The board: document, shared camera, history and plugins wired together through the public
 // plugin API (WAR-01, WAR-06, WAR-12). Framework-independent; the Svelte interface only displays it.
 import {
+  type Bounds,
+  type CameraState,
+  type JsonValue,
   LayerAccessError,
   type LayerCommand,
   type LayerContext,
   type LayerHandle,
   type LayerPlugin,
+  type PageChange,
   type PluginContext,
   type PluginManifest,
   type ToolDefinition,
@@ -13,6 +17,7 @@ import {
   type ToolPointerEvent,
   type TranslationParams,
 } from '@tablica/plugin-api';
+import { AssetStore } from './assets';
 import { Camera } from './camera';
 import {
   BoardDocument,
@@ -21,10 +26,12 @@ import {
   type SerializedDocument,
   type SerializedLayer,
 } from './document';
+import { Emitter } from './emitter';
 import { History, type HistoryEntry } from './history';
-import { InputRouter } from './input-router';
+import { InputRouter, MAX_ZOOM, MIN_ZOOM } from './input-router';
 import { LayerHost } from './layer-host';
 import { Notices } from './notices';
+import { PAGE_KEYS, PageEntry, type PageLayerCommand, Pages } from './pages';
 import { PluginManager, type PluginSource } from './plugin-manager';
 import {
   type Contribution,
@@ -34,6 +41,7 @@ import {
   ShortcutRegistry,
   ToolRegistry,
 } from './registries';
+import { fitCamera, unionBounds } from './viewport';
 
 export interface BoardOptions {
   /** Plugins available to the program (built-in and installed). */
@@ -57,14 +65,16 @@ class LayerHistoryEntry implements HistoryEntry {
     readonly layerId: string,
     private readonly record: LayerRecord,
     private readonly command: LayerCommand<unknown>,
+    /** Page on which the change was made; undefined in an infinite canvas. */
+    readonly pageId: string | undefined,
   ) {}
 
   apply(): void {
-    this.command.apply(this.record.data);
+    this.command.apply(this.record.live.of(this.pageId));
   }
 
   revert(): void {
-    this.command.revert(this.record.data);
+    this.command.revert(this.record.live.of(this.pageId));
   }
 }
 
@@ -172,12 +182,29 @@ export class Board {
     ...UNDO_KEYS,
     ...REDO_KEYS,
     ...Object.values(FILE_KEYS),
+    ...Object.values(PAGE_KEYS),
   ]);
   readonly panels = new PanelRegistry();
   /** Input pipeline: pen, fingers, mouse and keyboard (WEJ-01–06, NF-04). */
   readonly input: InputRouter = new InputRouter(this);
   readonly document: BoardDocument;
   readonly plugins: PluginManager;
+  /** Files embedded in the lesson (TLO-08 K2). */
+  readonly assets = new AssetStore();
+  /** Pages of the lesson (OBS-02). */
+  readonly pages: Pages;
+  /**
+   * The content of a page changed (its identifier), or of every page (undefined). Used by the
+   * thumbnails of the pages.
+   */
+  readonly contentChanged = new Emitter<string | undefined>();
+  /** Listeners added by plugins (API 1.5.0), removed together with their plugin. */
+  private pluginListeners = new Map<string, Set<() => void>>();
+  /**
+   * The view shows the whole page and follows the size of the window: from opening a lesson with
+   * pages without a saved view, or from "show all", until the user moves the view.
+   */
+  private followPage = false;
   private host: LayerHost | undefined;
   private readonly translate: BoardOptions['translate'];
   /** Changes of layer settings kept outside the history (visibility, lock; D12). */
@@ -187,6 +214,18 @@ export class Board {
     this.translate = options.translate;
     this.document = new BoardDocument(options.document);
     this.setView(options.document);
+    this.camera.changed.subscribe(() => {
+      this.followPage = false;
+    });
+    this.pages = new Pages({
+      document: this.document,
+      history: this.history,
+      isBusy: () => this.input.toolBusy,
+      finishTool: () => this.finishTool(),
+      copyPage: (from, to) => this.copyPage(from, to),
+      pageCommands: (change) => this.pageCommands(change),
+      runPageCommand: (item, direction) => this.runPageCommand(item, direction),
+    });
     this.plugins = new PluginManager(this.notices, {
       addTranslations: options.addTranslations,
       activate: (manifest, plugin) => this.activatePlugin(manifest, plugin),
@@ -260,12 +299,17 @@ export class Board {
   /**
    * Replaces the lesson on the board with another one (DAN-01 K4: New, Open, Recent files): the
    * layers, the view and an empty history. Plugins stay loaded; the new layers are prepared.
+   * `files` are the files embedded in the lesson.
    */
-  async openDocument(serialized: SerializedDocument): Promise<void> {
+  async openDocument(
+    serialized: SerializedDocument,
+    files: ReadonlyMap<string, Uint8Array> = new Map(),
+  ): Promise<void> {
     // WAR-06 K2: a selection or a text of the previous lesson ends before the layers change.
     this.finishTool();
     this.history.clear();
     this.document.reset(serialized);
+    this.assets.reset(files);
     this.setView(serialized);
     await this.loadLayers();
   }
@@ -276,6 +320,57 @@ export class Board {
     } catch {
       this.camera.set({ x: 0, y: 0, zoom: 1 });
     }
+    this.followPage = serialized?.view === undefined && this.document.pageFormat !== undefined;
+    this.resized();
+  }
+
+  /** The size of the board changed: a page the user has not moved away from is fitted again. */
+  resized(): void {
+    if (this.followPage) this.showAll();
+  }
+
+  /**
+   * OBS-01 K2: "show all". In a lesson with pages it shows the whole page; in an infinite canvas
+   * the content of all visible layers, not magnified over 100 %, or the starting view when the
+   * canvas is empty.
+   */
+  showAll(): void {
+    const view = this.host?.size;
+    if (!view || view.width <= 0 || view.height <= 0) return;
+    const page = this.document.pageInfo();
+    if (page) {
+      const bounds = { x: 0, y: 0, width: page.width, height: page.height };
+      this.camera.set(fitCamera(bounds, view, { min: MIN_ZOOM, max: MAX_ZOOM }));
+      this.followPage = true;
+      return;
+    }
+    const content = this.contentBounds();
+    this.camera.set(
+      content ? fitCamera(content, view, { min: MIN_ZOOM, max: 1 }) : { x: 0, y: 0, zoom: 1 },
+    );
+  }
+
+  /** OBS-01 K2: "100 %", keeping the middle of the view in place. */
+  resetZoom(): void {
+    const { width = 0, height = 0 } = this.host?.size ?? {};
+    const middle = { x: width / 2, y: height / 2 };
+    const world = this.camera.screenToWorld(middle);
+    this.camera.set({ x: middle.x - world.x, y: middle.y - world.y, zoom: 1 });
+  }
+
+  private contentBounds(): Bounds | undefined {
+    const all: Bounds[] = [];
+    for (const record of [...this.document.layers]) {
+      const plugin = this.pluginOf(record);
+      if (!record.visible || record.status !== 'ready' || !plugin?.bounds) continue;
+      try {
+        const bounds = plugin.bounds(opaque(record.data));
+        if (bounds) all.push(bounds);
+      } catch (error) {
+        this.breakLayer(record, error);
+      }
+    }
+    return unionBounds(all);
   }
 
   /**
@@ -334,19 +429,25 @@ export class Board {
       );
       return;
     }
-    const { data, schemaVersion } = record.stored;
+    const { data, pages, schemaVersion } = record.stored;
     // Data written by a newer version of the plugin: the installed one could misread it and the
     // next save would lose what it does not know. The layer keeps its data unchanged (ADR-009).
-    if (data !== null && schemaVersion !== null && schemaVersion > plugin.schemaVersion) {
+    const written = data !== null || pages !== undefined;
+    if (written && schemaVersion !== null && schemaVersion > plugin.schemaVersion) {
       this.document.setRecordStatus(record, 'broken');
       this.notices.add('notice.layerNewer', record.pluginId, { number: record.number });
       return;
     }
+    const read = (json: JsonValue) =>
+      plugin.deserialize(json, schemaVersion ?? plugin.schemaVersion);
     try {
-      record.data =
-        data === null
-          ? plugin.createData()
-          : plugin.deserialize(data, schemaVersion ?? plugin.schemaVersion);
+      record.live.start(() => plugin.createData(), plugin.dataScope === 'lesson');
+      if (data !== null) record.live.set(this.document.pageIds[0], read(data));
+      for (const [pageId, json] of Object.entries(pages ?? {})) {
+        if (json !== null) record.live.set(pageId, read(json));
+      }
+      // Also creates the data when there are none yet, so an error of the plugin shows up here.
+      record.live.of(this.document.currentPageId);
     } catch (error) {
       this.breakLayer(record, error);
       return;
@@ -354,10 +455,108 @@ export class Board {
     this.document.setRecordStatus(record, 'ready');
   }
 
+  /** Copies the data of the layers with separate data on every page to a new page (D16). */
+  private copyPage(from: string, to: string): void {
+    for (const record of [...this.document.layers]) {
+      const plugin = this.pluginOf(record);
+      if (record.status === 'ready' && plugin) {
+        if (record.live.isLessonWide) continue;
+        try {
+          const json = structuredClone(plugin.serialize(opaque(record.live.of(from))));
+          record.live.set(to, plugin.deserialize(json, plugin.schemaVersion));
+          continue;
+        } catch (error) {
+          this.breakLayer(record, error);
+        }
+      }
+      // A layer without its plugin keeps its data as they are; the copy of the page has them too.
+      const { pages } = record.stored;
+      if (pages && Object.hasOwn(pages, from)) {
+        const copy = structuredClone(pages[from] ?? null);
+        record.stored = { ...record.stored, pages: { ...pages, [to]: copy } };
+      }
+    }
+  }
+
+  /** Changes of the lesson-wide layers that go with a change of the pages (API 1.5.0). */
+  private pageCommands(change: PageChange): PageLayerCommand[] {
+    return [...this.document.layers].flatMap((record) => {
+      const plugin = this.pluginOf(record);
+      if (record.status !== 'ready' || !record.live.isLessonWide || !plugin?.pageCommand) return [];
+      try {
+        const command = plugin.pageCommand(opaque(record.data), change);
+        return command ? [{ record, command }] : [];
+      } catch (error) {
+        this.breakLayer(record, error);
+        return [];
+      }
+    });
+  }
+
+  private runPageCommand(
+    { record, command }: PageLayerCommand,
+    direction: 'apply' | 'revert',
+  ): void {
+    // A layer broken since then has no live data; its stored form stays as it is.
+    if (record.status !== 'ready') return;
+    try {
+      command[direction](record.data);
+    } catch (error) {
+      this.breakLayer(record, error);
+    }
+  }
+
+  /**
+   * Paints a page (or the infinite canvas) on `target` with the given camera, as the board shows
+   * it: visible layers with their opacity, without the colour of the board. Used by the
+   * thumbnails of the pages (D16).
+   */
+  async paint(
+    target: HTMLCanvasElement,
+    camera: CameraState,
+    pageId = this.document.currentPageId,
+  ): Promise<void> {
+    const context = target.getContext('2d');
+    if (!context) return;
+    const { width, height } = target;
+    const painted: { canvas: HTMLCanvasElement; opacity: number }[] = [];
+    for (const record of [...this.document.layers]) {
+      const plugin = this.pluginOf(record);
+      if (!record.visible || record.status !== 'ready' || !plugin?.paint) continue;
+      const canvas = target.ownerDocument.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const layer = canvas.getContext('2d');
+      if (!layer) continue;
+      try {
+        await plugin.paint({
+          data: opaque(record.live.of(pageId)),
+          page: this.document.pageInfo(pageId),
+          context: layer,
+          camera,
+          width,
+          height,
+          t: this.pluginTranslate(record.pluginId),
+        });
+        painted.push({ canvas, opacity: record.opacity });
+      } catch (error) {
+        this.breakLayer(record, error);
+      }
+    }
+    // Painted at once, so the previous picture stays until the new one is complete.
+    context.clearRect(0, 0, width, height);
+    for (const { canvas, opacity } of painted) {
+      context.globalAlpha = opacity;
+      context.drawImage(canvas, 0, 0);
+    }
+    context.globalAlpha = 1;
+  }
+
   /** Mounts the layer stack in `root`. */
   attach(root: HTMLElement): LayerHost {
     this.host?.destroy();
     this.host = new LayerHost(this, root);
+    this.resized();
     return this.host;
   }
 
@@ -380,6 +579,7 @@ export class Board {
   /** Context given to a plugin when one of its layers is mounted. */
   layerContext(record: LayerRecord, container: HTMLElement): LayerContext<unknown> {
     const handle = this.handle(record);
+    const { document } = this;
     return {
       id: record.id,
       get data() {
@@ -388,6 +588,9 @@ export class Board {
       execute: handle.execute,
       container,
       camera: this.camera,
+      get page() {
+        return document.pageInfo();
+      },
       t: this.pluginTranslate(record.pluginId),
     };
   }
@@ -422,15 +625,21 @@ export class Board {
     // WAR-03 K1: a locked layer is protected against every change made by its plugin.
     // WAR-02 K1: a hidden layer takes no input, also not from shortcuts and panels.
     if (record.locked || !record.visible) return;
+    const pageId = this.document.currentPageId;
     try {
       this.history.execute(
-        new LayerHistoryEntry(layerId, record, command as LayerCommand<unknown>),
+        new LayerHistoryEntry(layerId, record, command as LayerCommand<unknown>, pageId),
       );
     } catch (error) {
       this.breakLayer(record, error);
       return;
     }
     this.host?.render(layerId);
+    this.reportContent(record, pageId);
+  }
+
+  private reportContent(record: LayerRecord, pageId: string | undefined): void {
+    this.contentChanged.emit(record.live.isLessonWide ? undefined : pageId);
   }
 
   /** WAR-02: shows or hides a layer. A view setting, not recorded in the history (D12). */
@@ -492,6 +701,13 @@ export class Board {
     if (next instanceof LayerStructureEntry && next.removes(direction)) {
       this.finishToolOn(next.layerId);
     }
+    // A step made on another page, or a change of the pages: the tool finishes on this page first
+    // (as above) and the page of the change is shown, so the user sees what is undone.
+    if (next instanceof PageEntry || (next instanceof LayerHistoryEntry && this.elsewhere(next))) {
+      this.finishTool();
+      const step = this.peek(direction);
+      if (step?.pageId !== undefined && this.elsewhere(step)) this.document.showPage(step.pageId);
+    }
     // The entry about to be undone or redone is the one whose layer gets redrawn.
     const before = this.peek(direction);
     try {
@@ -501,8 +717,19 @@ export class Board {
       if (record) this.breakLayer(record, error);
       return false;
     }
-    if (before) this.host?.render(before.layerId);
+    if (before) {
+      this.host?.render(before.layerId);
+      const record = this.document.getLayer(before.layerId);
+      if (record) this.reportContent(record, before.pageId);
+    }
     return true;
+  }
+
+  /** The step belongs to a page of the lesson that is not shown now. */
+  private elsewhere(entry: LayerHistoryEntry): boolean {
+    const { currentPageId, pageIds } = this.document;
+    const { pageId } = entry;
+    return pageId !== undefined && pageId !== currentPageId && pageIds.includes(pageId);
   }
 
   /**
@@ -588,6 +815,17 @@ export class Board {
       this.redo();
       return true;
     }
+    // OBS-02 K1: PageUp and PageDown change the page; an infinite canvas has none.
+    if (this.pages.format !== undefined) {
+      if (matchesKeys(input, PAGE_KEYS.next)) {
+        this.pages.next();
+        return true;
+      }
+      if (matchesKeys(input, PAGE_KEYS.previous)) {
+        this.pages.previous();
+        return true;
+      }
+    }
     const shortcut = this.shortcuts.match(input);
     if (!shortcut) return false;
     try {
@@ -652,12 +890,33 @@ export class Board {
         pluginId: record.pluginId,
         pluginVersion: this.plugins.get(record.pluginId)?.manifest.version ?? null,
         schemaVersion: plugin.schemaVersion,
-        data: structuredClone(plugin.serialize(opaque(record.data))),
+        ...this.serializeData(record, plugin),
       };
     } catch (error) {
       this.breakLayer(record, error);
     }
     return record.stored;
+  }
+
+  /** Data of a layer in the lesson: of every page separately, or one for the whole lesson. */
+  private serializeData(
+    record: LayerRecord,
+    plugin: LayerPlugin<unknown>,
+  ): Pick<SerializedLayer, 'data' | 'pages'> {
+    const { live } = record;
+    const json = (pageId: string | undefined): JsonValue =>
+      structuredClone(plugin.serialize(opaque(live.of(pageId))));
+    if (this.document.pageFormat === undefined || live.isLessonWide) {
+      return { data: json(undefined) };
+    }
+    // Pages removed from the lesson too: undo can bring them back.
+    const pageIds = new Set([...live.keys, ...this.document.pageIds]);
+    return {
+      data: null,
+      pages: Object.fromEntries(
+        [...pageIds].flatMap((id) => (id === undefined ? [] : [[id, json(id)]])),
+      ),
+    };
   }
 
   /**
@@ -675,7 +934,7 @@ export class Board {
           ...record.stored,
           pluginVersion: this.plugins.get(record.pluginId)?.manifest.version ?? null,
           schemaVersion: plugin.schemaVersion,
-          data: structuredClone(plugin.serialize(opaque(record.data))),
+          ...this.serializeData(record, plugin),
         };
       } catch {
         // The previous stored form stays.
@@ -686,7 +945,7 @@ export class Board {
     );
     // The record may be outside the document (an undone addition or a removal that can be undone).
     this.document.setRecordStatus(record, 'broken');
-    record.data = undefined;
+    record.live.stop();
     if (notify) this.notices.add('notice.layerBroken', record.pluginId);
   }
 
@@ -716,6 +975,30 @@ export class Board {
     this.tools.removePlugin(pluginId);
     this.shortcuts.removePlugin(pluginId);
     this.panels.removePlugin(pluginId);
+    for (const off of [...(this.pluginListeners.get(pluginId) ?? [])]) off();
+  }
+
+  /** API 1.5.0: tells a plugin about every change of the lesson; its error breaks only the plugin. */
+  private subscribePlugin(pluginId: string, listener: () => void): () => void {
+    const notify = () => {
+      try {
+        listener();
+      } catch (error) {
+        this.breakPlugin(pluginId, error);
+      }
+    };
+    const sources = [
+      this.document.changed.subscribe(notify),
+      this.history.changed.subscribe(notify),
+    ];
+    const listeners = this.pluginListeners.get(pluginId) ?? new Set();
+    this.pluginListeners.set(pluginId, listeners);
+    const off = () => {
+      for (const stop of sources) stop();
+      listeners.delete(off);
+    };
+    listeners.add(off);
+    return off;
   }
 
   private activatePlugin(manifest: PluginManifest, plugin: LayerPlugin<unknown>): void {
@@ -747,6 +1030,12 @@ export class Board {
           return this.handle(record) as LayerHandle<TData>;
         },
         activeLayerId: () => this.document.activeLayerOf(pluginId)?.id,
+        page: () => this.document.pageInfo(),
+        subscribe: (listener) => this.subscribePlugin(pluginId, listener),
+      },
+      assets: {
+        add: (bytes, type) => this.assets.add(bytes, type),
+        url: (id) => this.assets.url(id),
       },
       registerTool: <TData>(tool: ToolDefinition<TData>) => {
         this.tools.register(pluginId, tool as ToolDefinition<unknown>);

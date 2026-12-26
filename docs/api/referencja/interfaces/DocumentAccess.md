@@ -64,3 +64,43 @@ All layers of the document, from the bottom to the top.
 #### Returns
 
 readonly [`LayerInfo`](LayerInfo.md)[]
+
+***
+
+### page()
+
+> **page**(): [`PageInfo`](PageInfo.md) \| `undefined`
+
+The page shown now; undefined when the lesson is an infinite canvas.
+
+#### Returns
+
+[`PageInfo`](PageInfo.md) \| `undefined`
+
+#### Since
+
+API 1.5.0
+
+***
+
+### subscribe()
+
+> **subscribe**(`listener`): () => `void`
+
+Calls `listener` after every change of the lesson: layer data, list and settings of the
+layers, the active layer, the pages and the page shown now. Meant for panels that show the
+state of a layer. Returns a function that removes the listener.
+
+#### Parameters
+
+##### listener
+
+() => `void`
+
+#### Returns
+
+() => `void`
+
+#### Since
+
+API 1.5.0

@@ -20,7 +20,12 @@
   "file": {
     "menu": "Plik",
     "menuHint": "Polecenia pliku lekcji",
-    "new": "Nowa",
+    "new": "Nowa (nieskończone płótno)",
+    "newPages": {
+      "16:9": "Nowa ze stronami 16:9",
+      "a4-landscape": "Nowa ze stronami A4 poziomo",
+      "a4-portrait": "Nowa ze stronami A4 pionowo"
+    },
     "open": "Otwórz…",
     "save": "Zapisz",
     "saveAs": "Zapisz jako…",
@@ -34,6 +39,26 @@
     "answerDiscard": "Nie zapisuj",
     "answerCancel": "Anuluj",
     "restoreConfirm": "Poprzednia sesja nie została prawidłowo zamknięta. Czy przywrócić autozapis lekcji „{file}” ({when})?"
+  },
+  "view": {
+    "resetZoom": "100 %",
+    "resetZoomHint": "Powiększenie 100 %",
+    "showAll": "Pokaż całość",
+    "showAllHint": "Pokaż całą stronę lub wszystko, co jest na tablicy"
+  },
+  "pages": {
+    "title": "Strony",
+    "position": "{current} / {total}",
+    "show": "Pokaż stronę {number}",
+    "previous": "Poprzednia strona",
+    "previousHint": "Poprzednia strona (PgUp)",
+    "next": "Następna strona",
+    "nextHint": "Następna strona (PgDn)",
+    "add": "Dodaj stronę",
+    "duplicate": "Duplikuj stronę",
+    "remove": "Usuń stronę",
+    "moveUp": "Przesuń stronę wyżej",
+    "moveDown": "Przesuń stronę niżej"
   },
   "tools": {
     "label": "Narzędzia",

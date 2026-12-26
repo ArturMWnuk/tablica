@@ -2,6 +2,7 @@
 // marked points and intervals (RYS-11, D15). They are elements of the layer: saved, undoable and
 // editable with the selection (RYS-14 K4).
 import type { Point } from '@tablica/plugin-api';
+import { isFar, paintAround } from './precision';
 import { isHexColor } from './stroke';
 
 export interface AxesElement {
@@ -471,6 +472,12 @@ export function paintMath(
   element: MathElement,
   decimal: string,
 ): void {
+  if (isFar(element.x, element.y)) {
+    paintAround(context, element.x, element.y, (dx, dy) =>
+      paintMath(context, { ...element, x: element.x - dx, y: element.y - dy }, decimal),
+    );
+    return;
+  }
   context.save();
   context.strokeStyle = element.color;
   context.fillStyle = element.color;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Board } from '../lib/core/board';
   import { toInputEvent } from '../lib/core/input-router';
+  import { PAGE_KEYS } from '../lib/core/pages';
   import { t } from '../lib/i18n/i18n.svelte';
   import { isControl, isTextField, leaveTextField, releasePointerFocus } from '../lib/ui/focus';
 
@@ -66,6 +67,10 @@
       panReady = board.input.panKeyHeld;
       return;
     }
+    // Lists and sliders use PageUp and PageDown themselves.
+    if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) {
+      if (event.key === PAGE_KEYS.next || event.key === PAGE_KEYS.previous) return;
+    }
     if (board.handleKey(event)) event.preventDefault();
   }
 
@@ -107,6 +112,8 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    /* The layers have a stacking order of their own; nothing outside the board gets under them. */
+    isolation: isolate;
     background: var(--color-board);
     touch-action: none;
     cursor: crosshair;

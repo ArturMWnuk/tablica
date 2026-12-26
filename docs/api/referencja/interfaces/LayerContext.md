@@ -42,6 +42,8 @@ inside (canvas, SVG, HTML elements).
 > `readonly` **data**: `Readonly`\<`TData`\>
 
 Current layer data. Read it freely; change it only through [LayerHandle.execute](LayerHandle.md#execute).
+In a lesson with pages it is the data of the page shown now, so another page gives another
+object: do not keep it (unless the plugin has [LayerPlugin.dataScope](LayerPlugin.md#datascope) `lesson`).
 
 #### Inherited from
 
@@ -58,6 +60,18 @@ Layer identifier, unique within the lesson.
 #### Inherited from
 
 [`LayerHandle`](LayerHandle.md).[`id`](LayerHandle.md#id)
+
+***
+
+### page
+
+> `readonly` **page**: [`PageInfo`](PageInfo.md) \| `undefined`
+
+The page shown now; undefined when the lesson is an infinite canvas.
+
+#### Since
+
+API 1.5.0
 
 ***
 

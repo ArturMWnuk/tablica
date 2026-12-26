@@ -58,7 +58,8 @@ API 1.3.0
 > `optional` **deactivate**(): `void`
 
 Called when the tool stops working on its layer: the user chose another tool, the eraser end
-of the pen took over for a moment, another layer of the plugin's type became active, a layer
+of the pen took over for a moment, another page is about to be shown, added, duplicated,
+moved or removed, another layer of the plugin's type became active, a layer
 of the plugin's type is about to be added, or the tool's layer is about to be removed (also by
 undoing its addition or redoing its removal), locked or hidden, another lesson is about to be
 opened, or a File command (New, Open, Save, Save as, closing the window) is about to run. The

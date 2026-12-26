@@ -2,6 +2,7 @@
 // a list of points: the ends of a line, two opposite corners of a rectangle or ellipse, or the
 // vertices of a polygon, so moving, scaling and editing work the same way for all of them.
 import type { Point } from '@tablica/plugin-api';
+import { isFar, paintAround } from './precision';
 import { isHexColor, normalizeWidth } from './stroke';
 
 export type ShapeKind = 'line' | 'arrow' | 'rect' | 'ellipse' | 'polygon';
@@ -167,6 +168,14 @@ export function isDrawable(kind: ShapeKind, points: readonly ShapePoint[]): bool
 
 /** Paints a shape; the context is in board coordinates. */
 export function paintShape(context: CanvasRenderingContext2D, shape: Shape): void {
+  const [[startX = 0, startY = 0] = []] = shape.points;
+  if (isFar(startX, startY)) {
+    paintAround(context, startX, startY, (dx, dy) => {
+      const points = shape.points.map(([x, y]): ShapePoint => [x - dx, y - dy]);
+      paintShape(context, { ...shape, points });
+    });
+    return;
+  }
   const outline = shapeOutline(shape);
   const [first] = outline;
   if (!first) return;

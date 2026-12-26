@@ -1,15 +1,93 @@
 {
   "id": "layer-background",
-  "version": "0.1.0",
-  "apiVersion": "1.0.0",
+  "version": "0.2.0",
+  "apiVersion": "1.5.0",
   "translations": {
     "pl": {
       "name": "Tło",
-      "description": "Tło tablicy: kolor, kratka, linie, papier milimetrowy, układ współrzędnych lub własny obraz."
+      "description": "Tło tablicy: kolor, kratka, linie, papier milimetrowy, układ współrzędnych lub własny obraz.",
+      "panel": "Tło",
+      "toggleHint": "Pokaż lub ukryj ustawienia tła",
+      "scope": {
+        "label": "Zakres tła",
+        "lesson": "Jak w całej lekcji",
+        "page": "Tylko ta strona"
+      },
+      "kind": {
+        "label": "Rodzaj tła",
+        "color": "Jednolite",
+        "grid": "Kratka",
+        "lines": "Linie",
+        "millimeter": "Papier milimetrowy",
+        "axes": "Układ współrzędnych",
+        "image": "Własny obraz"
+      },
+      "color": "Kolor tła",
+      "themeColor": "Domyślny",
+      "themeColorHint": "Kolor tablicy z motywu programu",
+      "lineColor": "Kolor linii",
+      "swatch": "Kolor {value}",
+      "customColor": "Dowolny kolor",
+      "hex": "Kod koloru (#rrggbb)",
+      "length": {
+        "gridMm": "Rozmiar oczka",
+        "linesMm": "Odstęp linii",
+        "unitMm": "Jednostka osi"
+      },
+      "mm": "mm",
+      "margin": "Margines",
+      "image": {
+        "choose": "Wybierz obraz…",
+        "error": "Nie udało się wczytać obrazu. Wybierz plik PNG, JPG lub SVG.",
+        "stretch": "Rozciągnij",
+        "fit": "Dopasuj",
+        "fill": "Wypełnij",
+        "tile": "Kafelki",
+        "center": "Środek"
+      }
     },
     "en": {
       "name": "Background",
-      "description": "Board background: colour, grid, lines, graph paper, coordinate system or your own image."
+      "description": "Board background: colour, grid, lines, graph paper, coordinate system or your own image.",
+      "panel": "Background",
+      "toggleHint": "Show or hide the background settings",
+      "scope": {
+        "label": "Scope of the background",
+        "lesson": "As in the whole lesson",
+        "page": "This page only"
+      },
+      "kind": {
+        "label": "Kind of background",
+        "color": "Plain",
+        "grid": "Grid",
+        "lines": "Lines",
+        "millimeter": "Graph paper",
+        "axes": "Coordinate system",
+        "image": "Own image"
+      },
+      "color": "Background colour",
+      "themeColor": "Default",
+      "themeColorHint": "Board colour from the program theme",
+      "lineColor": "Line colour",
+      "swatch": "Colour {value}",
+      "customColor": "Any colour",
+      "hex": "Colour code (#rrggbb)",
+      "length": {
+        "gridMm": "Square size",
+        "linesMm": "Line spacing",
+        "unitMm": "Axis unit"
+      },
+      "mm": "mm",
+      "margin": "Margin",
+      "image": {
+        "choose": "Choose an image…",
+        "error": "The image could not be read. Choose a PNG, JPG or SVG file.",
+        "stretch": "Stretch",
+        "fit": "Fit",
+        "fill": "Fill",
+        "tile": "Tile",
+        "center": "Centre"
+      }
     }
   }
 }

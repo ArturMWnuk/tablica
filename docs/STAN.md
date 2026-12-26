@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.7-poprawka UKOŃCZONY (weryfikacja: ZALICZONY); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.8 UKOŃCZONY (przed weryfikacją audytora); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -50,7 +50,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`) | 9f70a1c |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; RYS-10 K1 i RYS-11 K1: wartość wpisana w panelu przepada po kliknięciu tablicy) | 9111e09 |
 | 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`) | f29e892 |
-| 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
+| 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | UKOŃCZONY (P30; przed weryfikacją audytora) | (ten commit) |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
@@ -59,7 +59,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.8`, najlepiej w nowej sesji. Interpretacje z kroku 1.7 potwierdzone (P29).
+1. `/weryfikuj-etap 1 krok 1.8` w nowej sesji. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne H62–H70 (wpis dziennika z 2026-12-26).
 2. Właściciel: testy ręczne na Windows H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -73,11 +73,30 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - Autozapis a tekst w trakcie pisania (raport 1.6-poprawka-3, sekcja 6, pkt 4; DAN-02): autozapis nie przerywa pisania i pomija wpisywany tekst, więc po awarii taki tekst przepada. Zostawić czy zmienić?
 - H26 (raport 1.6-poprawka-3; RYS-13): Ctrl+S w trakcie pisania zapisuje tekst i zamyka pole, więc dalsze litery się nie pojawiają. Czy tak ma być?
 - H27 (raport 1.6-poprawka-3; RYS-14): Ctrl+S kończy zaznaczenie, więc Delete nie usuwa potem zaznaczonej wcześniej kreski. Czy tak ma być?
+- Interpretacje kroku 1.8 do potwierdzenia (dokumentacja i plan tego nie rozstrzygają): (1) strona 16:9 ma 1280 × 720 px przy 100 % (około 33,9 × 19 cm), A4 wymiary według D14; (2) tryb lekcji wybiera się pozycjami menu Plik „Nowa…”, a program startuje i Ctrl+N tworzy nieskończone płótno; (3) nowa lekcja ze stronami pokazuje całą stronę, dopóki użytkownik nie przesunie widoku; (4) wzór i obraz tła rysują się tylko na stronie; (5) początek osi tła leży w środku strony, a na płótnie w środku widoku z chwili wyboru; „jednostka podziałki” to długość 1 na osi w mm (domyślnie 10); (6) odstęp linii domyślnie 8 mm, margines 20 mm od lewej w kolorze linii; (7) domyślny kolor tła zależy od motywu; (8) kolor z próbnika zapisuje się po jego zamknięciu, jako jeden krok cofania; (9) kolejność stron zmienia się przyciskami; ostatniej strony nie da się usunąć; PgDn na ostatniej stronie nic nie robi; (10) cofnięcie zmiany z innej strony pokazuje tę stronę; (11) „Pokaż całość” nie powiększa ponad 100 %, a w trybie stron pokazuje całą stronę; (12) przy małym powiększeniu linie wzorów są przerzedzane. Zostawić?
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Krok 1.8 — obszar tablicy i tła
+- Polecenie właściciela (`/realizuj-krok 1.8`). Trzy niejasności rozstrzygnięte przed kodowaniem i zapisane w planie jako P30: obraz tła na płótnie przyklejony do tablicy, przyciemnione otoczenie strony, usuwanie strony mimo zablokowanej warstwy.
+- Rdzeń: strony w dokumencie (`app/src/lib/core/pages.ts`, `document.ts`), dane każdej warstwy osobno dla każdej strony, operacje na stronach we wspólnej historii, osadzone pliki (`assets.ts`), dopasowanie widoku (`viewport.ts`), miniatury (`thumbnails.ts`, odświeżane po 300 ms i nigdy w trakcie pracy narzędzia). Rdzeń nadal nie zna konkretnych warstw (WAR-12).
+- Interfejs: panel stron po lewej, tylko w trybie stron, więc prawa kolumna nie jest dłuższa; przyciski „100 %” i „Pokaż całość” w rogu tablicy; ustawienia tła zwinięte domyślnie do jednego przycisku.
+- Wtyczka tła 0.2.0 (format danych 2), wtyczka rysunkowa 0.5.0 (format danych bez zmian; malowanie wokół lokalnego punktu, bo bardzo daleko od początku tablicy kreski traciły kształt). API wtyczek 1.5.0, zgodne wstecz. Schemat lekcji 2 z migracją z 1. Bez nowych zależności i bez nowego ADR.
+- Kontrole: lint i prettier, typy (406 plików, 0 błędów), Vitest 523/523, licencje npm 235 i Rust, build web, Playwright 176/176 w jednym przebiegu (Chromium i WebKit po 88), cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela), kroku nie sprawdzono w zbudowanej aplikacji Tauri. CI po wypchnięciu.
+- Problemy: (1) WebKit nie pozwala odczytać płótna, na którym powtórzono obraz SVG (`createPattern`, tryb kafelków), co zablokowałoby późniejszy eksport; kafelek SVG powstaje więc na pomocniczym płótnie. Wykryte w e2e. (2) Przyciemnienie wokół strony zasłaniało przyciski widoku; tablica ma teraz własny kontekst nakładania.
+- Zmienione oczekiwania istniejących testów, wyłącznie numery wersji: API 1.5.0, schemat lekcji 2, wtyczka rysunkowa 0.5.0.
+- Testy ręczne (Windows, `pnpm tauri dev`):
+  - H62 (OBS-01): przesuń widok daleko od rysunku, „Pokaż całość” wraca do niego, „100 %” przywraca powiększenie.
+  - H63 (OBS-02): Plik → Nowa ze stronami 16:9, A4 poziomo i pionowo; otoczenie strony jest przyciemnione i czytelne w obu motywach.
+  - H64 (OBS-02): dodaj, zduplikuj, przestaw i usuń strony, cofnij każdą operację; PgUp i PgDn zmieniają stronę; miniatury odpowiadają treści.
+  - H65 (OBS-02): pisanie rysikiem na lekcji z około 10 stronami jest tak samo płynne jak na płótnie.
+  - H66 (TLO-01): kolor tła z palety, próbnika i kodu; „Tylko ta strona” zmienia jedną stronę, „Jak w całej lekcji” przywraca wspólne tło.
+  - H67 (TLO-04–TLO-07): wygląd kratki, linii z marginesem, papieru milimetrowego i osi przy 10 %, 100 % i 1000 %; zmiana odstępu i koloru linii.
+  - H68 (TLO-08): własne zdjęcie JPG, grafika PNG i SVG w każdym z pięciu trybów, na płótnie i na stronie.
+  - H69 (DAN-01, TLO-08): zapisz lekcję ze stronami i obrazem, przenieś lub usuń plik obrazu, zamknij program i otwórz lekcję.
+  - H70 (DAN-01): lekcja zapisana przed krokiem 1.8 otwiera się bez zmian jako nieskończone płótno.
 ### 2026-12-26: Decyzja P29 (interpretacje kroku 1.7)
 - Decyzja właściciela („Zatwierdzam”): interpretacje z kroku 1.7, także cztery dopisane przez audytora, zostają bez zmian. Zapisane w planie jako P29 i usunięte z otwartych pytań. Kod i MACIERZ bez zmian.
 ### 2026-12-26: Weryfikacja kroku 1.7-poprawka

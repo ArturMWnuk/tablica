@@ -14,6 +14,8 @@ Guide: `docs/api/jak-napisac-warstwe.md`.
 
 ## Interfaces
 
+- [AssetAccess](interfaces/AssetAccess.md)
+- [Bounds](interfaces/Bounds.md)
 - [CameraState](interfaces/CameraState.md)
 - [CameraView](interfaces/CameraView.md)
 - [DocumentAccess](interfaces/DocumentAccess.md)
@@ -24,6 +26,10 @@ Guide: `docs/api/jak-napisac-warstwe.md`.
 - [LayerPlugin](interfaces/LayerPlugin.md)
 - [LayerView](interfaces/LayerView.md)
 - [Messages](interfaces/Messages.md)
+- [PageDuplicated](interfaces/PageDuplicated.md)
+- [PageInfo](interfaces/PageInfo.md)
+- [PageRemoved](interfaces/PageRemoved.md)
+- [PaintRequest](interfaces/PaintRequest.md)
 - [PanelDefinition](interfaces/PanelDefinition.md)
 - [PluginContext](interfaces/PluginContext.md)
 - [PluginManifest](interfaces/PluginManifest.md)
@@ -42,6 +48,7 @@ Guide: `docs/api/jak-napisac-warstwe.md`.
 - [LayerStatus](type-aliases/LayerStatus.md)
 - [Locale](type-aliases/Locale.md)
 - [ManifestProblem](type-aliases/ManifestProblem.md)
+- [PageChange](type-aliases/PageChange.md)
 - [PointerKind](type-aliases/PointerKind.md)
 - [Translate](type-aliases/Translate.md)
 - [TranslationParams](type-aliases/TranslationParams.md)

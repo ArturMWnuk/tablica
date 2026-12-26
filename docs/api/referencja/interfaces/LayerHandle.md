@@ -25,6 +25,8 @@ Access to one layer owned by the plugin.
 > `readonly` **data**: `Readonly`\<`TData`\>
 
 Current layer data. Read it freely; change it only through [LayerHandle.execute](#execute).
+In a lesson with pages it is the data of the page shown now, so another page gives another
+object: do not keep it (unless the plugin has [LayerPlugin.dataScope](LayerPlugin.md#datascope) `lesson`).
 
 ***
 

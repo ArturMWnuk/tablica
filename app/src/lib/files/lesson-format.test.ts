@@ -1,7 +1,7 @@
 // The `.tablica` file format (DAN-01 K1–K3, ADR-009).
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import type { SerializedDocument } from '../core/document';
+import { DOCUMENT_SCHEMA_VERSION, type SerializedDocument } from '../core/document';
 import {
   decodeLesson,
   encodeLesson,
@@ -11,7 +11,7 @@ import {
 } from './lesson-format';
 
 const lesson: SerializedDocument = {
-  schemaVersion: 1,
+  schemaVersion: DOCUMENT_SCHEMA_VERSION,
   view: { x: -120.5, y: 40, zoom: 1.75 },
   layers: [
     {
@@ -188,6 +188,14 @@ describe('DAN-01: damaged files and newer versions', () => {
       },
     });
     expect(failure(() => decodeLesson(newerSchema)).kind).toBe('newer');
+  });
+
+  it('DAN-01: a lesson of schema 1 (before the pages) opens as an infinite canvas', () => {
+    const base = validEntries();
+    const document = { ...(base['document.json'] as object), schemaVersion: 1 };
+    const read = decodeLesson(archive({ ...base, 'document.json': document }));
+    expect(read.document).toEqual(lesson);
+    expect(read.document.pages).toBeUndefined();
   });
 
   it('DAN-01: older schemas are migrated step by step on reading', () => {

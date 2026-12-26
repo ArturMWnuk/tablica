@@ -10,6 +10,18 @@ What the plugin gets once, when it is activated.
 
 ## Properties
 
+### assets
+
+> `readonly` **assets**: [`AssetAccess`](AssetAccess.md)
+
+Files embedded in the lesson.
+
+#### Since
+
+API 1.5.0
+
+***
+
 ### document
 
 > `readonly` **document**: [`DocumentAccess`](DocumentAccess.md)

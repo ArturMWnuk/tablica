@@ -1,9 +1,35 @@
 // Lesson document model (WAR-01): an ordered list of layers, from the bottom to the top.
 // The core keeps layer data opaque; only the owning plugin understands it (WAR-06, WAR-12).
-import type { JsonValue, LayerInfo, LayerStatus } from '@tablica/plugin-api';
+import type { JsonValue, LayerInfo, LayerStatus, PageInfo } from '@tablica/plugin-api';
 import { Emitter } from './emitter';
 
-export const DOCUMENT_SCHEMA_VERSION = 1;
+/** Version 2 (step 1.8) adds the pages; without them the lesson is an infinite canvas. */
+export const DOCUMENT_SCHEMA_VERSION = 2;
+
+/** P7: formats of the pages of a lesson. */
+export const PAGE_FORMATS = ['16:9', 'a4-landscape', 'a4-portrait'] as const;
+export type PageFormat = (typeof PAGE_FORMATS)[number];
+
+/** D14: 1 cm of paper is 37.8 px at 100 %. */
+const PX_PER_CM = 37.8;
+const A4_LONG = 29.7 * PX_PER_CM;
+const A4_SHORT = 21 * PX_PER_CM;
+
+/** Size of a page in board coordinates (P7). */
+export const PAGE_SIZES: Readonly<Record<PageFormat, { width: number; height: number }>> = {
+  '16:9': { width: 1280, height: 720 },
+  'a4-landscape': { width: A4_LONG, height: A4_SHORT },
+  'a4-portrait': { width: A4_SHORT, height: A4_LONG },
+};
+
+/** Pages of a lesson (OBS-02); their content is in the layers. */
+export interface SerializedPages {
+  format: PageFormat;
+  /** At least one page, in the order of the lesson. */
+  items: { id: string }[];
+  /** Page shown when the lesson was saved; the first one when omitted. */
+  current?: string;
+}
 
 /** A layer as stored in the lesson. `data: null` means a new, empty layer. */
 export interface SerializedLayer {
@@ -12,6 +38,11 @@ export interface SerializedLayer {
   pluginVersion: string | null;
   schemaVersion: number | null;
   data: JsonValue | null;
+  /**
+   * Data of each page, for a layer with separate data on every page (then `data` is null).
+   * A page that is missing or null is empty.
+   */
+  pages?: Record<string, JsonValue | null>;
   /**
    * Number shown with the layer name ("Rysunek 2"), given once when the layer is added and kept
    * for its whole life (P20): 0 or omitted for the first layer of its type, which keeps the bare
@@ -61,6 +92,8 @@ export interface SerializedView {
 export interface SerializedDocument {
   schemaVersion: number;
   layers: SerializedLayer[];
+  /** Pages (OBS-02); an infinite canvas (OBS-01) when omitted. */
+  pages?: SerializedPages;
   /** Camera when the lesson was saved; the default view when omitted. */
   view?: SerializedView;
 }
@@ -72,13 +105,66 @@ export interface LayerRecord extends LayerInfo, LayerSettings {
    * the ones added later. It never changes, so moving a layer in the stack does not rename it.
    */
   number: number;
-  /** Live data, owned by the plugin; `undefined` until the layer is ready. */
-  data: unknown;
+  /**
+   * Live data of the page shown now (or of the whole lesson), owned by the plugin; `undefined`
+   * until the layer is ready.
+   */
+  readonly data: unknown;
+  /** Live data of all pages. */
+  readonly live: LiveData;
   /**
    * Last known serialized form. Written back unchanged when the plugin is missing or broken,
    * so the layer data is never lost (WAR-06 K3, ADR-009).
    */
   stored: SerializedLayer;
+}
+
+/**
+ * Live data of a layer: one set for the whole lesson or a separate one for every page (API 1.5.0,
+ * `LayerPlugin.dataScope`). Data of a removed page stay here, because undo can bring it back.
+ */
+export class LiveData {
+  private items = new Map<string | undefined, unknown>();
+  private create: (() => unknown) | undefined;
+  private lessonWide = false;
+
+  /** Starts keeping data; `create` makes the data of a new, empty page. */
+  start(create: () => unknown, lessonWide: boolean): void {
+    this.items.clear();
+    this.create = create;
+    this.lessonWide = lessonWide;
+  }
+
+  /** Forgets everything (a broken layer has no live data). */
+  stop(): void {
+    this.items.clear();
+    this.create = undefined;
+  }
+
+  private key(pageId: string | undefined): string | undefined {
+    return this.lessonWide ? undefined : pageId;
+  }
+
+  /** Data of a page (`undefined`: of an infinite canvas); undefined while the layer is not ready. */
+  of(pageId: string | undefined): unknown {
+    const key = this.key(pageId);
+    if (!this.items.has(key) && this.create) this.items.set(key, this.create());
+    return this.items.get(key);
+  }
+
+  set(pageId: string | undefined, data: unknown): void {
+    this.items.set(this.key(pageId), data);
+  }
+
+  /** Pages with data of their own; `undefined` stands for data of the whole lesson. */
+  get keys(): readonly (string | undefined)[] {
+    return [...this.items.keys()];
+  }
+
+  /** The layer has one set of data for all pages. */
+  get isLessonWide(): boolean {
+    return this.lessonWide;
+  }
 }
 
 function newLayerId(): string {
@@ -96,10 +182,16 @@ export class BoardDocument {
   private highestNumber = new Map<string, number>();
   /** Types whose first layer (the one with the bare name, number 0) has already been given out. */
   private bareTaken = new Set<string>();
+  private format: PageFormat | undefined;
+  private pages: string[] = [];
+  private currentPage: string | undefined;
   readonly changed = new Emitter();
+  /** Another page is shown now. */
+  readonly pageShown = new Emitter();
 
   constructor(serialized?: SerializedDocument) {
     if (serialized) {
+      this.setPages(serialized.pages);
       for (const layer of serialized.layers) this.insert({ ...layer });
     }
   }
@@ -116,8 +208,67 @@ export class BoardDocument {
     this.activeId = undefined;
     this.highestNumber.clear();
     this.bareTaken.clear();
+    this.setPages(serialized.pages);
     for (const layer of serialized.layers) this.records.push(this.recordOf({ ...layer }));
     this.changed.emit();
+  }
+
+  private setPages(pages: SerializedPages | undefined): void {
+    this.format = pages?.format;
+    this.pages = pages?.items.map(({ id }) => id) ?? [];
+    this.currentPage = this.pages.find((id) => id === pages?.current) ?? this.pages[0];
+  }
+
+  /** Format of the pages (P7); undefined for an infinite canvas. It never changes (P6). */
+  get pageFormat(): PageFormat | undefined {
+    return this.format;
+  }
+
+  get pageIds(): readonly string[] {
+    return this.pages;
+  }
+
+  get currentPageId(): string | undefined {
+    return this.currentPage;
+  }
+
+  /** The page with its size; undefined for an infinite canvas or an unknown page. */
+  pageInfo(id = this.currentPage): PageInfo | undefined {
+    if (!this.format || id === undefined || !this.pages.includes(id)) return undefined;
+    return { id, ...PAGE_SIZES[this.format] };
+  }
+
+  insertPage(id: string, index: number): void {
+    if (this.pages.includes(id)) throw new Error(`Duplicate page id ${id}`);
+    this.pages.splice(index, 0, id);
+    this.changed.emit();
+  }
+
+  /** Takes a page out; when it was shown, the page now at its place (or the last one) is shown. */
+  takePage(id: string): void {
+    const index = this.pages.indexOf(id);
+    if (index < 0 || this.pages.length < 2) throw new Error(`Page ${id} cannot be removed`);
+    this.pages.splice(index, 1);
+    const shown = this.currentPage === id;
+    if (shown) this.currentPage = this.pages[Math.min(index, this.pages.length - 1)];
+    this.changed.emit();
+    if (shown) this.pageShown.emit();
+  }
+
+  movePage(id: string, index: number): void {
+    const from = this.pages.indexOf(id);
+    if (from < 0) throw new Error(`Unknown page ${id}`);
+    this.pages.splice(from, 1);
+    this.pages.splice(index, 0, id);
+    this.changed.emit();
+  }
+
+  showPage(id: string): void {
+    if (!this.pages.includes(id)) throw new Error(`Unknown page ${id}`);
+    if (this.currentPage === id) return;
+    this.currentPage = id;
+    this.changed.emit();
+    this.pageShown.emit();
   }
 
   /** Layers from the bottom to the top. */
@@ -182,6 +333,8 @@ export class BoardDocument {
   }
 
   private recordOf(stored: SerializedLayer): LayerRecord {
+    const live = new LiveData();
+    const shown = () => this.currentPage;
     return {
       id: stored.id,
       pluginId: stored.pluginId,
@@ -194,7 +347,10 @@ export class BoardDocument {
         typeof stored.opacity === 'number'
           ? normalizeOpacity(stored.opacity)
           : DEFAULT_LAYER_SETTINGS.opacity,
-      data: undefined,
+      get data() {
+        return live.of(shown());
+      },
+      live,
       stored,
     };
   }
@@ -334,13 +490,36 @@ export class BoardDocument {
   serialize(serializeLayer: (record: LayerRecord) => SerializedLayer): SerializedDocument {
     return {
       schemaVersion: DOCUMENT_SCHEMA_VERSION,
-      layers: this.records.map((record) => ({
-        ...serializeLayer(record),
-        number: record.number,
-        visible: record.visible,
-        locked: record.locked,
-        opacity: record.opacity,
-      })),
+      ...(this.format && this.currentPage !== undefined
+        ? {
+            pages: {
+              format: this.format,
+              items: this.pages.map((id) => ({ id })),
+              current: this.currentPage,
+            },
+          }
+        : {}),
+      layers: this.records.map((record) => {
+        const { pages, ...layer } = serializeLayer(record);
+        return {
+          ...layer,
+          // Pages removed from the lesson are left out; the record keeps them for undo.
+          ...(pages
+            ? {
+                pages: Object.fromEntries(
+                  this.pages.map((id) => [
+                    id,
+                    Object.hasOwn(pages, id) ? (pages[id] ?? null) : null,
+                  ]),
+                ),
+              }
+            : {}),
+          number: record.number,
+          visible: record.visible,
+          locked: record.locked,
+          opacity: record.opacity,
+        };
+      }),
     };
   }
 }

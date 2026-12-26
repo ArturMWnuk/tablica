@@ -9,10 +9,11 @@ import {
   type ToolPointerEvent,
 } from '@tablica/plugin-api';
 import { EraserTool, LaserTool } from './editing';
+import { elementBounds, unionRect } from './geometry';
 import { InstrumentTool } from './instrument-tool';
 import { type MathElement, type MathKind, readMath } from './math';
 import { MathTool } from './math-tool';
-import type { DrawingData } from './model';
+import { type DrawingData, elementsOf } from './model';
 import { mountEraserPanel, mountSelectionPanel, mountStylePanel, mountTextPanel } from './panel';
 import { mountAxesPanel, mountNumberLinePanel } from './panel-math';
 import { mountInstrumentPanel, mountShapePanel } from './panel-shapes';
@@ -24,7 +25,7 @@ import { readStroke, type Stroke, type StrokeTool } from './stroke';
 import { readText, type TextElement } from './text';
 import { TextTool } from './text-tool';
 import { StrokeTools } from './tools';
-import { DrawingView } from './view';
+import { DrawingView, paintContent } from './view';
 
 export type { DrawingContent, DrawingData } from './model';
 export type { AxesElement, MathElement, NumberLineElement, NumberLineMark } from './math';
@@ -239,6 +240,16 @@ export default defineLayerPlugin<DrawingData>({
       titleKey: 'selection.title',
       mount: (element) => mountSelectionPanel(element, () => selection.deleteSelected(), context.t),
     });
+  },
+
+  // OBS-01 K2: "show all" fits every element in the window.
+  bounds: (data) => unionRect(elementsOf(data).map(elementBounds)),
+
+  // D16: thumbnails of the pages.
+  paint({ data, context, camera, t }) {
+    context.translate(camera.x, camera.y);
+    context.scale(camera.zoom, camera.zoom);
+    paintContent(context, data, t('math.decimal'));
   },
 
   mountLayer(layer) {

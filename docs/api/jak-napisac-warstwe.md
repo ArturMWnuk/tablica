@@ -83,7 +83,7 @@ Lekcja może mieć dowolną liczbę warstw jednego typu. Wtyczka nie może trzym
 - `deserialize(json, schemaVersion)` odtwarza dane. `schemaVersion` to wersja formatu, w której dane zapisano.
 - `schemaVersion` wtyczki to bieżąca wersja formatu. Gdy zmieniasz format, zwiększ ją i obsłuż starsze wersje w `deserialize` (migracja). Przykład: wtyczka testowa (`packages/test-fixture-layer`) w wersji 2 czyta też format z wersji 1.
 - Dane zapisane w **nowszej** wersji formatu, niż zna wtyczka (lekcja z nowszej wersji wtyczki), nie trafiają do `deserialize`: program oznacza warstwę jako uszkodzoną, informuje użytkownika i zapisuje jej dane bez zmian, żeby nie zgubić tego, czego starsza wtyczka nie rozumie.
-- W pliku lekcji `.tablica` (archiwum ZIP) dane każdej warstwy leżą we własnym wpisie `layers/<id>.json`. Wtyczka nie czyta ani nie zapisuje pliku sama: dostaje i oddaje wyłącznie swoje dane JSON.
+- W pliku lekcji `.tablica` (archiwum ZIP) dane każdej warstwy leżą we własnym wpisie `layers/<id>.json`, a w lekcji ze stronami we wpisach `layers/<id>/<strona>.json`. Wtyczka nie czyta ani nie zapisuje pliku sama: dostaje i oddaje wyłącznie swoje dane JSON.
 
 ## 4. Kontener i kamera
 Każda warstwa dostaje własny kontener (`layer.container`), który pokrywa całą tablicę. Wtyczka sama wybiera technikę: canvas, SVG albo elementy HTML. Kolejność kontenerów odpowiada kolejności warstw w lekcji.
@@ -203,5 +203,17 @@ Program przechwytuje wyjątki z kodu wtyczki:
 - Polecenia testuj bez programu: wywołaj `apply` i `revert` na danych i porównaj wynik.
 - Wzorcowa wtyczka testowa programu: `packages/test-fixture-layer`. Napisano ją wyłącznie według tego przewodnika i referencji; testy integracyjne programu (`app/src/composition/layers.test.ts`) sprawdzają na niej całe API.
 
-## 11. Co dojdzie w kolejnych wersjach pobocznych
-API 1.0 obejmuje rejestrację warstwy, kontener i kamerę, narzędzia, skróty, panele, tłumaczenia, polecenia cofania oraz zapis z wersją formatu i migracjami. API 1.1 dodało do zdarzeń narzędzi nachylenie rysika i przewidywane pozycje, API 1.2 stan klawisza Shift i metodę `deactivate()` narzędzia, API 1.3 pole `readOnly` narzędzia, a API 1.4 metodę `onGesture` narzędzia. Kolejne kroki etapu 1 dodadzą zgodnie z planem, jako zmiany zgodne wstecz: dostęp do zasobów lekcji (osadzone pliki), rysowanie do eksportu PDF/PNG oraz instalację wtyczek z pliku i z katalogu.
+## 11. Strony, osadzone pliki i podgląd (od API 1.5)
+Lekcja jest nieskończonym płótnem albo ma strony jednakowego rozmiaru. Bieżącą stronę podaje `layer.page` i `context.document.page()` (`undefined` na płótnie); strona zajmuje na tablicy obszar od (0, 0) do (`width`, `height`).
+
+- **Dane na stronach.** Domyślnie (`dataScope: 'page'`) każda strona ma własny zestaw danych warstwy. Program sam go tworzy (`createData`), kopiuje, usuwa i podstawia w `layer.data`, a po zmianie strony wywołuje `render()`. Wtyczka nie musi nic robić.
+- **Jeden zestaw danych na lekcję.** Z `dataScope: 'lesson'` warstwa ma wspólne dane dla wszystkich stron, np. tło. Różnice między stronami trzymaj pod identyfikatorami stron, a w `pageCommand(data, change)` zwróć polecenie, które kopiuje lub usuwa ustawienia razem ze stroną. Program wykonuje je w tym samym kroku cofania.
+- **Osadzone pliki.** `context.assets.add(bytes, type)` osadza plik w lekcji i zwraca jego identyfikator. Zapisz identyfikator w danych warstwy: plik należy do lekcji, dopóki dane którejś warstwy go zawierają. `context.assets.url(id)` daje adres do atrybutu `src`, ważny do otwarcia innej lekcji; nie zapisuj go w danych.
+- **Panele.** `context.document.subscribe(listener)` powiadamia o każdej zmianie lekcji, warstw i strony. W funkcji zwracanej przez `mount` wywołaj zwróconą funkcję, żeby zakończyć powiadomienia.
+- **„Pokaż całość”.** Opcjonalna metoda `bounds(data)` zwraca prostokąt obejmujący zawartość warstwy albo `undefined`, gdy nic nie ma krawędzi.
+- **Miniatury.** Opcjonalna metoda `paint({ data, page, context, camera, width, height })` rysuje zawartość warstwy na przekazanym płótnie, bez zaznaczenia i innych elementów chwilowych. Bez niej warstwy brakuje na miniaturach stron.
+
+Przykład wszystkich tych części: wtyczka tła (`packages/layer-background`).
+
+## 12. Co dojdzie w kolejnych wersjach pobocznych
+API 1.0 obejmuje rejestrację warstwy, kontener i kamerę, narzędzia, skróty, panele, tłumaczenia, polecenia cofania oraz zapis z wersją formatu i migracjami. API 1.1 dodało do zdarzeń narzędzi nachylenie rysika i przewidywane pozycje, API 1.2 stan klawisza Shift i metodę `deactivate()` narzędzia, API 1.3 pole `readOnly` narzędzia, API 1.4 metodę `onGesture` narzędzia, a API 1.5 strony, osadzone pliki i rysowanie podglądu. Kolejne kroki etapu 1 dodadzą zgodnie z planem, jako zmiany zgodne wstecz: eksport PDF/PNG oraz instalację wtyczek z pliku i z katalogu.

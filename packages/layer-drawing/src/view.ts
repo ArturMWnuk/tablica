@@ -11,6 +11,7 @@ import type { Rect } from './geometry';
 import { LASER_COLOR, LASER_WIDTH_PX, laserAlpha, LaserTrail } from './laser';
 import { paintMath } from './math';
 import type { DrawingContent, DrawingData } from './model';
+import { isFar, paintAround } from './precision';
 import { paintShape } from './shapes';
 import { HIGHLIGHTER_OPACITY, type Stroke, type StrokePoint, strokeOutline } from './stroke';
 import { fontOf, LINE_HEIGHT, linesOf, type TextElement } from './text';
@@ -39,6 +40,12 @@ const SELECTION_COLOR = '#1e88e5';
 
 /** Paints a text element (RYS-13); the context is in board coordinates. */
 export function paintText(context: Context2D, text: TextElement): void {
+  if (isFar(text.x, text.y)) {
+    paintAround(context, text.x, text.y, (dx, dy) =>
+      paintText(context, { ...text, x: text.x - dx, y: text.y - dy }),
+    );
+    return;
+  }
   context.save();
   context.fillStyle = text.color;
   context.font = fontOf(text);
@@ -63,6 +70,23 @@ function outlineOf(stroke: Stroke): number[][] {
 
 type Context2D = CanvasRenderingContext2D;
 
+/** Paints finished elements in their order; the context is in board coordinates. */
+export function paintContent(
+  context: Context2D,
+  content: DrawingContent,
+  decimal: string,
+  hidden: ReadonlySet<string> = new Set(),
+): void {
+  for (const object of content.objects) {
+    if (!hidden.has(object.id)) paintMath(context, object, decimal);
+  }
+  for (const shape of content.shapes) if (!hidden.has(shape.id)) paintShape(context, shape);
+  for (const stroke of content.strokes) {
+    if (!hidden.has(stroke.id)) paintStroke(context, stroke, outlineOf(stroke));
+  }
+  for (const text of content.texts) if (!hidden.has(text.id)) paintText(context, text);
+}
+
 /**
  * Paints something that is being created (a shape, an arc); the context is in board coordinates,
  * `zoom` is the current zoom.
@@ -82,6 +106,14 @@ export function paintStroke(
   opaque = false,
 ): void {
   if (outline.length === 0) return;
+  const [[startX = 0, startY = 0] = []] = outline;
+  if (isFar(startX, startY)) {
+    paintAround(context, startX, startY, (dx, dy) => {
+      const near = outline.map(([x = 0, y = 0]) => [x - dx, y - dy]);
+      paintStroke(context, stroke, near, opaque);
+    });
+    return;
+  }
   context.save();
   if (stroke.tool === 'highlighter' && !opaque) {
     context.globalAlpha = HIGHLIGHTER_OPACITY;
@@ -234,18 +266,7 @@ export class DrawingView {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, this.canvas.width, this.canvas.height);
       this.applyCamera(context, this.layer.camera.state);
-      const content = this.content;
-      const decimal = this.layer.t('math.decimal');
-      for (const object of content.objects) {
-        if (!this.hidden.has(object.id)) paintMath(context, object, decimal);
-      }
-      for (const shape of content.shapes) {
-        if (!this.hidden.has(shape.id)) paintShape(context, shape);
-      }
-      for (const stroke of content.strokes) {
-        if (!this.hidden.has(stroke.id)) paintStroke(context, stroke, outlineOf(stroke));
-      }
-      for (const text of content.texts) if (!this.hidden.has(text.id)) paintText(context, text);
+      paintContent(context, this.content, this.layer.t('math.decimal'), this.hidden);
     }
     if (this.draft) this.paintDraft();
     this.paintOverlay();

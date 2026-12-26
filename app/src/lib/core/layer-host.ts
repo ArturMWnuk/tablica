@@ -15,6 +15,8 @@ export class LayerHost {
   private unsubscribe: Array<() => void>;
   private syncing = false;
   private syncAgain = false;
+  /** Darkens everything around the page (OBS-02, P30); only in a lesson with pages. */
+  private outside: HTMLElement | undefined;
 
   constructor(
     private readonly board: Board,
@@ -24,9 +26,13 @@ export class LayerHost {
     this.unsubscribe = [
       board.document.changed.subscribe(() => this.sync()),
       board.camera.changed.subscribe(() => this.renderAll()),
+      board.document.pageShown.subscribe(() => this.renderAll()),
     ];
     if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(() => this.renderAll());
+      const observer = new ResizeObserver(() => {
+        this.board.resized();
+        this.renderAll();
+      });
       observer.observe(root);
       this.unsubscribe.push(() => observer.disconnect());
     }
@@ -78,6 +84,55 @@ export class LayerHost {
       else if (shown) this.render(record.id);
       if (record.status !== 'ready' && slot.view) this.unmount(slot);
     });
+    this.syncOutside(layers.length);
+  }
+
+  /** Size of the board in pixels. */
+  get size(): { width: number; height: number } {
+    return { width: this.root.clientWidth, height: this.root.clientHeight };
+  }
+
+  /** The cover around the page lies above all layers and takes no input. */
+  private syncOutside(layerCount: number): void {
+    if (!this.board.document.pageInfo()) {
+      this.outside?.remove();
+      this.outside = undefined;
+      return;
+    }
+    if (!this.outside) {
+      this.outside = document.createElement('div');
+      this.outside.className = 'page-outside';
+      Object.assign(this.outside.style, {
+        position: 'absolute',
+        inset: '0',
+        pointerEvents: 'none',
+        background: 'var(--color-outside)',
+        opacity: '0.85',
+      });
+    }
+    if (this.root.lastElementChild !== this.outside) this.root.append(this.outside);
+    this.outside.style.zIndex = String(layerCount);
+    this.placeOutside();
+  }
+
+  /** Cuts the page out of the cover. */
+  private placeOutside(): void {
+    const page = this.board.document.pageInfo();
+    if (!this.outside || !page) return;
+    const { x: left, y: top, zoom } = this.board.camera.state;
+    const right = left + page.width * zoom;
+    const bottom = top + page.height * zoom;
+    const hole = (
+      [
+        [left, top],
+        [right, top],
+        [right, bottom],
+        [left, bottom],
+        [left, top],
+      ] as const
+    ).map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`);
+    const around = '0 0, 100% 0, 100% 100%, 0 100%, 0 0';
+    this.outside.style.clipPath = `polygon(evenodd, ${around}, ${hole.join(', ')})`;
   }
 
   private slotFor(record: LayerRecord): Slot {
@@ -134,6 +189,7 @@ export class LayerHost {
   }
 
   renderAll(): void {
+    this.placeOutside();
     for (const id of [...this.slots.keys()]) this.render(id);
   }
 
@@ -149,5 +205,6 @@ export class LayerHost {
       slot.element.remove();
     }
     this.slots.clear();
+    this.outside?.remove();
   }
 }

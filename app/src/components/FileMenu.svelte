@@ -1,5 +1,6 @@
 <script lang="ts">
   import { FILE_KEYS } from '../lib/core/board';
+  import { PAGE_FORMATS } from '../lib/core/document';
   import { matchesKeys } from '../lib/core/registries';
   import { fileName } from '../lib/files/platform';
   import type { LessonSession } from '../lib/files/session';
@@ -34,12 +35,25 @@
     void command();
   }
 
-  const commands = [
+  interface Command {
+    readonly id: string;
+    readonly label: string;
+    readonly keys?: string;
+    readonly action: () => Promise<unknown>;
+  }
+
+  // OBS-02 K3: the mode of the lesson is chosen when it is created and stays (P6).
+  const commands: readonly Command[] = [
     { id: 'new', label: 'file.new', keys: FILE_KEYS.new, action: () => session.newLesson() },
+    ...PAGE_FORMATS.map((format) => ({
+      id: `new-${format.replace(':', '-')}`,
+      label: `file.newPages.${format}`,
+      action: () => session.newLesson(format),
+    })),
     { id: 'open', label: 'file.open', keys: FILE_KEYS.open, action: () => session.open() },
     { id: 'save', label: 'file.save', keys: FILE_KEYS.save, action: () => session.save() },
     { id: 'save-as', label: 'file.saveAs', keys: FILE_KEYS.saveAs, action: () => session.saveAs() },
-  ] as const;
+  ];
 
   // DAN-01 K4: Ctrl+N, Ctrl+O, Ctrl+S and Ctrl+Shift+S work everywhere, also in text fields.
   function onKeyDown(event: KeyboardEvent) {
@@ -47,7 +61,7 @@
       open = false;
       return;
     }
-    const command = commands.find((item) => matchesKeys(event, item.keys));
+    const command = commands.find((item) => item.keys && matchesKeys(event, item.keys));
     if (!command) return;
     event.preventDefault();
     // A held key repeats the event; the command runs once per press.
@@ -89,7 +103,7 @@
           onclick={() => run(command.action)}
         >
           <span>{t(command.label)}</span>
-          <kbd>{command.keys}</kbd>
+          {#if command.keys}<kbd>{command.keys}</kbd>{/if}
         </button>
       {/each}
       <div class="separator" role="separator"></div>

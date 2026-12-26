@@ -20,7 +20,12 @@
   "file": {
     "menu": "File",
     "menuHint": "Lesson file commands",
-    "new": "New",
+    "new": "New (infinite canvas)",
+    "newPages": {
+      "16:9": "New with 16:9 pages",
+      "a4-landscape": "New with A4 landscape pages",
+      "a4-portrait": "New with A4 portrait pages"
+    },
     "open": "Open…",
     "save": "Save",
     "saveAs": "Save as…",
@@ -34,6 +39,26 @@
     "answerDiscard": "Don't save",
     "answerCancel": "Cancel",
     "restoreConfirm": "The previous session was not closed properly. Restore the autosave of the lesson “{file}” ({when})?"
+  },
+  "view": {
+    "resetZoom": "100 %",
+    "resetZoomHint": "Zoom 100 %",
+    "showAll": "Show all",
+    "showAllHint": "Show the whole page or everything on the board"
+  },
+  "pages": {
+    "title": "Pages",
+    "position": "{current} / {total}",
+    "show": "Show page {number}",
+    "previous": "Previous page",
+    "previousHint": "Previous page (PgUp)",
+    "next": "Next page",
+    "nextHint": "Next page (PgDn)",
+    "add": "Add a page",
+    "duplicate": "Duplicate the page",
+    "remove": "Remove the page",
+    "moveUp": "Move the page up",
+    "moveDown": "Move the page down"
   },
   "tools": {
     "label": "Tools",

@@ -41,6 +41,11 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - Układ współrzędnych z regulowanym zakresem, siatką i opisami osi (RYS-10) oraz oś liczbowa z punktami i przedziałami o końcach otwartych i zamkniętych (RYS-11).
 - Zaznaczanie, przesuwanie, skalowanie i usuwanie działa też na figurach, układzie współrzędnych i osi liczbowej (RYS-14); nowe elementy są zapisywane w lekcji (format warstwy rysunkowej 4, starsze lekcje nadal się otwierają) (DAN-01).
 - API wtyczek 1.4.0 (zgodne wstecz): narzędzie może przejąć gest dwoma palcami metodą `onGesture` (WAR-12).
+- Nieskończone płótno: przyciski „100 %” i „Pokaż całość”; kreski i wzory tła rysują się tak samo także bardzo daleko od początku tablicy (OBS-01).
+- Tryb stron wybierany w menu Plik przy tworzeniu lekcji: 16:9, A4 poziomo lub pionowo. Panel miniatur z dodawaniem, duplikowaniem, usuwaniem i zmianą kolejności stron; przechodzenie przyciskami oraz PgDn i PgUp; operacje na stronach można cofnąć (OBS-02, DAN-03).
+- Tło tablicy: dowolny kolor (TLO-01), kratka (TLO-04), linie z opcjonalnym marginesem (TLO-05), papier milimetrowy (TLO-06), układ współrzędnych z podziałką (TLO-07) i własny obraz PNG, JPG lub SVG w pięciu trybach (TLO-08). Kolor linii ustawia się niezależnie od koloru tła, a w trybie stron pojedyncza strona może mieć własne tło.
+- Strony, tła i osadzone obrazy są zapisywane w pliku lekcji (schemat lekcji 2; starsze lekcje nadal się otwierają) (DAN-01, TLO-08).
+- API wtyczek 1.5.0 (zgodne wstecz): strony lekcji, osadzone pliki, powiadomienia o zmianach dokumentu, granice i rysowanie zawartości warstwy (WAR-12).
 
 ### Zmieniono
 - Cofanie i ponawianie nic nie robią w trakcie przeciągania na tablicy (rysowania, wymazywania, przesuwania, skalowania); działają znów po puszczeniu przycisku lub podniesieniu rysika (DAN-03, RYS-03, RYS-14).

@@ -32,6 +32,35 @@ export interface CameraState {
   readonly zoom: number;
 }
 
+/**
+ * A rectangle in board coordinates.
+ * @since API 1.5.0
+ */
+export interface Bounds {
+  /** Left edge. */
+  readonly x: number;
+  /** Top edge. */
+  readonly y: number;
+  /** Width, never negative. */
+  readonly width: number;
+  /** Height, never negative. */
+  readonly height: number;
+}
+
+/**
+ * A page of a lesson in the page mode. The page occupies the board from (0, 0) to
+ * (`width`, `height`); every page of a lesson has the same size.
+ * @since API 1.5.0
+ */
+export interface PageInfo {
+  /** Page identifier, unique within the lesson. */
+  readonly id: string;
+  /** Width in board coordinates. */
+  readonly width: number;
+  /** Height in board coordinates. */
+  readonly height: number;
+}
+
 /** Read-only access to the shared camera. Layers must draw their elements through it. */
 export interface CameraView {
   /** Current camera state. */
@@ -59,7 +88,11 @@ export interface LayerCommand<TData> {
 export interface LayerHandle<TData> {
   /** Layer identifier, unique within the lesson. */
   readonly id: string;
-  /** Current layer data. Read it freely; change it only through {@link LayerHandle.execute}. */
+  /**
+   * Current layer data. Read it freely; change it only through {@link LayerHandle.execute}.
+   * In a lesson with pages it is the data of the page shown now, so another page gives another
+   * object: do not keep it (unless the plugin has {@link LayerPlugin.dataScope} `lesson`).
+   */
   readonly data: Readonly<TData>;
   /**
    * Applies a command to this layer, records it in the undo history and redraws the layer.
@@ -79,6 +112,11 @@ export interface LayerContext<TData> extends LayerHandle<TData> {
   readonly container: HTMLElement;
   /** The camera shared by all layers. */
   readonly camera: CameraView;
+  /**
+   * The page shown now; undefined when the lesson is an infinite canvas.
+   * @since API 1.5.0
+   */
+  readonly page: PageInfo | undefined;
   /** Translates a key of the plugin's catalog. */
   readonly t: Translate;
 }
@@ -87,10 +125,10 @@ export interface LayerContext<TData> extends LayerHandle<TData> {
 export interface LayerView {
   /**
    * Redraws the layer from `layer.data` and `layer.camera`. The program calls it after
-   * mounting, after every change of the layer data, after a camera change, after a change
-   * of the board size and after a change of the interface language. It is not called while the
-   * layer is hidden; the layer is redrawn when it is shown again. Opacity of the whole layer is
-   * applied by the program to the container.
+   * mounting, after every change of the layer data, after another page is shown, after a camera
+   * change, after a change of the board size and after a change of the interface language. It is
+   * not called while the layer is hidden; the layer is redrawn when it is shown again. Opacity of
+   * the whole layer is applied by the program to the container.
    */
   render(): void;
   /** Removes everything the plugin added to the container. */
@@ -217,7 +255,8 @@ export interface ToolDefinition<TData> {
   onGesture?(event: ToolGestureEvent, layer: LayerHandle<TData>): boolean;
   /**
    * Called when the tool stops working on its layer: the user chose another tool, the eraser end
-   * of the pen took over for a moment, another layer of the plugin's type became active, a layer
+   * of the pen took over for a moment, another page is about to be shown, added, duplicated,
+   * moved or removed, another layer of the plugin's type became active, a layer
    * of the plugin's type is about to be added, or the tool's layer is about to be removed (also by
    * undoing its addition or redoing its removal), locked or hidden, another lesson is about to be
    * opened, or a File command (New, Open, Save, Save as, closing the window) is about to run. The
@@ -286,6 +325,39 @@ export interface DocumentAccess {
    * @since API 1.2.0
    */
   activeLayerId(): string | undefined;
+  /**
+   * The page shown now; undefined when the lesson is an infinite canvas.
+   * @since API 1.5.0
+   */
+  page(): PageInfo | undefined;
+  /**
+   * Calls `listener` after every change of the lesson: layer data, list and settings of the
+   * layers, the active layer, the pages and the page shown now. Meant for panels that show the
+   * state of a layer. Returns a function that removes the listener.
+   * @since API 1.5.0
+   */
+  subscribe(listener: () => void): () => void;
+}
+
+/**
+ * Files embedded in the lesson (e.g. images). A file belongs to the lesson as long as the data
+ * of any layer contains its identifier as a string; the program leaves unused files out of the
+ * lesson file. Files are never changed: a changed file is a new one.
+ * @since API 1.5.0
+ */
+export interface AssetAccess {
+  /**
+   * Embeds a file and returns its identifier, to be stored in the layer data. The same content
+   * added twice gives the same identifier.
+   * @param bytes Content of the file.
+   * @param type MIME type, e.g. `image/png`.
+   */
+  add(bytes: Uint8Array, type: string): string;
+  /**
+   * Address of the file for `src` attributes, valid until another lesson is opened; undefined
+   * when the lesson has no such file.
+   */
+  url(id: string): string | undefined;
 }
 
 /** What the plugin gets once, when it is activated. */
@@ -296,12 +368,71 @@ export interface PluginContext {
   readonly t: Translate;
   /** Access to the document. */
   readonly document: DocumentAccess;
+  /**
+   * Files embedded in the lesson.
+   * @since API 1.5.0
+   */
+  readonly assets: AssetAccess;
   /** Registers a tool. */
   registerTool<TData>(tool: ToolDefinition<TData>): void;
   /** Registers a keyboard shortcut. */
   registerShortcut(shortcut: ShortcutDefinition): void;
   /** Registers a panel. */
   registerPanel(panel: PanelDefinition): void;
+}
+
+/**
+ * A change of the pages, for plugins with one set of data for the whole lesson.
+ * @since API 1.5.0
+ */
+export type PageChange = PageDuplicated | PageRemoved;
+
+/**
+ * A page was copied.
+ * @since API 1.5.0
+ */
+export interface PageDuplicated {
+  /** Kind of the change. */
+  readonly kind: 'duplicate';
+  /** Identifier of the page that is copied. */
+  readonly from: string;
+  /** Identifier of the new page. */
+  readonly to: string;
+}
+
+/**
+ * A page is removed.
+ * @since API 1.5.0
+ */
+export interface PageRemoved {
+  /** Kind of the change. */
+  readonly kind: 'remove';
+  /** Identifier of the removed page. */
+  readonly page: string;
+}
+
+/**
+ * What {@link LayerPlugin.paint} gets: the data to paint and where to paint it.
+ * @since API 1.5.0
+ */
+export interface PaintRequest<TData> {
+  /** Layer data to paint (of the painted page). */
+  readonly data: Readonly<TData>;
+  /** The painted page; undefined when the lesson is an infinite canvas. */
+  readonly page: PageInfo | undefined;
+  /**
+   * An empty, transparent picture of the layer. Its coordinates are those of a layer container
+   * `width` × `height` pixels large; the density of the pixels is already applied.
+   */
+  readonly context: CanvasRenderingContext2D;
+  /** Camera to paint with, as {@link LayerContext.camera} for the board. */
+  readonly camera: CameraState;
+  /** Width of the picture. */
+  readonly width: number;
+  /** Height of the picture. */
+  readonly height: number;
+  /** Translates a key of the plugin's catalog. */
+  readonly t: Translate;
 }
 
 /**
@@ -316,7 +447,16 @@ export interface LayerPlugin<TData> {
    * older versions in {@link LayerPlugin.deserialize}.
    */
   readonly schemaVersion: number;
-  /** Data of a new, empty layer. */
+  /**
+   * What one set of layer data covers in a lesson with pages. `page` (default): every page has
+   * its own data, kept, copied and removed with the page by the program. `lesson`: the layer has
+   * one set of data for all pages (e.g. a common setting); keep differences between pages under
+   * the identifiers from {@link PageInfo} and handle {@link LayerPlugin.pageCommand}.
+   * An infinite canvas has one set of data either way.
+   * @since API 1.5.0
+   */
+  readonly dataScope?: 'page' | 'lesson';
+  /** Data of a new, empty layer (or of a new, empty page). */
   createData(): TData;
   /** Converts layer data to JSON stored in the lesson file. */
   serialize(data: Readonly<TData>): JsonValue;
@@ -329,6 +469,28 @@ export interface LayerPlugin<TData> {
   activate?(context: PluginContext): void;
   /** Mounts one layer instance in its container. */
   mountLayer(layer: LayerContext<TData>): LayerView;
+  /**
+   * For {@link LayerPlugin.dataScope} `lesson`: the change of the layer data that goes with a
+   * change of the pages (e.g. copying the settings of a duplicated page), or undefined when
+   * nothing changes. The program runs it as part of the page operation, in the same undo step,
+   * also on a locked or hidden layer. Optional.
+   * @since API 1.5.0
+   */
+  pageCommand?(data: Readonly<TData>, change: PageChange): LayerCommand<TData> | undefined;
+  /**
+   * Bounds of everything the layer shows, or undefined when it shows nothing with an edge. Used
+   * by "show all". Optional; without it the layer is left out.
+   * @since API 1.5.0
+   */
+  bounds?(data: Readonly<TData>): Bounds | undefined;
+  /**
+   * Paints the layer data on a picture, as the mounted layer shows it, without temporary things
+   * such as a selection. Used for the thumbnails of the pages. When something has to be loaded
+   * first, return a promise and paint before it is fulfilled. Optional; without it the layer is
+   * missing in the pictures.
+   * @since API 1.5.0
+   */
+  paint?(request: PaintRequest<TData>): void | Promise<void>;
 }
 
 /**

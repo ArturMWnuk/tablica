@@ -2,8 +2,10 @@
   import Board from './components/Board.svelte';
   import LayersPanel from './components/LayersPanel.svelte';
   import Notices from './components/Notices.svelte';
+  import PagesPanel from './components/PagesPanel.svelte';
   import PluginPanels from './components/PluginPanels.svelte';
   import SettingsBar from './components/SettingsBar.svelte';
+  import ViewButtons from './components/ViewButtons.svelte';
   import type { Board as BoardModel } from './lib/core/board';
   import type { LessonSession } from './lib/files/session';
   import { i18n, t } from './lib/i18n/i18n.svelte';
@@ -33,7 +35,11 @@
 <div class="layout">
   <SettingsBar {board} {session} />
   <div class="workspace">
-    <Board {board} />
+    <PagesPanel {board} />
+    <div class="stage">
+      <Board {board} />
+      <ViewButtons {board} />
+    </div>
     <div class="side">
       <LayersPanel {board} />
       <PluginPanels {board} />
@@ -56,7 +62,16 @@
     min-height: 0;
   }
 
+  .stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
   .side {
+    flex: none;
     display: flex;
     flex-direction: column;
     width: 260px;

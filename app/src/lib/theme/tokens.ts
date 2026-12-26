@@ -24,6 +24,8 @@ export interface ThemeTokens {
   onAccent: string;
   /** Default board area color until the background layer takes over (TLO-01). */
   board: string;
+  /** Surroundings of a page in a lesson with pages (OBS-02). */
+  outside: string;
 }
 
 export const themeTokens: Record<Theme, ThemeTokens> = {
@@ -36,6 +38,7 @@ export const themeTokens: Record<Theme, ThemeTokens> = {
     accent: '#1f5fbf',
     onAccent: '#ffffff',
     board: '#ffffff',
+    outside: '#4a505a',
   },
   dark: {
     background: '#14171b',
@@ -46,6 +49,7 @@ export const themeTokens: Record<Theme, ThemeTokens> = {
     accent: '#7fb0ff',
     onAccent: '#0d1520',
     board: '#2a2f36',
+    outside: '#08090b',
   },
 };
 

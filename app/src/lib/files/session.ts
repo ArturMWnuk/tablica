@@ -3,7 +3,7 @@
 // that did not close properly. Framework-independent; the File menu only displays it.
 import type { TranslationParams } from '@tablica/plugin-api';
 import type { Board } from '../core/board';
-import type { SerializedDocument } from '../core/document';
+import type { PageFormat, SerializedDocument } from '../core/document';
 import { Emitter } from '../core/emitter';
 import {
   DEFAULT_AUTOSAVE_MINUTES,
@@ -19,8 +19,11 @@ const format = () => import('./lesson-format');
 export interface LessonSessionOptions {
   readonly board: Board;
   readonly platform: LessonPlatform;
-  /** Content of a new lesson (DAN-01 K4: New). */
-  readonly newDocument: () => SerializedDocument;
+  /**
+   * Content of a new lesson (DAN-01 K4: New): an infinite canvas, or pages of the given format
+   * (OBS-02 K3).
+   */
+  readonly newDocument: (format?: PageFormat) => SerializedDocument;
   readonly translate: (key: string, params?: TranslationParams) => string;
   /** Recently used files, newest first, and where to remember changes of the list. */
   readonly recentFiles?: readonly string[];
@@ -50,8 +53,6 @@ export class LessonSession {
   private readonly options: LessonSessionOptions;
   private currentPath: string | null = null;
   private recent: string[];
-  /** Entries of the opened file that the program does not use itself (e.g. `assets/…`). */
-  private files: ReadonlyMap<string, Uint8Array> = new Map();
   private savedRevision: number;
   /** Revision covered by the latest autosave copy (or save); nothing new means no autosave. */
   private autosavedRevision: number;
@@ -193,8 +194,7 @@ export class LessonSession {
     files: ReadonlyMap<string, Uint8Array>,
     path: string | null,
   ): Promise<void> {
-    await this.board.openDocument(document);
-    this.files = files;
+    await this.board.openDocument(document, files);
     this.currentPath = path;
     this.restored = false;
     this.savedRevision = this.board.revision;
@@ -202,11 +202,11 @@ export class LessonSession {
     this.changed.emit();
   }
 
-  /** DAN-01 K4: New (Ctrl+N). */
-  newLesson(): Promise<boolean> {
+  /** DAN-01 K4: New (Ctrl+N): an infinite canvas, or pages of the given format (OBS-02 K3). */
+  newLesson(format?: PageFormat): Promise<boolean> {
     return this.run(async () => {
       if (!(await this.settleChanges())) return false;
-      await this.load(this.options.newDocument(), new Map(), null);
+      await this.load(this.options.newDocument(format), new Map(), null);
       await this.clearRecovery();
       return true;
     });
@@ -284,7 +284,8 @@ export class LessonSession {
 
   private async encode(): Promise<Uint8Array> {
     const { encodeLesson } = await format();
-    return encodeLesson({ document: this.board.serialize(), files: this.files });
+    const document = this.board.serialize();
+    return encodeLesson({ document, files: this.board.assets.filesFor(document) });
   }
 
   /**

@@ -191,7 +191,7 @@ describe('DAN-01: round trip of every element', () => {
       decodeLesson(encodeLesson({ document: old, files: new Map() })).document,
     );
     expect(drawing(board, 'old')).toEqual({ objects: [], shapes: [], strokes: [], texts: [] });
-    expect(board.serialize().layers[0]).toMatchObject({ schemaVersion: 4, pluginVersion: '0.4.0' });
+    expect(board.serialize().layers[0]).toMatchObject({ schemaVersion: 4, pluginVersion: '0.5.0' });
   });
 });
 
