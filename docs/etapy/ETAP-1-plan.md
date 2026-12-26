@@ -689,6 +689,16 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   4. U5: wybór obrazu, gdy warstwa tła jest zablokowana, nadal nic nie zmienia (WAR-03), ale program pokazuje komunikat z wyjaśnieniem (PL i EN).
   - Poza zakresem: U2 (miniatury kratki w WebKit, najpóźniej przed wydaniem na Linuksa, krok 1.14), U6 i U7 (bez terminu) oraz interpretacje kroku 1.8 (otwarte pytania w `docs/STAN.md`).
 - **Testy:** „Pokaż całość” przy treści na 16 ekranach i przy dwóch rysunkach oddalonych o 12 ekranów (cała treść w widoku, także e2e); przesuwanie, pomniejszanie i powiększanie z widoku poniżej 10 %; zapis i odczyt takiego widoku; T1: kształt kresek, figur i osi 1 000 000 px od początku tablicy, także przy 1000 % (test ma nie przechodzić po wyłączeniu `packages/layer-drawing/src/precision.ts`); T2: dodanie strony, gdy bieżąca nie jest ostatnia; powtórzone kliknięcie „Układ współrzędnych”, także po przesunięciu widoku; usunięcie i zmiana strony w trakcie wczytywania obrazu; komunikat przy zablokowanym tle. Test ręczny H71 do powtórzenia.
+### Krok 1.8-poprawka-2: Dwa palce w bardzo małym widoku i stabilność testów
+- **ID:** OBS-01 (K2, P31), WEJ-03 (K2), TLO-08 (K1), WAR-12 (testy), RYS-12 (test) (usterki N1 i N2, luki T3 i T4 oraz zalecenie 2 z raportu `docs/raporty/ETAP-1-krok-1.8-poprawka-weryfikacja.md`). Zgoda właściciela 2026-12-26.
+- **Zakres prac:**
+  1. N1: przesuwanie dwoma palcami bez zmiany odległości między nimi nie zmienia powiększenia, także w widoku poniżej 10 % i na granicach zakresu (10 % i 1000 %). Powiększenie zależy od odległości palców względem początku gestu, a nie od liczby i kolejności zdarzeń poszczególnych palców. Pozostałe zasady z P31 i D5 bez zmian: poniżej 10 % zsuwanie palców nic nie robi, a rozsuwanie powiększa bez przeskoku.
+  2. N2: gdy w trakcie wczytywania obrazu tła otwarto inną lekcję, obraz do niej nie trafia i nie pojawia się komunikat o zablokowanej lub ukrytej warstwie. Komunikat przy rzeczywiście zablokowanej lub ukrytej warstwie zostaje.
+  3. T3: testy pola `page` polecenia (API 1.6.0): pomijane, gdy lekcja nie ma takiej strony, oraz dla warstwy z osobnymi danymi na stronach. API bez zmian.
+  4. T4: test e2e „content on 16 screens” skrócony tak, żeby miał wyraźny zapas do limitu 30 s w WebKit w pełnym przebiegu; nadal sprawdza treść na 16 ekranach.
+  5. RYS-12: test „the trail away from the pointer fades out smoothly” sprawdza płynne zanikanie niezależnie od liczby klatek wyświetlonych przez przeglądarkę (np. krycie względem upływu czasu). Nadal wykrywa ślad, który znika skokowo, i ślad, który nie zanika w czasie D1. Kod lasera bez zmian.
+  - Poza zakresem: N3 (cienkie linie w bardzo małym widoku, decyzja po teście ręcznym H71) i interpretacje kroku 1.8-poprawka (otwarte pytania w `docs/STAN.md`).
+- **Testy:** przesuwanie dwoma palcami wzdłuż i w poprzek linii palców przy 5 %, 10 %, 100 % i 1000 %; zsuwanie i rozsuwanie palców poniżej 10 %; e2e z dotykiem w Chromium; inna lekcja otwarta w trakcie wczytywania obrazu; dwa testy z punktu 3. Nowe testy i zmieniony test lasera sprawdzone celowym psuciem kodu. Trzy pełne przebiegi Playwright bez niepowodzeń. Test ręczny H79 (Android) po P12.
 
 ### Krok 1.9: Multimedia z plików
 - **ID:** MM-01–MM-04, MM-06–MM-08.
