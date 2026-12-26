@@ -696,6 +696,7 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 ### Krok 1.12: Interfejs pracy i prezentacji
 - **ID:** UI-03–UI-08, INT-01, domknięcie RYS-12 (K2, P22).
 - **Zakres prac:** szybki pasek, edytor skrótów, tryb prezentacji z menu kontekstowym, pełny ekran, tryb dwóch monitorów z oknem sterowania i notatkami, synchronizacja okien; test lasera w trybie prezentacji i dwóch monitorów (RYS-12 K2).
+- **Przewijanie paneli (UI-05 K1, wymaganie właściciela z 2026-12-26):** dziś panele wszystkich narzędzi są stale rozwinięte jeden pod drugim w prawej kolumnie, więc do ustawień narzędzia (np. „Układ współrzędnych”) trzeba przewijać. Krok 1.12 musi to usunąć. Rozwiązanie wykonawca proponuje właścicielowi przed rozpoczęciem kroku (np. panele zwijane, a widoczny tylko panel aktywnego narzędzia).
 
 ### Krok 1.13: Wtyczki zewnętrzne
 - **ID:** WAR-07–WAR-11, WAR-12 (dokumentacja końcowa).
