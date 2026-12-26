@@ -680,6 +680,15 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 ### Krok 1.8: Obszar tablicy i tła
 - **ID:** OBS-01, OBS-02, TLO-01, TLO-04–TLO-08.
 - **Zakres prac:** tryby płótna i stron, panel miniatur stron, wzory tła (rysowane proceduralnie, skalowane z powiększeniem), własny obraz tła.
+### Krok 1.8-poprawka: „Pokaż całość” w długiej lekcji i drobne usterki tła
+- **ID:** OBS-01 (K1, K2), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3, U4, U5 oraz luki w testach T1 i T2 z raportu `docs/raporty/ETAP-1-krok-1.8-weryfikacja.md`). Zgoda właściciela 2026-12-26.
+- **Zakres prac:**
+  1. U1 (P31): „Pokaż całość” na nieskończonym płótnie zawsze pokazuje całą treść widocznych warstw, także gdy wymaga to powiększenia mniejszego niż 10 %. Ręczne powiększanie zostaje w zakresie 10–1000 % (D5). Gdy widok jest poniżej 10 %, przesuwanie nie zmienia powiększenia, ręczne pomniejszanie nic nie robi, a ręczne powiększanie działa bez przeskoku. Lekcja zapisana z takim widokiem otwiera się z tym samym widokiem.
+  2. U3: ponowne kliknięcie wybranego już tła „Układ współrzędnych” nic nie zmienia (osie zostają na miejscu) i nie dodaje kroku cofania, tak jak przy „Kratce”.
+  3. U4: obraz tła wczytany po usunięciu strony, dla której go wybrano, nie zmienia tła lekcji ani innych stron. Gdy użytkownik w trakcie wczytywania tylko przejdzie na inną stronę, obraz trafia na stronę, dla której go wybrano, a cofnięcie pokazuje tę stronę.
+  4. U5: wybór obrazu, gdy warstwa tła jest zablokowana, nadal nic nie zmienia (WAR-03), ale program pokazuje komunikat z wyjaśnieniem (PL i EN).
+  - Poza zakresem: U2 (miniatury kratki w WebKit, najpóźniej przed wydaniem na Linuksa, krok 1.14), U6 i U7 (bez terminu) oraz interpretacje kroku 1.8 (otwarte pytania w `docs/STAN.md`).
+- **Testy:** „Pokaż całość” przy treści na 16 ekranach i przy dwóch rysunkach oddalonych o 12 ekranów (cała treść w widoku, także e2e); przesuwanie, pomniejszanie i powiększanie z widoku poniżej 10 %; zapis i odczyt takiego widoku; T1: kształt kresek, figur i osi 1 000 000 px od początku tablicy, także przy 1000 % (test ma nie przechodzić po wyłączeniu `packages/layer-drawing/src/precision.ts`); T2: dodanie strony, gdy bieżąca nie jest ostatnia; powtórzone kliknięcie „Układ współrzędnych”, także po przesunięciu widoku; usunięcie i zmiana strony w trakcie wczytywania obrazu; komunikat przy zablokowanym tle. Test ręczny H71 do powtórzenia.
 
 ### Krok 1.9: Multimedia z plików
 - **ID:** MM-01–MM-04, MM-06–MM-08.
@@ -782,6 +791,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P28 | Cofnięcie lub ponowienie w trakcie przeciągania (wymazywanie, przesuwanie, skalowanie) jest nadpisywane po puszczeniu przycisku (raport 1.6-poprawka-7, sekcja 6, pkt 1). Wstrzymać cofanie czy przerwać ruch? | Wstrzymać: od naciśnięcia do puszczenia przycisku (podniesienia rysika lub palca) cofanie i ponawianie nic nie robią, a rozpoczęty ruch trwa dalej | Przyjęto rekomendację (właściciel, 2026-12-25). Realizacja: krok 1.7 |
 | P29 | Interpretacje kroku 1.7 (raport 1.7, sekcja 7): (1) kolejność rysowania na warstwie: układ współrzędnych i oś, figury, kreski, tekst; (2) gumki usuwają tylko kreski; (3) do krawędzi przyciąga się tylko pióro, decyduje początek kreski, a kreska prowadzona w poprzek krawędzi (ponad 60°) zostaje swobodna; (4) niedokończony wielokąt z co najmniej 3 wierzchołkami zapisuje się przy zmianie narzędzia, krótszy przepada; (5) panel figur ustawia styl następnych figur; (6) Shift przy uchwycie prostokąta i elipsy zachowuje proporcje; (7) kolor układu, osi i oznaczeń to bieżący kolor pióra; (8) przyrządy zostają widoczne do schowania lub zamknięcia programu, leżą na aktywnej warstwie rysunkowej i nie dają się przesuwać laserem ani na zablokowanej warstwie; (9) Shift nie działa przy obrocie dwoma palcami; (10) cyrkla nie przesuwa się dwoma palcami; (11) promień cyrkla co 0,1 cm, od 0,5 do 60 cm; (12) oś liczbowa ma najwyżej 200 kresek podziałki | Zostawić | Potwierdzone (właściciel, 2026-12-26) |
 | P30 | Pytania kroku 1.8: (1) TLO-08 na nieskończonym płótnie: do czego odnoszą się tryby „rozciągnij, dopasuj, wypełnij, środek”? (2) OBS-02: co widać poza krawędzią strony? (3) Czy można usunąć stronę, gdy na zablokowanej warstwie jest na niej treść? | (1) Obraz przyklejony do tablicy: zajmuje obszar widoczny w chwili ustawienia, przesuwa się i skaluje z rysunkami; poza nim kolor tła; kafelki wypełniają całe płótno; w trybie stron obraz odnosi się do strony. (2) Przyciemnione otoczenie. (3) Można usunąć, operację da się cofnąć | Przyjęto rekomendacje (właściciel, 2026-12-26). Realizacja: krok 1.8 |
+| P31 | OBS-01 K2: co ma robić „Pokaż całość”, gdy treść nie mieści się na ekranie przy 10 % (raport 1.8, U1)? | Zejść poniżej 10 %, żeby zawsze pokazać całą treść; ręczne powiększanie zostaje w zakresie 10–1000 % (D5) | Przyjęto rekomendację (właściciel, 2026-12-26). Realizacja: krok 1.8-poprawka |
 
 ### Tabela D: parametry domyślne (zatwierdzone 2026-11-01)
 | Nr | Dotyczy | Propozycja |
@@ -790,7 +800,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | D2 | WEJ-05 | Nachylenie rysika > 45° poszerza kreskę pióra do 1,5× (efekt ołówka); zakreślacz ignoruje nachylenie |
 | D3 | DAN-03, WEJ-03 | Gesty: stuknięcie dwoma palcami = cofnij, trzema = ponów |
 | D4 | WEJ-03, WEJ-06, WEJ-02 | Po pierwszym użyciu rysika palec nie rysuje (tylko gesty) do końca sesji; przełącznik w ustawieniach. Przycisk rysika: pierwszy = menu kontekstowe, drugi = gumka |
-| D5 | OBS-01 | Powiększenie 10–1000 % |
+| D5 | OBS-01 | Powiększenie 10–1000 % (wyjątek dla „Pokaż całość”: P31) |
 | D6 | DAN-03 | Limit cofania ustawiany w zakresie 10–500 |
 | D7 | DAN-02 | Interwał autozapisu 1–60 min lub wyłączony |
 | D8 | UI-03 | Szybki pasek: do 12 pozycji; pozycja = narzędzie z ustawieniami (np. „czerwone pióro 3 px”) |
