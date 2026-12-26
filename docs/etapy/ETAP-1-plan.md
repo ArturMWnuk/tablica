@@ -668,6 +668,14 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 - **ID:** RYS-05–RYS-11, domknięcie RYS-14 (K4, P22); DAN-03, RYS-03, RYS-14 (cofanie w trakcie przeciągania, P28).
 - **Zakres prac:** figury z uchwytami, linijka, dwie ekierki, kątomierz, cyrkiel, przyciąganie kreski do krawędzi, układ współrzędnych, oś liczbowa; każdy nowy element z testem zaznaczenia, przesunięcia, skalowania i usunięcia (RYS-14 K4).
 - **Cofanie w trakcie przeciągania (P28, zalecenie 1 raportu `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`):** dopóki trwa ruch narzędzia na tablicy, cofanie i ponawianie (skróty, przyciski, gesty) nic nie robią; po jego zakończeniu działają normalnie. Rozwiązanie wspólne w rdzeniu, dla każdego narzędzia, bez wiedzy o konkretnych warstwach (WAR-12). Testy: ponowienie w trakcie wymazywania i cofnięcie w trakcie przesuwania oraz skalowania nie zmieniają dokumentu ani historii, a po puszczeniu przycisku i po przerwanym ruchu cofanie znów działa; to samo dla przesuwania figury; e2e z Ctrl+Y w trakcie wymazywania.
+### Krok 1.7-poprawka: Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania
+- **ID:** RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 z raportu `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`). Zgoda właściciela 2026-12-26.
+- **Zakres prac:**
+  1. U1: wartość wpisana w panelu układu współrzędnych lub osi liczbowej (zakres, krok, opis osi) obowiązuje także wtedy, gdy użytkownik bez Enter i Tab od razu kliknie tablicę, tak samo jak po Enter lub Tab. Kliknięcie tablicy kończy edycję pola, więc Delete działa potem na zaznaczony obiekt. Jeśli zmiana obejmie rdzeń, jest wspólna dla wszystkich paneli, bez wiedzy o konkretnych warstwach (WAR-12).
+  2. U2: przerwany łuk cyrkla (schowanie cyrkla lub zmiana aktywnej warstwy w trakcie obrotu) znika z ekranu i nie trafia do lekcji ani historii.
+  3. U3: Delete w trakcie przeciągania przedziału na osi liczbowej nic nie robi, tak jak w trakcie przesuwania elementów; po puszczeniu przycisku w historii jest jeden krok.
+  - Poza zakresem: usterki U4–U7 i pozostałe zalecenia raportu (U7 najpóźniej w kroku 1.13) oraz interpretacje z kroku 1.7 (otwarte pytania w `docs/STAN.md`).
+- **Testy:** e2e bez Enter i Tab: zakres i opis osi układu oraz zakres i krok osi liczbowej, przed wstawieniem i przy zaznaczonym obiekcie, potem Delete usuwa zaznaczony obiekt; schowanie cyrkla i zmiana aktywnej warstwy w trakcie obrotu nie zostawiają śladu na ekranie ani w dokumencie; Delete w trakcie przeciągania przedziału nie zmienia dokumentu, a przedział to jeden krok cofania. Test ręczny H50 do powtórzenia.
 
 ### Krok 1.8: Obszar tablicy i tła
 - **ID:** OBS-01, OBS-02, TLO-01, TLO-04–TLO-08.
