@@ -59,8 +59,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: odpowiedzieć na pytania o interpretacje z kroku 1.7 (otwarte pytania poniżej).
-2. Potem `/realizuj-krok 1.8`, najlepiej w nowej sesji.
+1. `/realizuj-krok 1.8`, najlepiej w nowej sesji. Interpretacje z kroku 1.7 potwierdzone (P29).
+2. Właściciel: testy ręczne na Windows H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 5. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -73,14 +73,13 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - Autozapis a tekst w trakcie pisania (raport 1.6-poprawka-3, sekcja 6, pkt 4; DAN-02): autozapis nie przerywa pisania i pomija wpisywany tekst, więc po awarii taki tekst przepada. Zostawić czy zmienić?
 - H26 (raport 1.6-poprawka-3; RYS-13): Ctrl+S w trakcie pisania zapisuje tekst i zamyka pole, więc dalsze litery się nie pojawiają. Czy tak ma być?
 - H27 (raport 1.6-poprawka-3; RYS-14): Ctrl+S kończy zaznaczenie, więc Delete nie usuwa potem zaznaczonej wcześniej kreski. Czy tak ma być?
-- Przyciąganie kreski do krawędzi (raport 1.7, sekcja 7, nr 3; RYS-06 K3): dziś decyduje początek kreski. Kreska zaczęta dalej niż 20 px i potem prowadzona przy krawędzi się nie przyciąga, a zaczęta przy krawędzi i odprowadzona daleko zostaje na niej w całości. Zostawić czy zmienić?
-- Przyrządy na zablokowanej warstwie (raport 1.7, sekcja 7, nr 8; RYS-06 K2): nie da się ich przesuwać ani obracać, choć nie są elementem lekcji, a przyrząd znika razem z ukrytą warstwą. Zostawić czy zmienić?
-- Pozostałe interpretacje z kroku 1.7 (raport 1.7, sekcja 7, nr 1, 2, 4–7 i cztery dopisane przez audytora): zgodne z dokumentacją i planem, do potwierdzenia przez właściciela.
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Decyzja P29 (interpretacje kroku 1.7)
+- Decyzja właściciela („Zatwierdzam”): interpretacje z kroku 1.7, także cztery dopisane przez audytora, zostają bez zmian. Zapisane w planie jako P29 i usunięte z otwartych pytań. Kod i MACIERZ bez zmian.
 ### 2026-12-26: Weryfikacja kroku 1.7-poprawka
 - Audytor: wynik **ZALICZONY** (`docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`). RYS-09, RYS-10, RYS-11 i RYS-14 OK, bez braków i odstępstw. Usterki U1–U3 odtworzone na poprzednim kodzie, na obecnym nie występują. Status ZAIMPL. dla RYS-10 i RYS-11 w MACIERZ jest teraz uzasadniony.
 - Kontrole zielone: lint, typy (393 pliki), Vitest 455/455, licencje npm (235) i Rust, build web, e2e 150/150 w jednym przebiegu bez powtórek, cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela). CI po wypchnięciu.
