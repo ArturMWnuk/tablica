@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.7 UKOŃCZONY (przed weryfikacją); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.7 UKOŃCZONY (weryfikacja: WARUNKOWO); następny: decyzja właściciela o kroku 1.7-poprawka, potem 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -48,7 +48,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-5 | Laser na zablokowanej warstwie | RYS-12, WAR-03 (K1), WAR-12 (P24) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-5-weryfikacja.md`) | 427290b |
 | 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`; poprawka zapisanego tekstu ginie po cofnięciu jego utworzenia, RYS-13) | 0f6003c |
 | 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`) | 9f70a1c |
-| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (kontrole zielone, przed weryfikacją audytora) | (ten commit) |
+| 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; RYS-10 K1 i RYS-11 K1: wartość wpisana w panelu przepada po kliknięciu tablicy) | 9111e09 |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
@@ -58,8 +58,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.7`, najlepiej w nowej sesji.
-2. Właściciel: potwierdzić lub zmienić interpretacje z kroku 1.7 (lista we wpisie dziennika z 2026-12-26). Potem `/realizuj-krok 1.8`.
+1. Właściciel: zdecydować o kroku 1.7-poprawka (propozycja we wpisie dziennika z weryfikacji kroku 1.7). Po zgodzie dopisać go do planu i tabeli kroków, potem `/realizuj-krok 1.7-poprawka`.
+2. Właściciel: odpowiedzieć na pytania o interpretacje z kroku 1.7 (otwarte pytania poniżej). Potem `/realizuj-krok 1.8`.
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
 5. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
@@ -71,11 +71,22 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - Autozapis a tekst w trakcie pisania (raport 1.6-poprawka-3, sekcja 6, pkt 4; DAN-02): autozapis nie przerywa pisania i pomija wpisywany tekst, więc po awarii taki tekst przepada. Zostawić czy zmienić?
 - H26 (raport 1.6-poprawka-3; RYS-13): Ctrl+S w trakcie pisania zapisuje tekst i zamyka pole, więc dalsze litery się nie pojawiają. Czy tak ma być?
 - H27 (raport 1.6-poprawka-3; RYS-14): Ctrl+S kończy zaznaczenie, więc Delete nie usuwa potem zaznaczonej wcześniej kreski. Czy tak ma być?
+- Przyciąganie kreski do krawędzi (raport 1.7, sekcja 7, nr 3; RYS-06 K3): dziś decyduje początek kreski. Kreska zaczęta dalej niż 20 px i potem prowadzona przy krawędzi się nie przyciąga, a zaczęta przy krawędzi i odprowadzona daleko zostaje na niej w całości. Zostawić czy zmienić?
+- Przyrządy na zablokowanej warstwie (raport 1.7, sekcja 7, nr 8; RYS-06 K2): nie da się ich przesuwać ani obracać, choć nie są elementem lekcji, a przyrząd znika razem z ukrytą warstwą. Zostawić czy zmienić?
+- Pozostałe interpretacje z kroku 1.7 (raport 1.7, sekcja 7, nr 1, 2, 4–7 i cztery dopisane przez audytora): zgodne z dokumentacją i planem, do potwierdzenia przez właściciela.
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Weryfikacja kroku 1.7
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`). OK 9 (RYS-03, RYS-05–RYS-09, RYS-14, DAN-03, WAR-12), CZĘŚCIOWO 2 (RYS-10, RYS-11), BRAK 0, ODSTĘPSTWO 0. Bez regresji i naruszeń niezmienników. RYS-14 K4 (P22) i wstrzymanie cofania (P28) domknięte.
+- Kontrole zielone: lint, typy (393 pliki), Vitest 451/451, licencje npm (235) i Rust, build web, e2e 138/138 za pierwszym razem, cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela), kroku nie sprawdzono w zbudowanej aplikacji. CI po wypchnięciu.
+- Główna usterka U1 (RYS-10 K1, RYS-11 K1): zakres, krok lub opis osi wpisany w panelu przepada bez komunikatu, gdy zamiast Enter lub Tab użytkownik od razu kliknie tablicę. Dla zakresu układu potwierdzona osobno także poza audytem, w Chromium i WebKit.
+- Usterki niskiego priorytetu: U2 (przerwany łuk cyrkla zostaje na ekranie), U3 (Delete w trakcie zaznaczania przedziału), U4 (kreska pod kątomierzem), U5 (skalowanie przesuwa przeciwległy róg), U6 (zmniejszanie układu poniżej 80 px), U7 (gest po zmianie narzędzia, API).
+- **Propozycja do zgody właściciela, jeszcze nie w planie:** krok 1.7-poprawka przed 1.8: U1 z testem e2e bez Enter i Tab oraz U2 i U3 z testami. U4–U7 do decyzji: ten sam krok albo później (U7 najpóźniej w 1.13).
+- Status ZAIMPL. dla RYS-10 i RYS-11 w MACIERZ nie jest w pełni uzasadniony do czasu usunięcia U1. Kod, plan i MACIERZ bez zmian.
+- Testy ręczne: nowe H44–H56 (sekcja 8 raportu); H54–H56 po P12.
 ### 2026-12-26: Krok 1.7 — figury, przyrządy i narzędzia matematyczne
 - Zrealizowane: RYS-05–RYS-11, domknięcie RYS-14 (K4, P22), wstrzymanie cofania w trakcie przeciągania (P28: DAN-03, RYS-03, RYS-14). ZAIMPL. ma teraz 28 wymagań.
 - Warstwa rysunkowa 0.4.0, format danych 4 (dochodzą `shapes` i `objects`; wersje 1–3 nadal czytane). Trzy nowe narzędzia w pasku: Figury, Układ współrzędnych, Oś liczbowa; przyrządy włącza się w panelu.
