@@ -17,6 +17,20 @@ so it lands in the common undo history.
 
 `TData`
 
+## Properties
+
+### page?
+
+> `readonly` `optional` **page?**: `string`
+
+Only for [LayerPlugin.dataScope](LayerPlugin.md#datascope) `lesson`: identifier of the page the change is about,
+when it is not the page shown now (e.g. something was loading while the user went to another
+page). Undo and redo show this page. Ignored when the lesson has no such page. Optional.
+
+#### Since
+
+API 1.6.0
+
 ## Methods
 
 ### apply()

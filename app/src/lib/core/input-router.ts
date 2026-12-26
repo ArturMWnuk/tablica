@@ -56,7 +56,7 @@ export const PALM_REJECTION_MS = 500;
 export const ERASER_BUTTON = 32;
 /** D4: `buttons` bit of the first pen button (context menu, UI-06; it does not draw). */
 export const PEN_BARREL_BUTTON = 2;
-/** D5: zoom range 10–1000 %. */
+/** D5: zoom range 10–1000 %; only "show all" goes under it (P31). */
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 10;
 /** Zoom change per pixel of wheel movement with Ctrl. */
@@ -564,7 +564,8 @@ export class InputRouter {
 
   /**
    * Moves and zooms the view in one step: the board point under `from` lands under `to`, and
-   * the zoom changes by `factor` within the range of D5.
+   * the zoom changes by `factor` within the range of D5. A view that "show all" made smaller
+   * (P31) stays as it is when moved, gets no smaller and is magnified without a jump.
    */
   private transformView(
     from: { x: number; y: number },
@@ -572,7 +573,7 @@ export class InputRouter {
     factor: number,
   ): void {
     const state = this.camera.state;
-    const zoom = clamp(state.zoom * factor, MIN_ZOOM, MAX_ZOOM);
+    const zoom = clamp(state.zoom * factor, Math.min(MIN_ZOOM, state.zoom), MAX_ZOOM);
     const world = this.camera.screenToWorld(from);
     if (zoom === state.zoom && from.x === to.x && from.y === to.y) return;
     this.camera.set({ x: to.x - world.x * zoom, y: to.y - world.y * zoom, zoom });

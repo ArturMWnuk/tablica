@@ -1,6 +1,6 @@
 # API wtyczek warstw Tablicy
 
-Wersja API: **1.5.0** (pakiet `@tablica/plugin-api`). Wymaganie: WAR-12.
+Wersja API: **1.6.0** (pakiet `@tablica/plugin-api`). Wymaganie: WAR-12.
 
 | Dokument | Zawartość |
 |---|---|
@@ -18,6 +18,7 @@ Referencji nie edytuje się ręcznie. Po zmianie typów w `packages/plugin-api` 
 ## Historia wersji
 | Wersja | Krok | Zmiany |
 |---|---|---|
+| 1.6.0 | 1.8-poprawka | Polecenie warstwy z jednym zestawem danych na całą lekcję (`dataScope: 'lesson'`) może wskazać w opcjonalnym polu `page`, której strony dotyczy, gdy nie jest to strona widoczna teraz (np. obraz wczytał się po przejściu na inną stronę); cofnięcie i ponowienie pokazują tę stronę. Zgodne wstecz: wtyczki dla 1.0.0–1.5.0 działają bez zmian. |
 | 1.5.0 | 1.8 | Strony lekcji: `layer.page` i `context.document.page()` (`PageInfo`), `dataScope` i `pageCommand` dla warstw z jednym zestawem danych na całą lekcję (`PageChange`); osadzone pliki `context.assets` (`AssetAccess`); `context.document.subscribe()` dla paneli; opcjonalne metody wtyczki `bounds` („Pokaż całość”) i `paint` (miniatury stron, `PaintRequest`). Zgodne wstecz: wtyczki dla 1.0.0–1.4.0 działają bez zmian, także na stronach (każda strona ma własne dane warstwy). |
 | 1.4.0 | 1.7 | Narzędzie może mieć opcjonalną metodę `onGesture(event, layer)`, która dostaje gest dwoma palcami (`ToolGestureEvent`, punkty `ToolGesturePoint`); zwrócenie `true` na początku gestu przejmuje go w całości, a zwrócenie `false` zostawia go widokowi. Program nie cofa ani nie ponawia zmian, dopóki trwa przeciąganie lub przejęty gest (P28). Zgodne wstecz: wtyczki dla 1.0.0–1.3.0 działają bez zmian. |
 | 1.3.0 | 1.6-poprawka-5 | Narzędzie może zgłosić polem `readOnly: true`, że nie zmienia danych warstwy; dostaje wtedy zdarzenia także na zablokowanej warstwie, a jego polecenia są tam nadal pomijane. Zgodne wstecz: wtyczki dla 1.0.0–1.2.0 działają bez zmian. |

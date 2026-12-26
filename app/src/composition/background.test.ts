@@ -19,11 +19,16 @@ const SVG = strToU8('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg
 /** happy-dom decodes no images: every address but those listed as damaged loads as 320 × 200. */
 class FakeImage extends EventTarget {
   static damaged = false;
+  /** Set to hold the loading until it is called. */
+  static finish: (() => void) | undefined;
+  static slow = false;
   naturalWidth = 320;
   naturalHeight = 200;
   set src(_url: string) {
     const type = FakeImage.damaged ? 'error' : 'load';
-    queueMicrotask(() => this.dispatchEvent(new Event(type)));
+    const finish = () => this.dispatchEvent(new Event(type));
+    if (FakeImage.slow) FakeImage.finish = finish;
+    else queueMicrotask(finish);
   }
 }
 
@@ -67,6 +72,16 @@ async function chooseFile(panel: HTMLElement, bytes: Uint8Array, name: string): 
   await new Promise((resolve) => setTimeout(resolve, 20));
 }
 
+/** Chooses a file and runs `meanwhile` before the image is loaded. */
+async function chooseSlowly(panel: HTMLElement, meanwhile: () => void): Promise<void> {
+  FakeImage.slow = true;
+  await chooseFile(panel, PNG, 'a.png');
+  expect(FakeImage.finish).toBeDefined();
+  meanwhile();
+  FakeImage.finish?.();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+}
+
 async function throughFile(board: Board): Promise<Board> {
   const document = board.serialize();
   const bytes = encodeLesson({ document, files: board.assets.filesFor(document) });
@@ -79,6 +94,8 @@ async function throughFile(board: Board): Promise<Board> {
 beforeEach(() => {
   document.body.replaceChildren();
   FakeImage.damaged = false;
+  FakeImage.slow = false;
+  FakeImage.finish = undefined;
   vi.stubGlobal('Image', FakeImage);
 });
 
@@ -221,6 +238,23 @@ describe('TLO-04, TLO-05, TLO-07: settings of the patterns', () => {
     chooseKind(panel, 'axes');
     expect(shown(board).origin).toEqual({ x: 1250, y: -50 });
   });
+
+  it.each([
+    ['TLO-04', 'grid'],
+    ['TLO-07', 'axes'],
+  ] as const)('%s: choosing "%s" again changes nothing and adds no undo step', async (_, kind) => {
+    const { board, panel } = await openBoard();
+    chooseKind(panel, kind);
+    const chosen = shown(board);
+    const steps = board.history.undoCount;
+    chooseKind(panel, kind);
+    board.camera.set({ x: -2000, y: 400, zoom: 2 });
+    chooseKind(panel, kind);
+    expect(shown(board)).toEqual(chosen);
+    expect(board.history.undoCount).toBe(steps);
+    board.undo();
+    expect(shown(board).kind).toBe('color');
+  });
 });
 
 describe('TLO-08: own image', () => {
@@ -285,6 +319,82 @@ describe('TLO-08: own image', () => {
     expect(board.history.undoCount).toBe(steps);
     FakeImage.damaged = false;
     await chooseFile(panel, JPG, 'a.jpg');
+    expect(message.textContent).toBe('');
+    expect(shown(board).image).not.toBeNull();
+  });
+
+  it('TLO-08: an image loaded after its page was removed changes no other background', async () => {
+    const { board, panel } = await openBoard('16:9');
+    const second = board.pages.add()!;
+    press(panel, '[data-testid="background-scope-page"]');
+    chooseKind(panel, 'image');
+    const { lesson } = settings(board);
+    let steps = 0;
+    await chooseSlowly(panel, () => {
+      board.pages.remove(second);
+      steps = board.history.undoCount;
+    });
+    expect(settings(board)).toEqual({ lesson, pages: {} });
+    expect(board.history.undoCount).toBe(steps);
+    expect(find(panel, '[data-testid="background-image-error"]').textContent).toBe('');
+  });
+
+  it('TLO-08: an image for a single page is not taken by the lesson when the page looks like it again', async () => {
+    const { board, panel } = await openBoard('16:9');
+    press(panel, '[data-testid="background-scope-page"]');
+    chooseKind(panel, 'image');
+    const { lesson } = settings(board);
+    await chooseSlowly(panel, () => press(panel, '[data-testid="background-scope-lesson"]'));
+    expect(settings(board)).toEqual({ lesson, pages: {} });
+  });
+
+  it('TLO-08: an image loaded while another page is shown goes to its page; undo and redo show it (DAN-03)', async () => {
+    const { board, panel } = await openBoard('16:9');
+    const second = board.pages.add()!;
+    board.pages.show('p1');
+    press(panel, '[data-testid="background-scope-page"]');
+    chooseKind(panel, 'image');
+    await chooseSlowly(panel, () => board.pages.show(second));
+    expect(board.pages.currentId).toBe(second);
+    expect(settings(board).lesson.image).toBeNull();
+    expect(Object.keys(settings(board).pages)).toEqual(['p1']);
+    expect(settings(board).pages['p1']?.image).not.toBeNull();
+    board.undo();
+    expect(board.pages.currentId).toBe('p1');
+    expect(shown(board).image).toBeNull();
+    board.pages.show(second);
+    board.redo();
+    expect(board.pages.currentId).toBe('p1');
+    expect(shown(board).image).not.toBeNull();
+  });
+
+  it('TLO-08: an image chosen for the lesson stays its background when a page gets its own meanwhile', async () => {
+    const { board, panel } = await openBoard('16:9');
+    chooseKind(panel, 'image');
+    await chooseSlowly(panel, () => press(panel, '[data-testid="background-scope-page"]'));
+    expect(settings(board).lesson.image).not.toBeNull();
+    expect(settings(board).pages['p1']?.image).toBeNull();
+  });
+
+  it('WAR-03: an image chosen on a locked or hidden background changes nothing and says why (TLO-08)', async () => {
+    const { board, panel } = await openBoard();
+    chooseKind(panel, 'image');
+    const steps = board.history.undoCount;
+    const message = find(panel, '[data-testid="background-image-error"]');
+    board.setLayerLocked('bg', true);
+    await chooseFile(panel, PNG, 'a.png');
+    expect(shown(board).image).toBeNull();
+    expect(board.history.undoCount).toBe(steps);
+    expect(message.textContent).toMatch(/locked/);
+    // The message goes away when the layer is unlocked.
+    board.setLayerLocked('bg', false);
+    expect(message.textContent).toBe('');
+    board.setLayerVisible('bg', false);
+    await chooseFile(panel, PNG, 'a.png');
+    expect(shown(board).image).toBeNull();
+    expect(message.textContent).toMatch(/hidden/);
+    board.setLayerVisible('bg', true);
+    await chooseFile(panel, PNG, 'a.png');
     expect(message.textContent).toBe('');
     expect(shown(board).image).not.toBeNull();
   });

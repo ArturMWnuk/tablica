@@ -39,12 +39,18 @@ export const LINE_PALETTE: readonly string[] = [
   '#ffffff',
 ];
 
+/**
+ * What happened to a chosen file: it is the background now, it is not an image, the layer is locked
+ * or hidden, or its place (the page, the layer) was removed before it was loaded.
+ */
+export type ImportResult = 'done' | 'unreadable' | 'blocked' | 'dropped';
+
 /** What the panel needs from the plugin. */
 export interface PanelActions {
   /** Changes made when a kind is chosen (e.g. the place of the axes). */
   kindChange(kind: Background['kind']): Partial<Background>;
-  /** Embeds a chosen file and sets it as the background; false when it is not an image. */
-  importImage(file: File): Promise<boolean>;
+  /** Embeds a chosen file and sets it as the background. */
+  importImage(file: File): Promise<ImportResult>;
 }
 
 const CONTROL =
@@ -192,9 +198,12 @@ export function mountBackgroundPanel(
   };
 
   const kindButtons = BACKGROUND_KINDS.map((kind) => {
-    const node = button(t(`kind.${kind}`), 'background-kind', () =>
-      change({ kind, ...actions.kindChange(kind) }),
-    );
+    const node = button(t(`kind.${kind}`), 'background-kind', () => {
+      const target = layer();
+      // The kind already chosen: nothing changes, also not the place of the axes.
+      if (!target || backgroundOf(target.data, pageId()).kind === kind) return;
+      change({ kind, ...actions.kindChange(kind) });
+    });
     node.dataset['kind'] = kind;
     return node;
   });
@@ -286,6 +295,8 @@ export function mountBackgroundPanel(
     accept: IMAGE_TYPES.join(','),
     'data-testid': 'background-image-file',
   });
+  /** The message is about the lock; it goes away with the next change, e.g. unlocking. */
+  let blocked = false;
   file.addEventListener('change', () => {
     const chosen = file.files?.[0];
     // The same file can be chosen again.
@@ -294,11 +305,14 @@ export function mountBackgroundPanel(
     };
     if (!chosen) return;
     message.textContent = '';
+    blocked = false;
     void actions
       .importImage(chosen)
-      .catch(() => false)
-      .then((done) => {
-        if (!done) message.textContent = t('image.error');
+      .catch((): ImportResult => 'unreadable')
+      .then((result) => {
+        blocked = result === 'blocked';
+        if (blocked) message.textContent = t('image.blocked');
+        else if (result === 'unreadable') message.textContent = t('image.error');
       })
       .finally(forget);
   });
@@ -313,6 +327,8 @@ export function mountBackgroundPanel(
   const image: Section = {
     line: group(t('kind.image'), chooseFile, file, message, ...modeButtons),
     update(background) {
+      if (blocked) message.textContent = '';
+      blocked = false;
       show(image.line, background.kind === 'image');
       for (const node of modeButtons) {
         node.style.display = background.image ? '' : 'none';

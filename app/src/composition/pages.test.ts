@@ -137,6 +137,67 @@ describe('OBS-01: infinite canvas', () => {
     expect(board.camera.state).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 
+  it.each([
+    ['content on 16 screens', Array.from({ length: 16 }, (_, screen) => screen)],
+    ['two drawings 12 screens apart', [0, 12]],
+    ['two drawings 1 000 000 px apart', [0, 1_000_000 / VIEW.height]],
+  ])(
+    'OBS-01: "show all" goes under the lowest zoom of D5 to show the whole content: %s (P31)',
+    async (_, screens) => {
+      const { board } = await openBoard();
+      for (const screen of screens) {
+        board.camera.set({ x: 0, y: -screen * VIEW.height, zoom: 1 });
+        draw(board);
+      }
+      board.showAll();
+      expect(board.camera.state.zoom).toBeLessThan(0.1);
+      for (const { points } of data(board).strokes) {
+        for (const [x, y] of points) {
+          const at = board.camera.worldToScreen({ x, y });
+          expect(at.x).toBeGreaterThanOrEqual(0);
+          expect(at.x).toBeLessThanOrEqual(VIEW.width);
+          expect(at.y).toBeGreaterThanOrEqual(0);
+          expect(at.y).toBeLessThanOrEqual(VIEW.height);
+        }
+      }
+    },
+  );
+
+  it('OBS-01: a view under 10 % is moved as it is, gets no smaller and is magnified without a jump (P31, D5)', async () => {
+    const { board } = await openBoard();
+    const wheel = (deltaX: number, deltaY: number, ctrlKey: boolean) =>
+      board.input.wheel({ x: 500, y: 350, deltaX, deltaY, deltaMode: 0, ctrlKey });
+    const small = { x: 40, y: 30, zoom: 0.04 };
+    board.camera.set(small);
+    wheel(0, 100, false);
+    expect(board.camera.state).toMatchObject({ x: 40, zoom: 0.04 });
+    expect(board.camera.state.y).not.toBe(30);
+    board.camera.set(small);
+    wheel(0, 200, true);
+    expect(board.camera.state).toEqual(small);
+    wheel(0, -10, true);
+    const { zoom } = board.camera.state;
+    expect(zoom).toBeGreaterThan(0.04);
+    expect(zoom).toBeLessThan(0.05);
+    // Back in the range of D5, its lower end holds again.
+    for (let n = 0; n < 20; n += 1) wheel(0, -200, true);
+    expect(board.camera.state.zoom).toBeGreaterThan(0.1);
+    for (let n = 0; n < 200; n += 1) wheel(0, 200, true);
+    expect(board.camera.state.zoom).toBe(0.1);
+  });
+
+  it('OBS-01: a view under 10 % is saved and opened with the lesson (P31, DAN-01)', async () => {
+    const { board } = await openBoard();
+    draw(board);
+    board.camera.set({ x: 0, y: -20 * VIEW.height, zoom: 1 });
+    draw(board);
+    board.showAll();
+    const view = board.camera.state;
+    expect(view.zoom).toBeLessThan(0.1);
+    const copy = await throughFile(board);
+    expect(copy.camera.state).toEqual(view);
+  });
+
   it('OBS-01: an infinite canvas has no pages: page commands and keys do nothing (P6)', async () => {
     const { board, root } = await openBoard();
     expect(board.pages.format).toBeUndefined();
@@ -231,6 +292,19 @@ describe('OBS-02: pages', () => {
     expect(strokes(board)).toBe(2);
     expect(board.revision).toBe(revision);
     expect(board.history.undoCount).toBe(steps);
+  });
+
+  it('OBS-02: a page is added right after the current one, also in the middle (D16)', async () => {
+    const { board } = await openBoard('16:9');
+    const last = board.pages.add()!;
+    board.pages.show('p1');
+    const middle = board.pages.add()!;
+    expect(board.pages.ids).toEqual(['p1', middle, last]);
+    expect(board.pages.currentId).toBe(middle);
+    board.undo();
+    expect(board.pages.ids).toEqual(['p1', last]);
+    board.redo();
+    expect(board.pages.ids).toEqual(['p1', middle, last]);
   });
 
   it('OBS-02: pages are added after the current one, duplicated, moved and removed (D16)', async () => {

@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.8 UKOŃCZONY (weryfikacja: WARUNKOWO); następny 1.8-poprawka; 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.8-poprawka UKOŃCZONY (przed weryfikacją audytora); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -51,7 +51,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; RYS-10 K1 i RYS-11 K1: wartość wpisana w panelu przepada po kliknięciu tablicy) | 9111e09 |
 | 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.7-poprawka-weryfikacja.md`) | f29e892 |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | UKOŃCZONY (P30; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-weryfikacja.md`; OBS-01 K2: „Pokaż całość” nie pokazuje całej długiej lekcji) | a9da387 |
-| 1.8-poprawka | „Pokaż całość” w długiej lekcji i drobne usterki tła | OBS-01 (K1, K2, P31), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3–U5 i luki T1, T2 raportu 1.8) | OCZEKUJE | |
+| 1.8-poprawka | „Pokaż całość” w długiej lekcji i drobne usterki tła | OBS-01 (K1, K2, P31), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3–U5 i luki T1, T2 raportu 1.8) | UKOŃCZONY (P31; przed weryfikacją audytora) | (ten commit) |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
@@ -60,8 +60,8 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.8-poprawka` w nowej sesji, potem `/weryfikuj-etap 1 krok 1.8-poprawka`.
-2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H70 i H72 (raport 1.8), H71 po kroku 1.8-poprawka, H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
+1. `/weryfikuj-etap 1 krok 1.8-poprawka` w nowej sesji.
+2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75 (dziennik kroku 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 5. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -81,6 +81,17 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Krok 1.8-poprawka — „Pokaż całość” w długiej lekcji i drobne usterki tła
+- Polecenie właściciela (krok 1 planu z okna następnych działań). Zakres według planu: U1, U3, U4, U5, T1, T2.
+- U1 (P31): „Pokaż całość” na płótnie nie ma dolnej granicy powiększenia. Poniżej 10 % przesuwanie zachowuje powiększenie, ręczne pomniejszanie nic nie robi, a powiększanie działa bez przeskoku; po powrocie do zakresu znów obowiązuje D5.
+- U3: kliknięcie wybranego już rodzaju tła nic nie robi (każdy rodzaj, nie tylko osie). U5: komunikat także przy ukrytej warstwie tła; znika przy następnej zmianie w lekcji, np. po odblokowaniu.
+- U4: obraz jest przypisany do tła (lekcji albo strony) z chwili wyboru pliku. Dlatego obraz wybrany dla jednej strony przepada także wtedy, gdy w trakcie wczytywania użytkownik wybierze dla niej „Jak w całej lekcji”, a obraz wybrany dla całej lekcji zostaje jej tłem.
+- **API wtyczek 1.6.0 (zgodne wstecz), nieprzewidziane wprost w planie:** opcjonalne pole `page` polecenia warstwy z `dataScope: 'lesson'`. Bez niego rdzeń nie wie, której strony dotyczy obraz wczytany po zmianie strony, a U4 wymaga, żeby cofnięcie ją pokazało. Wtyczka tła 0.2.1. Bez nowych zależności, zmian formatu lekcji i nowego ADR.
+- Kontrole: lint i prettier, typy (406 plików, 0 błędów), Vitest 536/536, licencje npm (235) i Rust, build web, cargo fmt, clippy, cargo test 13/13. Playwright: pierwszy pełny przebieg 191/192 (nie przeszedł test RYS-12 „the trail away from the pointer fades out smoothly” w WebKit: 3 pośrednie klatki zanikania zamiast ponad 3), ten test osobno 12/12, dwa kolejne pełne przebiegi 192/192 bez powtórek. Test liczy klatki, więc zależy od obciążenia komputera; kodu lasera i tego testu krok nie zmienia. `pnpm test:smoke` pominięto (steruje programem właściciela), kroku nie sprawdzono w aplikacji Tauri. CI po wypchnięciu.
+- Nowe testy sprawdzono celowym psuciem kodu: wykrywają każdą z poprawionych usterek, wyłączenie `precision.ts` (kreska, elipsa i osie przy 1000 %) i dodawanie strony zawsze na końcu.
+- Zmienione oczekiwania istniejących testów: tylko numer wersji API (1.6.0).
+- Uwaga: przy bardzo małym powiększeniu cienkie kreski są blade (kreska 4 px przy około 6 % ma mniej niż pół piksela). Są widoczne, ale słabo; do oceny w H71.
+- Testy ręczne (Windows): H71 (raport 1.8) do powtórzenia; nowy H75 (TLO-08, WAR-03): „Własny obraz”, zablokuj warstwę tła, wskaż plik. → Tło bez zmian, pod przyciskiem pojawia się wyjaśnienie, które znika po odblokowaniu warstwy.
 ### 2026-12-26: Decyzja P31 i krok 1.8-poprawka w planie
 - Decyzja właściciela („Zejść poniżej 10 %”): „Pokaż całość” zawsze pokazuje całą treść, także poniżej 10 %; ręczne powiększanie zostaje w zakresie 10–1000 %. Zapisane w planie jako P31, z odnośnikiem przy D5.
 - Krok 1.8-poprawka dopisany do planu i tabeli kroków: U1, U3, U4, U5 oraz luki w testach T1 i T2. Poza zakresem: U2 (najpóźniej przed wydaniem na Linuksa), U6 i U7 (bez terminu). Kod i MACIERZ bez zmian.

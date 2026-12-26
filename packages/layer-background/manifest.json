@@ -1,7 +1,7 @@
 {
   "id": "layer-background",
-  "version": "0.2.0",
-  "apiVersion": "1.5.0",
+  "version": "0.2.1",
+  "apiVersion": "1.6.0",
   "translations": {
     "pl": {
       "name": "Tło",
@@ -39,6 +39,7 @@
       "image": {
         "choose": "Wybierz obraz…",
         "error": "Nie udało się wczytać obrazu. Wybierz plik PNG, JPG lub SVG.",
+        "blocked": "Obrazu nie ustawiono, bo warstwa tła jest zablokowana lub ukryta. Odblokuj ją lub pokaż i wybierz obraz ponownie.",
         "stretch": "Rozciągnij",
         "fit": "Dopasuj",
         "fill": "Wypełnij",
@@ -82,6 +83,7 @@
       "image": {
         "choose": "Choose an image…",
         "error": "The image could not be read. Choose a PNG, JPG or SVG file.",
+        "blocked": "The image was not set because the background layer is locked or hidden. Unlock or show it and choose the image again.",
         "stretch": "Stretch",
         "fit": "Fit",
         "fill": "Fill",

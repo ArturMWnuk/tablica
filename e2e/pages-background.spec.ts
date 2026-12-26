@@ -96,7 +96,139 @@ async function scrollBy(page: Page, x: number, y: number): Promise<void> {
   );
 }
 
+async function zoomBy(page: Page, deltaY: number): Promise<void> {
+  await board(page).hover({ position: { x: 300, y: 300 } });
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, deltaY);
+  await page.keyboard.up('Control');
+}
+
+/**
+ * Compares the drawing canvas with its picture remembered by the previous call: the part of the
+ * painted pixels that differ clearly. The first call returns 0.
+ */
+async function inkDifference(page: Page): Promise<number> {
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  return board(page).evaluate((element) => {
+    const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-canvas');
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) throw new Error('No drawing canvas');
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const store = window as unknown as { rememberedInk?: Uint8ClampedArray };
+    const before = store.rememberedInk ?? data;
+    store.rememberedInk = data;
+    let [painted, different] = [0, 0];
+    for (let at = 3; at < data.length; at += 4) {
+      if (data[at]! > 0 || before[at]! > 0) painted += 1;
+      if (Math.abs(data[at]! - before[at]!) > 64) different += 1;
+    }
+    if (painted < 100) throw new Error('Nothing painted');
+    return different / painted;
+  });
+}
+
+/** Middle rows of the horizontal strokes crossing the middle column of the board. */
+async function strokeRows(page: Page): Promise<number[]> {
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  return board(page).evaluate((element) => {
+    const canvas = element.querySelector<HTMLCanvasElement>('canvas.drawing-canvas');
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) throw new Error('No drawing canvas');
+    const { data } = context.getImageData(Math.round(canvas.width / 2), 0, 1, canvas.height);
+    const rows: number[] = [];
+    let start = -1;
+    for (let y = 0; y <= canvas.height; y += 1) {
+      const painted = y < canvas.height && data[y * 4 + 3]! > 0;
+      if (painted && start < 0) start = y;
+      if (!painted && start >= 0) {
+        rows.push((start + y - 1) / 2);
+        start = -1;
+      }
+    }
+    return rows;
+  });
+}
+
 test.describe('OBS-01: infinite canvas', () => {
+  for (const [name, prepare, points] of [
+    [
+      'a stroke',
+      async () => {},
+      [
+        [200, 200],
+        [420, 330],
+        [600, 180],
+      ],
+    ],
+    [
+      'an ellipse',
+      async (page: Page) => {
+        await page.locator('[data-testid="tool"][data-tool="layer-drawing/shape"]').click();
+        await page.locator('[data-panel="layer-drawing/shape"] [data-kind="ellipse"]').click();
+      },
+      [
+        [200, 150],
+        [600, 400],
+      ],
+    ],
+    [
+      'the axes',
+      async (page: Page) => {
+        await page.locator('[data-testid="tool"][data-tool="layer-drawing/axes"]').click();
+      },
+      [[400, 300]],
+    ],
+  ] as const) {
+    for (const wheel of [0, -5000]) {
+      const zoom = wheel ? '1000 %' : '100 %';
+      test(`OBS-01: ${name}: the same shape 1 000 000 px away at ${zoom}`, async ({ page }) => {
+        await openBoard(page);
+        await prepare(page);
+        if (wheel) await zoomBy(page, wheel);
+        await mouseStroke(page, points);
+        expect(await inkDifference(page)).toBe(0);
+        const distance = wheel ? 10_000_000 : 1_000_000;
+        for (const shift of [distance, -2 * distance]) {
+          await scrollBy(page, shift, shift);
+          expect((await ink(page)).count).toBe(0);
+          await mouseStroke(page, points);
+          // Measured: nothing differs; painted without precision.ts at 1000 %, at least 1.7 %.
+          expect(await inkDifference(page)).toBeLessThan(0.005);
+        }
+      });
+    }
+  }
+
+  for (const [name, screens] of [
+    ['content on 16 screens', Array.from({ length: 16 }, (_, screen) => screen)],
+    ['two drawings 12 screens apart', [0, 12]],
+  ] as const) {
+    test(`OBS-01: "show all" shows the whole lesson under 10 % too: ${name} (P31)`, async ({
+      page,
+    }) => {
+      await openBoard(page);
+      const { width, height } = (await board(page).boundingBox())!;
+      let shown = 0;
+      for (const screen of screens) {
+        await scrollBy(page, 0, (screen - shown) * height);
+        shown = screen;
+        await mouseStroke(page, [
+          [100, height / 2],
+          [width - 100, height / 2],
+        ]);
+      }
+      await page.getByTestId('view-all').click();
+      const rows = await strokeRows(page);
+      expect(rows).toHaveLength(screens.length);
+      const gaps = rows.slice(1).map((row, index) => row - rows[index]!);
+      expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(3);
+    });
+  }
+
   test('OBS-01: the board paints the same 1 000 000 px away in every direction', async ({
     page,
   }) => {

@@ -65,7 +65,7 @@ class LayerHistoryEntry implements HistoryEntry {
     readonly layerId: string,
     private readonly record: LayerRecord,
     private readonly command: LayerCommand<unknown>,
-    /** Page on which the change was made; undefined in an infinite canvas. */
+    /** Page the change is about, shown by undo and redo; undefined in an infinite canvas. */
     readonly pageId: string | undefined,
   ) {}
 
@@ -331,8 +331,8 @@ export class Board {
 
   /**
    * OBS-01 K2: "show all". In a lesson with pages it shows the whole page; in an infinite canvas
-   * the content of all visible layers, not magnified over 100 %, or the starting view when the
-   * canvas is empty.
+   * the content of all visible layers, not magnified over 100 % and as small as it takes, also
+   * under the 10 % of D5 (P31), or the starting view when the canvas is empty.
    */
   showAll(): void {
     const view = this.host?.size;
@@ -346,7 +346,7 @@ export class Board {
     }
     const content = this.contentBounds();
     this.camera.set(
-      content ? fitCamera(content, view, { min: MIN_ZOOM, max: 1 }) : { x: 0, y: 0, zoom: 1 },
+      content ? fitCamera(content, view, { min: 0, max: 1 }) : { x: 0, y: 0, zoom: 1 },
     );
   }
 
@@ -625,7 +625,7 @@ export class Board {
     // WAR-03 K1: a locked layer is protected against every change made by its plugin.
     // WAR-02 K1: a hidden layer takes no input, also not from shortcuts and panels.
     if (record.locked || !record.visible) return;
-    const pageId = this.document.currentPageId;
+    const pageId = this.pageOf(record, command.page);
     try {
       this.history.execute(
         new LayerHistoryEntry(layerId, record, command as LayerCommand<unknown>, pageId),
@@ -636,6 +636,16 @@ export class Board {
     }
     this.host?.render(layerId);
     this.reportContent(record, pageId);
+  }
+
+  /**
+   * Page a command is about: the one shown now, unless a lesson-wide layer names another page of
+   * the lesson (API 1.6.0). A layer with separate data on every page always works on the shown one.
+   */
+  private pageOf(record: LayerRecord, named: string | undefined): string | undefined {
+    const { currentPageId, pageIds } = this.document;
+    const usable = named !== undefined && record.live.isLessonWide && pageIds.includes(named);
+    return usable ? named : currentPageId;
   }
 
   private reportContent(record: LayerRecord, pageId: string | undefined): void {

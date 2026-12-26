@@ -46,11 +46,16 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - Tło tablicy: dowolny kolor (TLO-01), kratka (TLO-04), linie z opcjonalnym marginesem (TLO-05), papier milimetrowy (TLO-06), układ współrzędnych z podziałką (TLO-07) i własny obraz PNG, JPG lub SVG w pięciu trybach (TLO-08). Kolor linii ustawia się niezależnie od koloru tła, a w trybie stron pojedyncza strona może mieć własne tło.
 - Strony, tła i osadzone obrazy są zapisywane w pliku lekcji (schemat lekcji 2; starsze lekcje nadal się otwierają) (DAN-01, TLO-08).
 - API wtyczek 1.5.0 (zgodne wstecz): strony lekcji, osadzone pliki, powiadomienia o zmianach dokumentu, granice i rysowanie zawartości warstwy (WAR-12).
+- API wtyczek 1.6.0 (zgodne wstecz): polecenie warstwy wspólnej dla całej lekcji może wskazać stronę, której dotyczy (WAR-12).
 
 ### Zmieniono
 - Cofanie i ponawianie nic nie robią w trakcie przeciągania na tablicy (rysowania, wymazywania, przesuwania, skalowania); działają znów po puszczeniu przycisku lub podniesieniu rysika (DAN-03, RYS-03, RYS-14).
 
 ### Poprawiono
+- „Pokaż całość” pokazuje całą treść także w bardzo długiej lekcji, w razie potrzeby poniżej 10 %; wcześniej część treści, a czasem cała, zostawała poza ekranem. Ręczne powiększanie nadal działa w zakresie 10–1000 % (OBS-01).
+- Ponowne kliknięcie tła „Układ współrzędnych” nie przesuwa osi i nie dodaje kroku cofania (TLO-07, DAN-03).
+- Obraz tła, który wczytał się po usunięciu swojej strony, nie staje się tłem całej lekcji, a po przejściu na inną stronę cofnięcie pokazuje stronę, której dotyczy (TLO-08, DAN-03).
+- Wybór obrazu tła na zablokowanej lub ukrytej warstwie daje komunikat z wyjaśnieniem (TLO-08, WAR-03).
 - Wartość wpisana w panelu układu współrzędnych lub osi liczbowej (zakres, krok, opis osi) działa także wtedy, gdy zamiast Enter lub Tab od razu kliknie się tablicę; Delete usuwa potem zaznaczony obiekt. Tak samo działają pozostałe pola tekstowe paneli i paska ustawień (RYS-10, RYS-11).
 - Przerwany łuk cyrkla (schowanie cyrkla lub zmiana aktywnej warstwy w trakcie obrotu) znika z ekranu (RYS-09).
 - Delete w trakcie przeciągania przedziału na osi liczbowej nic nie robi, więc oś nie znika i nie wraca po puszczeniu przycisku (RYS-11, RYS-14).

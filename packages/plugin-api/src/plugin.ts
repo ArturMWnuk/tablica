@@ -82,6 +82,13 @@ export interface LayerCommand<TData> {
   apply(data: TData): void;
   /** Undoes the change. */
   revert(data: TData): void;
+  /**
+   * Only for {@link LayerPlugin.dataScope} `lesson`: identifier of the page the change is about,
+   * when it is not the page shown now (e.g. something was loading while the user went to another
+   * page). Undo and redo show this page. Ignored when the lesson has no such page. Optional.
+   * @since API 1.6.0
+   */
+  readonly page?: string;
 }
 
 /** Access to one layer owned by the plugin. */

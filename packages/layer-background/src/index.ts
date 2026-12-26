@@ -9,6 +9,7 @@ import {
   changeBackground,
   createData,
   deserialize,
+  hasOwnBackground,
   pageCommand,
   serialize,
 } from './model';
@@ -92,21 +93,39 @@ export default defineLayerPlugin<BackgroundData>({
           },
           async importImage(file) {
             const id = layerId();
-            if (id === undefined) return false;
-            // The layer and the page of the moment of choosing: loading takes a while.
+            if (id === undefined) return 'dropped';
+            // Loading takes a while, so the image is for the layer and the background (of the
+            // lesson or of a single page) of the moment of choosing.
             const layer = context.document.layer<BackgroundData>(id);
-            const pageId = context.document.page()?.id;
+            const shownPage = context.document.page()?.id;
+            const ownPage = hasOwnBackground(layer.data, shownPage) ? shownPage : undefined;
             const bytes = new Uint8Array(await file.arrayBuffer());
             const type = imageType(bytes);
-            if (!type) return false;
+            if (!type) return 'unreadable';
             const asset = store.add(bytes, type);
             const picture = await images?.load(asset);
-            if (!picture) return false;
+            if (!picture) return 'unreadable';
+            // The page is gone or looks like the lesson again: no other background takes the image.
+            if (ownPage !== undefined && !hasOwnBackground(layer.data, ownPage)) return 'dropped';
             const image = { asset, ...naturalSize(picture) };
-            layer.execute(
-              changeBackground(layer.data, pageId, { kind: 'image', image, ...areaChange() }),
-            );
-            return true;
+            const command = changeBackground(layer.data, ownPage, {
+              kind: 'image',
+              image,
+              ...areaChange(),
+            });
+            let applied = false;
+            layer.execute({
+              ...command,
+              ...(ownPage === undefined ? {} : { page: ownPage }),
+              apply(data) {
+                applied = true;
+                command.apply(data);
+              },
+            });
+            if (applied) return 'done';
+            // WAR-03: ignored on a locked (or hidden) layer; a removed layer needs no explanation.
+            const present = context.document.layers().some((item) => item.id === id);
+            return present ? 'blocked' : 'dropped';
           },
         }),
     });
