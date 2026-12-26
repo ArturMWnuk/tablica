@@ -265,6 +265,28 @@ describe('RYS-11: number line', () => {
     expect(board.history.entries).toHaveLength(1);
   });
 
+  it('RYS-11, RYS-14: Delete while an interval is dragged does nothing; the interval is one step', async () => {
+    const board = await withLine();
+    const remove = find<HTMLButtonElement>(panel(board, 'selection'), 'button');
+    board.input.pointerDown(pointer(...at(board, 1)));
+    board.input.pointerMove(pointer(...at(board, 5)));
+    key(board, 'Delete');
+    key(board, 'Backspace');
+    remove.click();
+    expect(data(board).objects).toHaveLength(1);
+    expect(board.history.entries).toHaveLength(1);
+    board.input.pointerUp(pointer(...at(board, 5), { buttons: 0 }));
+    expect(line(board).marks).toMatchObject([{ from: 1, to: 5 }]);
+    expect(board.history.entries).toHaveLength(2);
+    board.undo();
+    expect(line(board).marks).toEqual([]);
+    // After the drag, also a cancelled one, Delete works again.
+    board.input.pointerDown(pointer(...at(board, 1)));
+    board.input.pointerCancel(pointer(...at(board, 5)));
+    key(board, 'Delete');
+    expect(data(board).objects).toEqual([]);
+  });
+
   it('RYS-14: a number line is selected, moved, scaled and deleted', async () => {
     const board = await withLine();
     const inserted = line(board);

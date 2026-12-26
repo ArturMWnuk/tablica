@@ -41,3 +41,16 @@ export function releasePointerFocus(event: MouseEvent): void {
   if (isTextField(focused)) return;
   focused.blur();
 }
+
+/**
+ * A press on the board ends typing in a text field outside it (a plugin panel, the settings bar),
+ * as a click elsewhere on a page does: the field reports its value (`change`) before the active
+ * tool gets the press, and its keys no longer catch Delete (RYS-10 K1, RYS-11 K1). The browser does
+ * not do it itself, because the board prevents the default action of the press. A text editor
+ * that a layer shows on the board keeps the focus and ends its work itself.
+ */
+export function leaveTextField(board: HTMLElement): void {
+  const focused = board.ownerDocument.activeElement;
+  if (!(focused instanceof HTMLElement) || !isTextField(focused)) return;
+  if (!board.contains(focused)) focused.blur();
+}

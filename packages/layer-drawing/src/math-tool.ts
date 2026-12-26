@@ -127,6 +127,7 @@ export class MathTool {
     const line = this.selected('number-line');
     if (line && line === hit.item) {
       const from = lineValue(line, event.world.x, HIT_TOLERANCE_PX / zoom);
+      this.selection.hold();
       return { kind: 'mark', line, from, before: contentOf(layer.data) };
     }
     this.selection.grabElement(event, layer, hit.item.id);
@@ -151,6 +152,7 @@ export class MathTool {
     layer: LayerHandle<DrawingData>,
   ): void {
     const view = this.viewOf(layer.id);
+    if (event.phase !== 'move') this.selection.letGo();
     if (event.phase === 'cancel') {
       view?.setPreview(undefined);
       return;

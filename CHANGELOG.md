@@ -46,6 +46,9 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 - Cofanie i ponawianie nic nie robią w trakcie przeciągania na tablicy (rysowania, wymazywania, przesuwania, skalowania); działają znów po puszczeniu przycisku lub podniesieniu rysika (DAN-03, RYS-03, RYS-14).
 
 ### Poprawiono
+- Wartość wpisana w panelu układu współrzędnych lub osi liczbowej (zakres, krok, opis osi) działa także wtedy, gdy zamiast Enter lub Tab od razu kliknie się tablicę; Delete usuwa potem zaznaczony obiekt. Tak samo działają pozostałe pola tekstowe paneli i paska ustawień (RYS-10, RYS-11).
+- Przerwany łuk cyrkla (schowanie cyrkla lub zmiana aktywnej warstwy w trakcie obrotu) znika z ekranu (RYS-09).
+- Delete w trakcie przeciągania przedziału na osi liczbowej nic nie robi, więc oś nie znika i nie wraca po puszczeniu przycisku (RYS-11, RYS-14).
 - Poprawka wpisywana w zapisanym wcześniej tekście nie ginie, gdy w trakcie edycji cofnięto utworzenie tego tekstu: zostaje zapisana jako nowy tekst (RYS-13, DAN-03).
 - Tekst pisany na nowo dodanej warstwie nie ginie po cofnięciu: pierwsze cofnięcie zabiera sam tekst, który można przywrócić, a drugie warstwę; ponowienie usunięcia warstwy nie usuwa świeżo wpisanego na niej tekstu (RYS-13, DAN-03).
 - Opis metody `deactivate()` w API wtyczek wymienia także cofnięcie dodania i ponowienie usunięcia warstwy (WAR-12).

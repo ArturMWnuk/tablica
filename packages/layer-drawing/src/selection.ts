@@ -44,6 +44,8 @@ type Gesture =
   | { kind: 'vertex'; index: number; before: DrawingContent; shape: Shape }
   | { kind: 'rect'; start: Point; end: Point; add: boolean }
   | { kind: 'lasso'; points: Point[]; add: boolean }
+  /** Another tool is changing the selected element (RYS-11 K2: marking an interval). */
+  | { kind: 'held' }
   | { kind: 'none' };
 
 export class SelectionTool {
@@ -132,6 +134,19 @@ export class SelectionTool {
       moved: false,
     };
     this.refresh(layer.id);
+  }
+
+  /**
+   * Another tool starts changing the selected element in a drag. As in the drags of this tool, the
+   * element is not deleted until {@link SelectionTool.letGo}: lifting would bring it back.
+   */
+  hold(): void {
+    this.gesture = { kind: 'held' };
+  }
+
+  /** The drag of the other tool has ended. */
+  letGo(): void {
+    if (this.gesture.kind === 'held') this.gesture = { kind: 'none' };
   }
 
   onPointer(mode: SelectionMode, event: ToolPointerEvent, layer: LayerHandle<DrawingData>): void {
@@ -334,6 +349,7 @@ export class SelectionTool {
         this.refresh(layer.id);
         return;
       }
+      case 'held':
       case 'none':
         return;
     }
@@ -366,6 +382,7 @@ export class SelectionTool {
         this.selection = ids.size > 0 ? { layer, ids } : undefined;
         break;
       }
+      case 'held':
       case 'none':
         break;
     }

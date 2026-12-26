@@ -253,6 +253,103 @@ test.describe('RYS-06–RYS-09: instruments', () => {
   });
 });
 
+/** Whether anything is painted on a live canvas (elements being created) of a drawing layer. */
+function liveInk(page: Page): Promise<boolean> {
+  return board(page).evaluate((element) =>
+    [...element.querySelectorAll<HTMLCanvasElement>('canvas.drawing-live')].some((canvas) => {
+      if (canvas.width === 0 || canvas.height === 0) return false;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No live canvas');
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value, index) => index % 4 === 3 && value > 0);
+    }),
+  );
+}
+
+test.describe('RYS-09: an interrupted turn of the compass', () => {
+  for (const interruption of ['hiding the compass', 'changing the active layer']) {
+    test(`RYS-09: ${interruption} leaves no trace of the arc`, async ({ page }) => {
+      await openBoard(page);
+      await page.getByTestId('layer-add-type').selectOption('layer-drawing');
+      await page.getByTestId('layer-add').click();
+      await expect(board(page).locator(':scope > .layer[data-status="ready"]')).toHaveCount(4);
+      await selectTool(page, 'pen');
+      const toggle = panel(page, 'instruments').locator('[data-instrument="compass"]');
+      await toggle.click();
+      const compass = instrument(page, 'compass');
+      const [cx, cy] = await middle(page, compass.locator('[data-grip="move"]'));
+      const [hx, hy] = await middle(page, compass.locator('[data-grip="draw"]'));
+      const { x: left, y: top } = await origin(page);
+      // Used with the keyboard, because the mouse is turning the compass. The added layer is the
+      // active one; the first drawing layer lies below it.
+      const control =
+        interruption === 'hiding the compass'
+          ? toggle
+          : page.locator('li[data-plugin-id="layer-drawing"]').last().getByTestId('layer-select');
+      await control.focus();
+      await page.mouse.move(left + hx, top + hy);
+      await page.mouse.down();
+      await page.mouse.move(left + cx, top + cy + 120, { steps: 8 });
+      expect(await liveInk(page)).toBe(true);
+      await page.keyboard.press('Enter');
+      expect(await liveInk(page)).toBe(false);
+      await page.mouse.move(left + cx - 120, top + cy, { steps: 8 });
+      await page.mouse.up();
+      expect(await liveInk(page)).toBe(false);
+      // Nothing was added to the lesson: the only step is the added layer.
+      await page.getByTestId('undo').click();
+      await expect(page.getByTestId('undo')).toBeDisabled();
+    });
+  }
+});
+
+/** Types into a field without leaving it: no Enter and no Tab. */
+async function typeOnly(field: Locator, value: string): Promise<void> {
+  await field.click();
+  await field.press('ControlOrMeta+a');
+  await field.pressSequentially(value);
+}
+
+test.describe('RYS-10, RYS-11: values typed in the panel without Enter and Tab', () => {
+  const fields = [
+    { id: 'RYS-10', tool: 'axes', field: 'drawing-axes-xmax', values: ['5', '7'] },
+    { id: 'RYS-10', tool: 'axes', field: 'drawing-axes-label-x', values: ['czas', 't'] },
+    { id: 'RYS-11', tool: 'number-line', field: 'drawing-line-max', values: ['5', '6'] },
+    { id: 'RYS-11', tool: 'number-line', field: 'drawing-line-step', values: ['2', '4'] },
+  ] as const;
+  for (const { id, tool, field, values } of fields) {
+    test(`${id}: the value of ${field} counts when the board is clicked`, async ({ page }) => {
+      await openBoard(page);
+      await selectTool(page, tool);
+      const input = panel(page, tool).getByTestId(field);
+      const undo = page.getByTestId('undo');
+      const [first, second] = values;
+      const click = () => boardClick(page, 300, 260);
+      // A column of the object, away from its labels and from the pointer.
+      const column = () => inkRows(page, 205, 60, 460);
+      // Before inserting: the panel then shows the values of the inserted, selected object.
+      await typeOnly(input, first);
+      await click();
+      await expect(input).toHaveValue(first);
+      await expect(input).not.toBeFocused();
+      expect((await column()).length).toBeGreaterThan(0);
+      // With the object selected: a press on it stores the value as one step (on a number line
+      // the same click also marks a point, which is the next step).
+      await typeOnly(input, second);
+      await click();
+      await expect(input).toHaveValue(second);
+      if (tool === 'number-line') await undo.click();
+      await undo.click();
+      await expect(input).toHaveValue(first);
+      // The field does not keep the keys: Delete removes the selected object.
+      await typeOnly(input, second);
+      await click();
+      await page.keyboard.press('Delete');
+      expect(await column()).toEqual([]);
+    });
+  }
+});
+
 test.describe('RYS-10, RYS-11: axes and the number line', () => {
   test('RYS-10: a click inserts the axes; the panel changes the selected ones', async ({
     page,

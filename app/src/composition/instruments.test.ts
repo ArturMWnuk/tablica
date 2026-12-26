@@ -2,7 +2,7 @@
 // Drawing instruments through the input pipeline: ruler (RYS-06), set squares (RYS-07),
 // protractor (RYS-08) and compass (RYS-09). The board has no size in these tests, so an instrument
 // is inserted with its middle at the origin of the view.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Board } from '../lib/core/board';
 import {
   CM,
@@ -500,6 +500,52 @@ describe('RYS-09: compass', () => {
     board.input.pointerUp(pointer(...around([0, 0], start, 40), { buttons: 0 }));
     expect(data(board).strokes).toEqual([]);
   });
+
+  /** Live canvases (elements being created) with something painted on them. */
+  function watchLiveCanvases(): Set<HTMLCanvasElement> {
+    const painted = new Set<HTMLCanvasElement>();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      const marks: Record<string, () => unknown> = {
+        fill: () => painted.add(this),
+        clearRect: () => painted.delete(this),
+      };
+      const get = (_: object, name: string) =>
+        (this.className === 'drawing-live' && marks[name]) || (() => ({ width: 0 }));
+      return new Proxy({}, { get, set: () => true }) as never;
+    });
+    return painted;
+  }
+
+  it.each(['hiding the compass', 'changing the active layer'])(
+    'RYS-09: %s during a turn leaves no trace of the arc',
+    async (interruption) => {
+      const painted = watchLiveCanvases();
+      try {
+        const board = await withInstrument('compass');
+        const second = await board.addLayer('layer-drawing');
+        board.document.setActiveLayer('d');
+        const steps = board.history.entries.length;
+        const start = gripOf('compass', 'draw');
+        board.input.pointerDown(pointer(...start));
+        board.input.pointerMove(pointer(...around([0, 0], start, 40)));
+        expect(painted.size).toBe(1);
+        if (interruption === 'hiding the compass') toggle(board, 'compass');
+        else board.document.setActiveLayer(second);
+        expect(painted.size).toBe(0);
+        // The rest of the same drag draws nothing either.
+        board.input.pointerMove(pointer(...around([0, 0], start, 80)));
+        board.input.pointerUp(pointer(...around([0, 0], start, 80), { buttons: 0 }));
+        expect(painted.size).toBe(0);
+        expect(data(board).strokes).toEqual([]);
+        expect(data(board, second).strokes).toEqual([]);
+        expect(board.history.entries).toHaveLength(steps);
+      } finally {
+        vi.restoreAllMocks();
+      }
+    },
+  );
 
   it('RYS-14: an arc of the compass is saved, selected, moved and deleted like a stroke', async () => {
     const board = await withInstrument('compass');

@@ -20,7 +20,7 @@ import {
 } from '../lib/core/input-router';
 import { LATENCY_THRESHOLD_MS, LatencyMeter } from '../lib/core/latency';
 import type { PluginSource } from '../lib/core/plugin-manager';
-import { isControl, isTextField, releasePointerFocus } from '../lib/ui/focus';
+import { isControl, isTextField, leaveTextField, releasePointerFocus } from '../lib/ui/focus';
 import { builtinPlugins, DEFAULT_TOOL } from './builtin';
 import { createTestBoard, documentOf, layerOf } from './test-support';
 
@@ -454,6 +454,33 @@ describe('WEJ-04: mouse and keyboard', () => {
       expect(document.activeElement).toBe(field);
     } finally {
       window.removeEventListener('click', releasePointerFocus);
+      document.body.innerHTML = '';
+    }
+  });
+});
+
+describe('RYS-10, RYS-11: a press on the board ends typing in a panel', () => {
+  it('RYS-10, RYS-11: a field of a panel loses the focus, a field on the board keeps it', () => {
+    document.body.innerHTML =
+      '<main><textarea></textarea></main><input type="text" /><button type="button">Pen</button>';
+    const board = document.querySelector('main');
+    const editor = document.querySelector('textarea');
+    const field = document.querySelector('input');
+    const button = document.querySelector('button');
+    if (!board || !editor || !field || !button) throw new Error('No test controls');
+    try {
+      field.focus();
+      leaveTextField(board);
+      expect(document.activeElement).toBe(document.body);
+      // The text editor of a layer lies on the board and ends its work itself (RYS-13).
+      editor.focus();
+      leaveTextField(board);
+      expect(document.activeElement).toBe(editor);
+      // Other controls keep the rules of WEJ-04.
+      button.focus();
+      leaveTextField(board);
+      expect(document.activeElement).toBe(button);
+    } finally {
       document.body.innerHTML = '';
     }
   });

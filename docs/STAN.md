@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.7 UKOŃCZONY (weryfikacja: WARUNKOWO); następny 1.7-poprawka, potem 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.7-poprawka UKOŃCZONY (przed weryfikacją); następny 1.8; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -49,7 +49,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.6-poprawka-6 | Tekst w trakcie pisania przy cofaniu zmian struktury | RYS-13, DAN-03, WAR-12 (K1), DAN-01 (K4, test) (zalecenia 1, 2 i 4 raportu 1.6-poprawka-3) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.6-poprawka-6-weryfikacja.md`; poprawka zapisanego tekstu ginie po cofnięciu jego utworzenia, RYS-13) | 0f6003c |
 | 1.6-poprawka-7 | Poprawka tekstu, którego utworzenie cofnięto | RYS-13, DAN-03 (zalecenie 1 raportu 1.6-poprawka-6) | UKOŃCZONY (weryfikacja: ZALICZONY, `docs/raporty/ETAP-1-krok-1.6-poprawka-7-weryfikacja.md`) | 9f70a1c |
 | 1.7 | Figury, przyrządy, narzędzia matematyczne | RYS-05–11, domknięcie RYS-14 (K4, P22), DAN-03 (P28) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; RYS-10 K1 i RYS-11 K1: wartość wpisana w panelu przepada po kliknięciu tablicy) | 9111e09 |
-| 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | OCZEKUJE | |
+| 1.7-poprawka | Wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania | RYS-10 (K1), RYS-11 (K1, K2), RYS-09 (K2), RYS-14 (K2, K3) (usterki U1–U3 raportu 1.7) | UKOŃCZONY (kontrole zielone, przed weryfikacją audytora) | (ten commit) |
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | OCZEKUJE | |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
@@ -59,7 +59,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.7-poprawka` (usterki U1–U3), potem `/weryfikuj-etap 1 krok 1.7-poprawka`.
+1. `/weryfikuj-etap 1 krok 1.7-poprawka`, najlepiej w nowej sesji.
 2. Właściciel: odpowiedzieć na pytania o interpretacje z kroku 1.7 (otwarte pytania poniżej). Potem `/realizuj-krok 1.8`.
 3. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
 4. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
@@ -80,6 +80,15 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-26: Krok 1.7-poprawka — wartości z panelu, przerwany łuk i Delete w trakcie zaznaczania
+- Polecenie właściciela („Zrealizuj krok”). Usterki U1–U3 raportu `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md`; każda najpierw odtworzona testem, który nie przechodził.
+- U1 (RYS-10 K1, RYS-11 K1): naciśnięcie tablicy kończy edycję pola tekstowego poza nią (`leaveTextField` w `app/src/lib/ui/focus.ts`, wywołane w `Board.svelte` przed przekazaniem naciśnięcia narzędziu). Pole zgłasza wtedy wartość tak jak po Tab. Rozwiązanie w rdzeniu, bez wiedzy o warstwach, więc dotyczy też pozostałych pól paneli i paska ustawień. Edytor tekstu na tablicy (RYS-13) bez zmian.
+- U2 (RYS-09): `InstrumentTool` pamięta warstwę rozpoczętego ruchu i przy jego przerwaniu czyści podgląd łuku na tej warstwie.
+- U3 (RYS-11, RYS-14): zaznaczanie przedziału wstrzymuje usuwanie zaznaczenia (`SelectionTool.hold`), tak jak przesuwanie i skalowanie.
+- API wtyczek, format lekcji i zależności bez zmian; bez nowego ADR.
+- Kontrole: lint i prettier, typy (393 pliki, 0 błędów), Vitest 455/455, licencje npm 235 i Rust, build web, Playwright 150/150 (Chromium i WebKit po 75; oba silniki w osobnych przebiegach, a testy pól panelu po ich ostatniej zmianie razem z całym plikiem `e2e/shapes.spec.ts`), cargo fmt, clippy, cargo test 13/13. `pnpm test:smoke` pominięto (steruje programem właściciela).
+- Problem: w pierwszym pełnym przebiegu e2e w WebKit padły dwa testy lasera (RYS-12), gdy procesor zajmował też Chrome właściciela. Ślad zanika po 2 s, a odczyt przyszedł za późno. Osobno przeszły 15/15, a cały zestaw WebKit z 4 procesami (`--workers=4`) w całości.
+- Test ręczny do powtórzenia: H50 (ma teraz działać także bez Enter).
 ### 2026-12-26: Krok 1.7-poprawka w planie
 - Decyzja właściciela („Dopisz U1–U3”): krok 1.7-poprawka dopisany do planu i tabeli kroków, przed krokiem 1.8. Usterki U4–U7 raportu `docs/raporty/ETAP-1-krok-1.7-weryfikacja.md` pozostają bez wskazanego kroku (U7 najpóźniej w 1.13). Kod i MACIERZ bez zmian.
 ### 2026-12-26: Weryfikacja kroku 1.7

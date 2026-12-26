@@ -2,7 +2,7 @@
   import type { Board } from '../lib/core/board';
   import { toInputEvent } from '../lib/core/input-router';
   import { t } from '../lib/i18n/i18n.svelte';
-  import { isControl, isTextField, releasePointerFocus } from '../lib/ui/focus';
+  import { isControl, isTextField, leaveTextField, releasePointerFocus } from '../lib/ui/focus';
 
   interface Props {
     board: Board;
@@ -46,6 +46,8 @@
   }
 
   function onPointerDown(event: PointerEvent) {
+    // First, so a value typed in a panel counts for this press.
+    if (element) leaveTextField(element);
     if (!board.input.pointerDown(input(event))) return;
     event.preventDefault();
     try {

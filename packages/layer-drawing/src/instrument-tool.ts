@@ -31,6 +31,8 @@ import { type DrawingView, paintStroke } from './view';
 
 interface Drag {
   readonly grip: GripKind;
+  /** Layer of the drag: an unfinished arc is shown there. */
+  readonly layerId: string;
   readonly start: Point;
   readonly before: Instrument;
   /** Direction from the middle to the pointer at the last event and the whole turn since then. */
@@ -69,8 +71,7 @@ export class InstrumentTool {
   toggle(kind: InstrumentKind): void {
     if (this.shown.some((item) => item.kind === kind)) {
       this.shown = this.shown.filter((item) => item.kind !== kind);
-      this.drag = undefined;
-      this.gesture = undefined;
+      this.drop();
     } else {
       const layer = this.activeView()?.layer;
       const centre = layer?.camera.screenToWorld({
@@ -109,14 +110,14 @@ export class InstrumentTool {
     const drag = this.drag;
     if (!drag) return false;
     if (event.phase === 'cancel') {
-      this.release(layer.id);
+      this.release();
       this.replace(drag.before);
       return true;
     }
-    this.move(drag, event, layer.id);
+    this.move(drag, event);
     if (event.phase === 'up') {
       const arc = drag.grip === 'draw' ? this.arc(drag) : undefined;
-      this.release(layer.id);
+      this.release();
       if (arc) layer.execute(addStroke(arc));
     }
     return true;
@@ -141,11 +142,12 @@ export class InstrumentTool {
     return true;
   }
 
-  /** The active tool ends its work: a drag in progress is dropped (an unfinished arc too). */
+  /**
+   * A drag in progress is dropped, an unfinished arc too: the active tool ends its work (maybe
+   * because another layer has become the active one) or an instrument is hidden.
+   */
   drop(): void {
-    const id = this.activeLayerId();
-    if (this.drag && id !== undefined) this.release(id);
-    this.drag = undefined;
+    this.release();
     this.gesture = undefined;
   }
 
@@ -165,7 +167,7 @@ export class InstrumentTool {
       if (!grip) continue;
       this.raise(before);
       const last = direction(middleOf(before), point);
-      return { grip, start: point, before, last, turned: 0, from: 0, to: 0 };
+      return { grip, layerId, start: point, before, last, turned: 0, from: 0, to: 0 };
     }
     return undefined;
   }
@@ -179,8 +181,8 @@ export class InstrumentTool {
     this.refresh();
   }
 
-  private move(drag: Drag, event: ToolPointerEvent, layerId: string): void {
-    const { before, grip, start } = drag;
+  private move(drag: Drag, event: ToolPointerEvent): void {
+    const { before, grip, layerId, start } = drag;
     const point = event.world;
     const now = direction(middleOf(before), point);
     drag.turned += turn(drag.last, now);
@@ -235,8 +237,8 @@ export class InstrumentTool {
     return { id: newElementId('stroke'), tool: 'pen', color, width, points };
   }
 
-  private release(layerId: string): void {
-    if (this.drag?.grip === 'draw') this.viewOf(layerId)?.setDraft(undefined);
+  private release(): void {
+    if (this.drag?.grip === 'draw') this.viewOf(this.drag.layerId)?.setDraft(undefined);
     this.drag = undefined;
   }
 }
