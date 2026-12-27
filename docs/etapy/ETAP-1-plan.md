@@ -714,8 +714,15 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 - **Zakres prac:** wstawianie (plik, przeciąganie, schowek), osadzanie zasobów, odtwarzacze, PDF.js z ponownym renderowaniem, transformacje i kadrowanie, adnotacje na warstwie rysunkowej.
 
 ### Krok 1.10: Funkcje systemowe
-- **ID:** TLO-02, TLO-03, MM-05, MM-09.
+- **ID:** TLO-02, TLO-03, MM-05, MM-09; drobne usterki: TLO-08 (K1), WAR-03 (komunikat), RYS-12 i WEJ-03 (testy).
 - **Zakres prac:** okno przezroczyste z trybem przepuszczania i mini-paskiem, zrzuty ekranu (Rust/Kotlin), YouTube, według wniosków z kroku 1.1.
+- **Drobne usterki B1–B5** z raportu `docs/raporty/ETAP-1-krok-1.8-poprawka-3-weryfikacja.md` (zgoda właściciela 2026-12-27):
+  1. B1: komunikat o złym pliku znika po otwarciu innej lekcji także wtedy, gdy w trakcie odczytu pliku usunięto warstwę tła i cofnięto usunięcie.
+  2. B2: gdy wybrano dwa pliki jeden po drugim, komunikat dotyczy tylko ostatniego z nich.
+  3. B3: komunikat o blokadzie znika po odblokowaniu warstwy także wtedy, gdy w międzyczasie skończył się odczyt pliku wybranego wcześniej.
+  4. B4: komentarz przy testach lasera wspomina o limicie czasu testu.
+  5. B5: test palców, które w trakcie gestu schodzą się w jednym punkcie.
+  - Testy: po jednym dla B1, B2, B3 i B5, sprawdzone celowym psuciem kodu.
 
 ### Krok 1.11: Eksport, język i motywy
 - **ID:** DAN-04, DAN-05, UI-01, UI-02.

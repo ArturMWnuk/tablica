@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.8-poprawka-3 UKOŃCZONY (przed weryfikacją audytora); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.8-poprawka-3 UKOŃCZONY (weryfikacja: WARUNKOWO); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -53,16 +53,16 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | UKOŃCZONY (P30; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-weryfikacja.md`; OBS-01 K2: „Pokaż całość” nie pokazuje całej długiej lekcji) | a9da387 |
 | 1.8-poprawka | „Pokaż całość” w długiej lekcji i drobne usterki tła | OBS-01 (K1, K2, P31), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3–U5 i luki T1, T2 raportu 1.8) | UKOŃCZONY (P31; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-weryfikacja.md`; OBS-01 K2: przesuwanie dwoma palcami poniżej 10 % powiększa widok) | 9696154 |
 | 1.8-poprawka-2 | Dwa palce w bardzo małym widoku i stabilność testów | OBS-01 (K2, P31), WEJ-03 (K2), TLO-08 (K1), WAR-12 (testy), RYS-12 (test) (usterki N1, N2, luki T3, T4 i zalecenie 2 raportu 1.8-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-2-weryfikacja.md`; wszystkie ID OK, ale dwa inne testy lasera zależą od szybkości komputera) | f0bae06 |
-| 1.8-poprawka-3 | Testy lasera niezależne od szybkości komputera i komunikat o pliku | RYS-12 (testy), WAR-03 (test), TLO-08 (K1), WEJ-03 (K2, test) (A1–A4 raportu 1.8-poprawka-2) | UKOŃCZONY (przed weryfikacją audytora) | (ten commit) |
+| 1.8-poprawka-3 | Testy lasera niezależne od szybkości komputera i komunikat o pliku | RYS-12 (testy), WAR-03 (test), TLO-08 (K1), WEJ-03 (K2, test) (A1–A4 raportu 1.8-poprawka-2) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-3-weryfikacja.md`; TLO-08: w bardzo rzadkim przypadku komunikat o złym pliku zostaje w innej lekcji) | d7efe22 |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
-| 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
+| 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09; drobne usterki B1–B5 raportu 1.8-poprawka-3 (TLO-08, WAR-03, testy RYS-12 i WEJ-03) | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
 | 1.12 | Interfejs pracy i prezentacji | UI-03–08, INT-01, domknięcie RYS-12 (K2, P22) | OCZEKUJE | |
 | 1.13 | Wtyczki zewnętrzne | WAR-07–11, WAR-12 (dokumentacja końcowa) | OCZEKUJE | |
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/weryfikuj-etap 1 krok 1.8-poprawka-3`.
+1. Właściciel: podać brakujące szczegóły sprzętu (P12, punkt 7). Bez nich nie da się domknąć kroku 1.1 ani zacząć kroków 1.9 i 1.10.
 2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75–H78 (raport 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -80,11 +80,21 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 - Dalsze interpretacje kroku 1.8, znalezione przez audytora (raport 1.8, sekcja 6; żadna nie łamie planu): (1) nowa strona powstaje za bieżącą, a przy zmianie strony zostają powiększenie i położenie widoku; (2) poza stroną da się rysować, kreski są tam przyciemnione i nie ma ich na miniaturze; (3) PgUp i PgDn nie działają, gdy fokus ma pole tekstowe panelu lub lista; (4) „Tylko ta strona” zaczyna od kopii tła lekcji, a „Jak w całej lekcji” usuwa ustawienia strony (da się cofnąć); (5) domyślny tryb obrazu to „dopasuj”, a „środek” pokazuje 1 piksel obrazu jako 1 piksel tablicy przy 100 %; (6) obszar obrazu na płótnie ustala się tylko przy wyborze pliku; (8) długości ustawia się co 0,5 mm (kratka 1–100, linie 2–100, jednostka osi 2–200 mm), a oś y rośnie w górę; (9) pokazanie innej strony nie jest niezapisaną zmianą, a nieużywany obraz nie trafia do pliku. Punkt 7 raportu (ponowne kliknięcie „Układ współrzędnych”) usunął krok 1.8-poprawka. Zostawić?
 - Interpretacje kroku 1.8-poprawka, znalezione przez audytora (raport 1.8-poprawka, sekcja 6; żadna nie łamie planu): (1) obraz odrzucony po usunięciu strony znika bez komunikatu, a cofnięcie usunięcia już po wczytaniu przywraca stronę bez obrazu; (2) gdy obraz wybrano dla całej lekcji i zmieniono stronę przed jego wczytaniem, cofnięcie pokazuje stronę widoczną w chwili wczytania; (3) komunikat o zablokowanym tle znika przy każdej następnej zmianie w lekcji, np. po narysowaniu kreski. Zostawić?
 - Interpretacje kroku 1.8-poprawka-2 (raport 1.8-poprawka-2, sekcja 6; żadna nie łamie planu): (1) w jednym geście zaczętym poniżej 10 % ponowne zsunięcie palców wraca najwyżej do powiększenia z początku gestu, a granica 10 % obowiązuje od następnego gestu; (2) gdy palce przekroczą granicę zakresu (10 % albo 1000 %), ruch w drugą stronę działa dopiero po ich powrocie do odległości, przy której granicę osiągnięto; dotyczy to też zwykłego powiększania dwoma palcami; (3) poniżej 10 % rozsuwanie po zsunięciu działa dopiero, gdy palce są dalej od siebie niż na początku gestu; (4) obraz odrzucony po otwarciu innej lekcji lub usunięciu warstwy tła znika bez komunikatu, a cofnięcie usunięcia już po wczytaniu przywraca warstwę bez obrazu. Zostawić? (2) można ocenić w teście H81.
+- Interpretacje kroku 1.8-poprawka-3 (raport 1.8-poprawka-3, sekcja 6): (1) komunikat o złym pliku znika też po usunięciu warstwy tła, dla której wybrano plik, i nie wraca po cofnięciu usunięcia; odbiega to od litery planu („w lekcji, w której wybrano plik, komunikat zostaje”), audytor ocenił to jako rozsądne; (2) przy dwóch warstwach tła komunikat zostaje widoczny po przełączeniu na drugą, choć dotyczy pierwszej (tak było też przed krokiem). Zostawić?
 
 ## Blokery
 Brak.
 
 ## Dziennik sesji
+### 2026-12-27: Usterki B1–B5 w kroku 1.10
+- Decyzja właściciela („Dopisz do 1.10”): drobne usterki B1–B5 z raportu 1.8-poprawka-3 dopisane do zakresu kroku 1.10 w planie i w tabeli kroków. Kod bez zmian.
+### 2026-12-27: Weryfikacja kroku 1.8-poprawka-3
+- Audytor: wynik **WARUNKOWO** (`docs/raporty/ETAP-1-krok-1.8-poprawka-3-weryfikacja.md`). OK 3 (RYS-12, WAR-03, WEJ-03), CZĘŚCIOWO 1 (TLO-08), BRAK 0, ODSTĘPSTWO 0. Testy lasera nie zależą już od szybkości komputera i żadne sprawdzenie nie zostało osłabione; A3 i A4 zamknięte, bez regresji.
+- Kontrole audytora zielone: lint, typy (407 plików), Vitest 561/561, licencje, build web, cargo fmt, clippy, cargo test 13/13, trzy pełne przebiegi Playwright z rzędu po 193 testy (1 pominięty).
+- Powód warunku: interpretacja 1 (otwarte pytania) oraz B1 (niski, `packages/layer-background/src/panel.ts`): gdy w trakcie odczytu pliku usunięto warstwę tła i cofnięto usunięcie, komunikat o złym pliku zostaje po otwarciu innej lekcji. Dane bez zmian; tak samo było przed krokiem. W tym jednym przypadku wpisy w CHANGELOG i MACIERZ nie są prawdziwe.
+- Pozostałe, niski priorytet: B2 (dwa pliki wybrane po kolei: wolniejszy zły plik daje komunikat mimo ustawionego dobrego obrazu) i B3 (komunikat o blokadzie nie znika po odblokowaniu, jeśli w międzyczasie skończył się odczyt pliku z poprzedniej lekcji), obie sprzed kroku; B4 (komentarz w `e2e/editing.spec.ts` nie wspomina o limicie 30 s); B5 (brak testu palców schodzących się w jednym punkcie w trakcie gestu). B1–B3 potwierdzone w kodzie poza audytem.
+- Propozycja (decyzja we wpisie powyżej): B1–B5 poprawić w kroku 1.10 (TLO-02 i TLO-03 zmieniają wtyczkę tła), bez osobnego kroku; audytor też nie widzi potrzeby osobnego kroku.
+- Uzupełniono interpretacje w otwartych pytaniach i wiersz WAR-03 w MACIERZ. Kod i plan bez zmian. Nowych testów ręcznych nie ma.
 ### 2026-12-27: Krok 1.8-poprawka-3
 - A1: wszystkie trzy testy e2e lasera sterują zegarem strony (`e2e/editing.spec.ts`), więc ślad nie znika, zanim test go odczyta. Dawne sprawdzenia zostały; test „the laser draws nothing on the board…” sprawdza dodatkowo, że ślad jest jeszcze widoczny tuż przed upływem 2 s (D1). Kod lasera bez zmian.
 - A2 (`packages/layer-background` 0.2.3): po błędzie odczytu pliku program też sprawdza, czy lekcja jest nadal otwarta, więc inna lekcja nie dostaje komunikatu. Komunikat o złym pliku pokazany wcześniej znika po otwarciu innej lekcji; zmiany w tej samej lekcji go zostawiają. Wspólne sprawdzenie warstwy jest w `presence.ts`. API i format lekcji bez zmian.
