@@ -699,6 +699,15 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   5. RYS-12: test „the trail away from the pointer fades out smoothly” sprawdza płynne zanikanie niezależnie od liczby klatek wyświetlonych przez przeglądarkę (np. krycie względem upływu czasu). Nadal wykrywa ślad, który znika skokowo, i ślad, który nie zanika w czasie D1. Kod lasera bez zmian.
   - Poza zakresem: N3 (cienkie linie w bardzo małym widoku, decyzja po teście ręcznym H71) i interpretacje kroku 1.8-poprawka (otwarte pytania w `docs/STAN.md`).
 - **Testy:** przesuwanie dwoma palcami wzdłuż i w poprzek linii palców przy 5 %, 10 %, 100 % i 1000 %; zsuwanie i rozsuwanie palców poniżej 10 %; e2e z dotykiem w Chromium; inna lekcja otwarta w trakcie wczytywania obrazu; dwa testy z punktu 3. Nowe testy i zmieniony test lasera sprawdzone celowym psuciem kodu. Trzy pełne przebiegi Playwright bez niepowodzeń. Test ręczny H79 (Android) po P12.
+### Krok 1.8-poprawka-3: Testy lasera niezależne od szybkości komputera i komunikat o pliku
+- **ID:** RYS-12 (testy), WAR-03 (test), TLO-08 (K1), WEJ-03 (K2, test) (usterki i luki A1–A4 z raportu `docs/raporty/ETAP-1-krok-1.8-poprawka-2-weryfikacja.md`). Zgoda właściciela 2026-12-27.
+- **Zakres prac:**
+  1. A1: testy e2e „the laser draws nothing on the board and records no undo step” i „the laser works on a locked drawing layer, the pen does not” nie zależą od szybkości komputera (np. sterowanie zegarem strony, jak w teście zanikania). Nadal sprawdzają to samo: widoczny ślad przy wciśniętym przycisku, brak kresek i kroku cofania, zniknięcie śladu w czasie D1 oraz laser działający na zablokowanej warstwie. Kod lasera bez zmian.
+  2. A2: gdy w trakcie wczytywania obrazu tła otwarto inną lekcję, komunikat o złym pliku nie pojawia się w niej także wtedy, gdy odczyt pliku zakończył się błędem. Komunikat o złym pliku pokazany wcześniej znika po otwarciu innej lekcji. W lekcji, w której wybrano plik, komunikat o złym pliku zostaje.
+  3. A3: testy przypadków, które działają, ale nie są pilnowane: inna lekcja otwarta w trakcie odczytu pliku, warstwa o tym samym identyfikatorze i innym typie, warstwa tła usunięta w trakcie wczytywania, palce zaczynające gest w jednym punkcie.
+  4. A4: test zanikania śladu odczytuje krycie w nierównych odstępach, więc wykrywa też ślad zmieniający się w równych skokach co 200 ms.
+  - Poza zakresem: interpretacje kroków 1.8, 1.8-poprawka i 1.8-poprawka-2 (otwarte pytania w `docs/STAN.md`) i N3 (decyzja po teście ręcznym H71). API wtyczek i format lekcji bez zmian.
+- **Testy:** według punktów 1–4 oraz błąd odczytu pliku po otwarciu innej lekcji i bez jej otwierania. Nowe i zmienione testy sprawdzone celowym psuciem kodu, a testy z punktu 1 także przy sztucznie spowolnionym odczycie śladu. Trzy pełne przebiegi Playwright bez niepowodzeń.
 
 ### Krok 1.9: Multimedia z plików
 - **ID:** MM-01–MM-04, MM-06–MM-08.
