@@ -51,6 +51,17 @@ async function ink(page: Page, x: number, y: number): Promise<number> {
   );
 }
 
+/**
+ * Opens the board with the clock of the page (also of its animation frames) in the hands of the
+ * test, so nothing in the test depends on the speed of the computer. The clock runs until
+ * `stopClock`; then only `page.clock` moves it.
+ */
+async function openBoardWithClock(page: Page): Promise<void> {
+  await page.clock.install({ time: 0 });
+  await openBoard(page);
+}
+const stopClock = (page: Page) => page.clock.pauseAt(60_000);
+
 /** Number of painted pixels of the laser canvas. */
 function laserTrail(page: Page): Promise<number> {
   return board(page).evaluate((element) => {
@@ -289,30 +300,32 @@ test.describe('RYS-12: laser', () => {
   test('RYS-12: the laser draws nothing on the board and records no undo step', async ({
     page,
   }) => {
-    await openBoard(page);
+    await openBoardWithClock(page);
     await selectTool(page, 'laser');
-    const trail = () => laserTrail(page);
+    await stopClock(page);
     const box = await board(page).boundingBox();
     if (!box) throw new Error('Board not visible');
     await page.mouse.move(box.x + 100, box.y + 100);
     await page.mouse.down();
     await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
+    await page.clock.runFor(20);
     // While the button is held, the trail is visible also far from the tip under the pointer.
     expect(await laserAt(page, 200, 150)).toBeGreaterThan(0);
     await page.mouse.up();
+    await page.clock.runFor(20);
     expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
     await expect(page.getByTestId('undo')).toBeDisabled();
-    // The trail is gone after D1 (2 s).
-    await expect.poll(trail, { timeout: 5000 }).toBe(0);
+    // The trail is still there before the time of D1 (2 s) passes, and gone after it.
+    await page.clock.fastForward(1800);
+    expect(await laserTrail(page)).toBeGreaterThan(0);
+    await page.clock.fastForward(200);
+    expect(await laserTrail(page)).toBe(0);
   });
 
   test('RYS-12: the trail away from the pointer fades out smoothly', async ({ page }) => {
-    // The clock of the page (also of its animation frames) is moved by the test, so the result
-    // does not depend on the number of frames a busy computer manages to show.
-    await page.clock.install({ time: 0 });
-    await openBoard(page);
+    await openBoardWithClock(page);
     await selectTool(page, 'laser');
-    await page.clock.pauseAt(60_000);
+    await stopClock(page);
     await mouseDrag(page, [
       [100, 100],
       [300, 200],
@@ -322,8 +335,11 @@ test.describe('RYS-12: laser', () => {
     const at = [212, 156] as const;
     await page.clock.runFor(20);
     expect(await laserAt(page, ...at)).toBeGreaterThan(245);
-    for (let age = 220; age <= 2020; age += 200) {
-      await page.clock.fastForward(200);
+    // Uneven times: a trail changing in equal jumps cannot meet the line at all of them.
+    let age = 20;
+    for (const step of [170, 290, 130, 250, 210, 190, 270, 160, 230, 90]) {
+      await page.clock.fastForward(step);
+      age += step;
       const expected = 255 * Math.max(0, 1 - age / 2000);
       const alpha = await laserAt(page, ...at);
       // A frame is up to 16 ms old, which is 2 of 255.
@@ -333,7 +349,7 @@ test.describe('RYS-12: laser', () => {
   });
 
   test('RYS-12: the laser works on a locked drawing layer, the pen does not', async ({ page }) => {
-    await openBoard(page);
+    await openBoardWithClock(page);
     const lock = page
       .getByTestId('layers-panel')
       .locator('li[data-plugin-id="layer-drawing"]')
@@ -348,11 +364,14 @@ test.describe('RYS-12: laser', () => {
       [300, 200],
     ]);
     await selectTool(page, 'laser');
+    await stopClock(page);
     await page.mouse.move(box.x + 100, box.y + 100);
     await page.mouse.down();
     await page.mouse.move(box.x + 300, box.y + 200, { steps: 8 });
+    await page.clock.runFor(20);
     expect(await laserAt(page, 200, 150)).toBeGreaterThan(0);
     await page.mouse.up();
+    await page.clock.runFor(20);
     expect(await inkArea(page, [90, 90, 220, 120])).toBe(0);
     await expect(page.getByTestId('undo')).toBeDisabled();
   });

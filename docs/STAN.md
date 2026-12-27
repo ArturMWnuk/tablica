@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.8-poprawka-2 UKOŃCZONY (weryfikacja: WARUNKOWO); następny 1.8-poprawka-3; 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
+| Bieżący krok | 1.8-poprawka-3 UKOŃCZONY (przed weryfikacją audytora); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje szczegółów) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -53,7 +53,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.8 | Obszar tablicy i tła | OBS-01, OBS-02, TLO-01, TLO-04–08 | UKOŃCZONY (P30; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-weryfikacja.md`; OBS-01 K2: „Pokaż całość” nie pokazuje całej długiej lekcji) | a9da387 |
 | 1.8-poprawka | „Pokaż całość” w długiej lekcji i drobne usterki tła | OBS-01 (K1, K2, P31), OBS-02 (K2, test), TLO-07 (K1), TLO-08 (K1), DAN-03, WAR-03 (usterki U1, U3–U5 i luki T1, T2 raportu 1.8) | UKOŃCZONY (P31; weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-weryfikacja.md`; OBS-01 K2: przesuwanie dwoma palcami poniżej 10 % powiększa widok) | 9696154 |
 | 1.8-poprawka-2 | Dwa palce w bardzo małym widoku i stabilność testów | OBS-01 (K2, P31), WEJ-03 (K2), TLO-08 (K1), WAR-12 (testy), RYS-12 (test) (usterki N1, N2, luki T3, T4 i zalecenie 2 raportu 1.8-poprawka) | UKOŃCZONY (weryfikacja: WARUNKOWO, `docs/raporty/ETAP-1-krok-1.8-poprawka-2-weryfikacja.md`; wszystkie ID OK, ale dwa inne testy lasera zależą od szybkości komputera) | f0bae06 |
-| 1.8-poprawka-3 | Testy lasera niezależne od szybkości komputera i komunikat o pliku | RYS-12 (testy), WAR-03 (test), TLO-08 (K1), WEJ-03 (K2, test) (A1–A4 raportu 1.8-poprawka-2) | OCZEKUJE | |
+| 1.8-poprawka-3 | Testy lasera niezależne od szybkości komputera i komunikat o pliku | RYS-12 (testy), WAR-03 (test), TLO-08 (K1), WEJ-03 (K2, test) (A1–A4 raportu 1.8-poprawka-2) | UKOŃCZONY (przed weryfikacją audytora) | (ten commit) |
 | 1.9 | Multimedia z plików | MM-01–04, MM-06–08 | OCZEKUJE | |
 | 1.10 | Funkcje systemowe | TLO-02, TLO-03, MM-05, MM-09 | OCZEKUJE | |
 | 1.11 | Eksport, język i motywy | DAN-04, DAN-05, UI-01, UI-02 | OCZEKUJE | |
@@ -62,7 +62,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. `/realizuj-krok 1.8-poprawka-3`, potem `/weryfikuj-etap 1 krok 1.8-poprawka-3`.
+1. `/weryfikuj-etap 1 krok 1.8-poprawka-3`.
 2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75–H78 (raport 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
 3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
 4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
@@ -85,6 +85,15 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-27: Krok 1.8-poprawka-3
+- A1: wszystkie trzy testy e2e lasera sterują zegarem strony (`e2e/editing.spec.ts`), więc ślad nie znika, zanim test go odczyta. Dawne sprawdzenia zostały; test „the laser draws nothing on the board…” sprawdza dodatkowo, że ślad jest jeszcze widoczny tuż przed upływem 2 s (D1). Kod lasera bez zmian.
+- A2 (`packages/layer-background` 0.2.3): po błędzie odczytu pliku program też sprawdza, czy lekcja jest nadal otwarta, więc inna lekcja nie dostaje komunikatu. Komunikat o złym pliku pokazany wcześniej znika po otwarciu innej lekcji; zmiany w tej samej lekcji go zostawiają. Wspólne sprawdzenie warstwy jest w `presence.ts`. API i format lekcji bez zmian.
+- Skutek uboczny A2: komunikat o złym pliku znika także po usunięciu warstwy tła, dla której wybrano plik.
+- A3: testy lekcji otwartej w trakcie odczytu pliku (plik nieczytelny, zły i dobry), warstwy o tym samym identyfikatorze i innym typie, warstwy usuniętej w trakcie wczytywania i palców zaczynających gest w jednym punkcie. A4: krycie śladu mierzone w nierównych odstępach (90–290 ms).
+- Celowe psucie kodu: wykryte wszystkie 7 zmian w A2 i A3 (Vitest) oraz 4 w laserze (Chromium i WebKit): 10 równych skoków co 200 ms, zanikanie w 3 s i w 1 s, laser niedziałający na zablokowanej warstwie.
+- Spowolnienie: przy każdym odczycie śladu opóźnionym o 2,5 s dawne wersje dwóch testów z A1 zawodzą w obu silnikach, nowe przechodzą.
+- Kontrole: lint, typy (407 plików), Vitest 561/561, licencje npm (235) i Rust, build web, cargo fmt, clippy i cargo test 13/13 zielone. Playwright (Chromium i WebKit): trzy pełne przebiegi z rzędu bez niepowodzeń, po 193 testy i 1 pominięty (dotyk w WebKit); najdłuższy test 10,4 s, testy lasera w WebKit 4,1–7,0 s.
+- Nie sprawdzono w aplikacji Tauri ani w CI (niczego nie wypchnięto); `pnpm test:smoke` pominięto, bo steruje programem na komputerze właściciela. Nowych testów ręcznych nie ma.
 ### 2026-12-27: Krok 1.8-poprawka-3 w planie
 - Decyzja właściciela („Dopisz krok”): krok 1.8-poprawka-3 dopisany do planu i tabeli kroków: A1–A4 z raportu 1.8-poprawka-2. Kod bez zmian.
 ### 2026-12-27: Weryfikacja kroku 1.8-poprawka-2

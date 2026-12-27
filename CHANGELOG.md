@@ -53,7 +53,7 @@ Każdy wpis zawiera identyfikatory wymagań z `docs/DOKUMENTACJA.md`.
 
 ### Poprawiono
 - Przesuwanie tablicy dwoma palcami nie zmienia powiększenia także w bardzo małym widoku (poniżej 10 %) i na granicach zakresu 10–1000 % (OBS-01, WEJ-03).
-- Otwarcie innej lekcji w trakcie wczytywania obrazu tła nie pokazuje mylącego komunikatu o zablokowanej warstwie ani o złym pliku (TLO-08).
+- Otwarcie innej lekcji w trakcie wczytywania obrazu tła nie pokazuje mylącego komunikatu o zablokowanej warstwie ani o złym pliku, także gdy odczyt pliku się nie uda. Wcześniejszy komunikat o złym pliku znika po otwarciu innej lekcji (TLO-08).
 - „Pokaż całość” pokazuje całą treść także w bardzo długiej lekcji, w razie potrzeby poniżej 10 %; wcześniej część treści, a czasem cała, zostawała poza ekranem. Ręczne powiększanie nadal działa w zakresie 10–1000 % (OBS-01).
 - Ponowne kliknięcie tła „Układ współrzędnych” nie przesuwa osi i nie dodaje kroku cofania (TLO-07, DAN-03).
 - Obraz tła, który wczytał się po usunięciu swojej strony, nie staje się tłem całej lekcji, a po przejściu na inną stronę cofnięcie pokazuje stronę, której dotyczy (TLO-08, DAN-03).

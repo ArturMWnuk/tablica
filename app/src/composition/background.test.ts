@@ -401,6 +401,96 @@ describe('TLO-08: own image', () => {
     },
   );
 
+  /** Chooses a file read only when the returned function is called; it can fail then. */
+  function chooseUnread(panel: HTMLElement, bytes?: Uint8Array): () => Promise<void> {
+    let finish = () => {};
+    const file = new File([], 'a.png');
+    file.arrayBuffer = () =>
+      new Promise((resolve, reject) => {
+        finish = () =>
+          bytes ? resolve(bytes.slice().buffer) : reject(new DOMException('', 'NotReadableError'));
+      });
+    const input = find<HTMLInputElement>(panel, '[data-testid="background-image-file"]');
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    return async () => {
+      finish();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    };
+  }
+
+  it.each([
+    ['the file cannot be read', undefined],
+    ['the file is not an image', strToU8('GIF89a...')],
+    ['the file is good', PNG],
+  ])(
+    'TLO-08: another lesson opened while a file is read stays as it is, without a message: %s',
+    async (_, bytes) => {
+      const { board, panel } = await openBoard();
+      chooseKind(panel, 'image');
+      const other = board.serialize();
+      const read = chooseUnread(panel, bytes);
+      await board.openDocument(other);
+      const before = structuredClone(settings(board));
+      await read();
+      expect(settings(board)).toEqual(before);
+      expect(board.history.undoCount).toBe(0);
+      expect(find(panel, '[data-testid="background-image-error"]').textContent).toBe('');
+    },
+  );
+
+  it('TLO-08: a file that cannot be read gives a message, which stays until another lesson is opened', async () => {
+    const { board, panel } = await openBoard();
+    chooseKind(panel, 'image');
+    const steps = board.history.undoCount;
+    const message = find(panel, '[data-testid="background-image-error"]');
+    await chooseUnread(panel)();
+    expect(message.textContent).toContain('PNG');
+    expect(shown(board).image).toBeNull();
+    expect(board.history.undoCount).toBe(steps);
+    // Changes in the same lesson keep it.
+    useTool(board, 'pen');
+    drag(board, path([100, 100], [300, 200]));
+    press(panel, '[data-testid="background-color-swatch"][data-color="#1f4d3a"]');
+    expect(message.textContent).toContain('PNG');
+    await board.openDocument(board.serialize());
+    expect(message.textContent).toBe('');
+  });
+
+  it('TLO-08: an image is not taken by a lesson where another type of layer has the same identifier', async () => {
+    const { board, panel } = await openBoard();
+    chooseKind(panel, 'image');
+    const background = board.serialize().layers.find(({ id }) => id === 'bg')!;
+    FakeImage.slow = true;
+    await chooseFile(panel, PNG, 'a.png');
+    const finish = FakeImage.finish;
+    expect(finish).toBeDefined();
+    await board.openDocument(
+      documentOf({ ...background, id: 'other' }, layerOf('layer-drawing', 'bg')),
+    );
+    finish?.();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect((board.document.getLayer('other')?.data as BackgroundData).lesson.image).toBeNull();
+    expect(data(board, 'bg').strokes).toEqual([]);
+    expect(board.history.undoCount).toBe(0);
+    expect(find(panel, '[data-testid="background-image-error"]').textContent).toBe('');
+  });
+
+  it('TLO-08: an image loaded after its layer was removed changes nothing and shows no message', async () => {
+    const { board, panel } = await openBoard();
+    chooseKind(panel, 'image');
+    let steps = 0;
+    await chooseSlowly(panel, () => {
+      expect(board.removeLayer('bg')).toBe(true);
+      steps = board.history.undoCount;
+    });
+    expect(board.history.undoCount).toBe(steps);
+    expect(find(panel, '[data-testid="background-image-error"]').textContent).toBe('');
+    board.undo();
+    expect(shown(board).kind).toBe('image');
+    expect(shown(board).image).toBeNull();
+  });
+
   it('WAR-03: an image chosen on a locked or hidden background changes nothing and says why (TLO-08)', async () => {
     const { board, panel } = await openBoard();
     chooseKind(panel, 'image');

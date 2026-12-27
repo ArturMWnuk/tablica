@@ -16,6 +16,7 @@ import {
   parseHexColor,
   setOwnBackground,
 } from './model';
+import { layerPresent } from './presence';
 
 /** Ready colours of the background: paper, pastels and school boards. */
 export const BACKGROUND_PALETTE: readonly string[] = [
@@ -297,6 +298,8 @@ export function mountBackgroundPanel(
   });
   /** The message is about the lock; it goes away with the next change, e.g. unlocking. */
   let blocked = false;
+  /** The layer for which a file was chosen last; the message is about this file. */
+  let asked: { readonly id: string; readonly data: Readonly<BackgroundData> } | undefined;
   file.addEventListener('change', () => {
     const chosen = file.files?.[0];
     // The same file can be chosen again.
@@ -306,6 +309,8 @@ export function mountBackgroundPanel(
     if (!chosen) return;
     message.textContent = '';
     blocked = false;
+    const target = layer();
+    asked = target && { id: target.id, data: target.data };
     void actions
       .importImage(chosen)
       .catch((): ImportResult => 'unreadable')
@@ -366,6 +371,11 @@ export function mountBackgroundPanel(
   root.append(toggle, body);
 
   const update = () => {
+    // Another lesson was opened: the message about a file chosen before does not concern it.
+    if (asked && !layerPresent(context, asked.id, asked.data)) {
+      message.textContent = '';
+      asked = undefined;
+    }
     const target = layer();
     toggle.disabled = !target;
     body.style.display = target ? '' : 'none';

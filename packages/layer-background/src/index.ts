@@ -15,6 +15,7 @@ import {
 } from './model';
 import { imageAreaOf, imageRect, paintBackground } from './paint';
 import { mountBackgroundPanel } from './panel';
+import { layerPresent } from './presence';
 
 export type {
   Background,
@@ -100,15 +101,12 @@ export default defineLayerPlugin<BackgroundData>({
             const { data } = layer;
             const shownPage = context.document.page()?.id;
             const ownPage = hasOwnBackground(data, shownPage) ? shownPage : undefined;
-            // Another lesson can have a layer with the same identifier, but not the same data.
-            const gone = () =>
-              !context.document
-                .layers()
-                .some((item) => item.id === id && item.pluginId === context.pluginId) ||
-              context.document.layer<BackgroundData>(id).data !== data;
-            const bytes = new Uint8Array(await file.arrayBuffer());
+            const gone = () => !layerPresent(context, id, data);
+            // Reading fails e.g. when the file was removed or its drive was disconnected.
+            const content = await file.arrayBuffer().catch(() => undefined);
             if (gone()) return 'dropped';
-            const type = imageType(bytes);
+            const bytes = content && new Uint8Array(content);
+            const type = bytes && imageType(bytes);
             if (!type) return 'unreadable';
             const asset = store.add(bytes, type);
             const picture = await images?.load(asset);

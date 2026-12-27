@@ -284,6 +284,18 @@ describe('WEJ-03: touch screen', () => {
     expect(board.camera.state.zoom / zoom).toBeCloseTo(1, 1);
   });
 
+  it('WEJ-03: fingers that start in one point zoom the view as soon as they are apart', async () => {
+    const board = await recorderBoard();
+    board.input.pointerDown(pointer('touch', 1, 300, 300));
+    board.input.pointerDown(pointer('touch', 2, 300, 300));
+    board.input.pointerMove(pointer('touch', 2, 400, 300));
+    expect(board.camera.state.zoom).toBe(1);
+    board.input.pointerMove(pointer('touch', 2, 500, 300));
+    expect(board.camera.state.zoom).toBeCloseTo(2);
+    board.input.pointerMove(pointer('touch', 2, 600, 300));
+    expect(board.camera.state.zoom).toBeCloseTo(3);
+  });
+
   it('WEJ-03: a finger left after a two-finger gesture does not start drawing', async () => {
     const board = await recorderBoard();
     board.input.pointerDown(pointer('touch', 1, 100, 100));
