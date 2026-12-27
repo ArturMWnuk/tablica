@@ -72,7 +72,7 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 8. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
-- P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Modele tabletów Wacom nie są potrzebne: R11 na jednym dowolnym (P32, 2026-12-27). Część otwarta: tablet z Androidem 10+ i rysikiem do R10 i R13 (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
+- P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Modele tabletów Wacom nie są potrzebne: R11 na jednym dowolnym (P32, 2026-12-27). Tabletu z Androidem i rysikiem właściciel nie ma: R10 i R13 zastępczo (P33, 2026-12-27). Część otwarta: dowolny tablet z Androidem 10+ (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
 - Autozapis a tekst w trakcie pisania (raport 1.6-poprawka-3, sekcja 6, pkt 4; DAN-02): autozapis nie przerywa pisania i pomija wpisywany tekst, więc po awarii taki tekst przepada. Zostawić czy zmienić?
 - H26 (raport 1.6-poprawka-3; RYS-13): Ctrl+S w trakcie pisania zapisuje tekst i zamyka pole, więc dalsze litery się nie pojawiają. Czy tak ma być?
 - H27 (raport 1.6-poprawka-3; RYS-14): Ctrl+S kończy zaznaczenie, więc Delete nie usuwa potem zaznaczonej wcześniej kreski. Czy tak ma być?
@@ -86,6 +86,10 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-27: Brak tabletu z Androidem i rysikiem (P12), decyzja P33
+- Właściciel nie ma tabletu z Androidem i rysikiem i przyjął testy zastępcze (P33): Wacom podłączony do zwykłego tabletu przez USB, a gdy to nie zadziała, symulowane zdarzenia rysika; R10 i R13 na pożyczonym tablecie, jeśli uda się go zdobyć przed krokiem 1.14, w przeciwnym razie zapis w dokumentacji wydania.
+- Zapisano w planie (P12, P33, WEJ-01 K2, WEJ-05 K5, WEJ-06 K3, R10, R13, kroki 1.1 i 1.14) i w otwartych pytaniach. Do kroku 1.1 nadal potrzebne: dowolny tablet z Androidem 10+ (model, wersja) i dostęp do komputera z Pop!_OS na czas testów.
+- Ryzyko: bez testu na prawdziwym urządzeniu WEJ-01 pozostaje przed wydaniem potwierdzone tylko częściowo. Bez zmian w kodzie, dokumentacji wymagań i MACIERZ.
 ### 2026-12-27: Tablety Wacom (P12), decyzja P32
 - Właściciel: „Program powinien działać ze wszystkimi tabletami Wacom”, potem przyjął zakres P32: każdy tablet Wacom, którego sterownik przekazuje rysik przez system (na Windows przez Windows Ink), bez obsługi samego Wintab; R11 na jednym dowolnym Wacomie, na Windows i na Linuksie.
 - Zapisano w planie (P12, P32, WEJ-02 K1, krok 1.14) i w otwartych pytaniach. Modele Wacom nie blokują już kroku 1.1; nadal potrzebne: tablet z Androidem 10+ i rysikiem (model, wersja) oraz dostęp do komputera z Pop!_OS na czas testów.

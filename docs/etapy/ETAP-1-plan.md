@@ -127,7 +127,7 @@ Etap 1 obejmuje 73 wymagania (sekcja 10 dokumentacji: PLAT, WEJ, WAR, RYS, TLO, 
 ### Wejście
 **WEJ-01 Tablet z Androidem i rysikiem**
 - K1 [A] Potok wejścia rozpoznaje `pointerType` pen / touch / mouse i kieruje zdarzenia do aktywnego narzędzia (testy na zdarzeniach syntetycznych).
-- K2 [R] Na tablecie z Androidem rysik rysuje kreskę bez przerw i skoków przy szybkim pisaniu (R10).
+- K2 [R] Na tablecie z Androidem rysik rysuje kreskę bez przerw i skoków przy szybkim pisaniu (R10; test zastępczy według P33).
 
 **WEJ-02 Tablet graficzny**
 - K1 [R] Tablet graficzny na Windows i Linux rysuje z naciskiem; przyciski rysika działają zgodnie z D4 (R11). Test na jednym dowolnym tablecie Wacom; na Windows z włączoną opcją Windows Ink w sterowniku (P32).
@@ -146,12 +146,12 @@ Etap 1 obejmuje 73 wymagania (sekcja 10 dokumentacji: PLAT, WEJ, WAR, RYS, TLO, 
 - K2 [A] Urządzenie bez nacisku (mysz, stała wartość 0,5) rysuje kreską o grubości nominalnej.
 - K3 [A] Zdarzenie z końcówki gumki (`buttons & 32`) przełącza na gumkę na czas kontaktu i wraca do poprzedniego narzędzia.
 - K4 [A] Nachylenie zgodnie z D2.
-- K5 [R] Nacisk i gumka rysika na tablecie Android i tablecie graficznym (R10, R11).
+- K5 [R] Nacisk i gumka rysika na tablecie Android i tablecie graficznym (R10, R11; Android: test zastępczy według P33).
 
 **WEJ-06 Odrzucanie dotyku dłoni**
 - K1 [A] Zdarzenia touch są ignorowane do rysowania, gdy rysik jest w kontakcie, w zasięgu (hover) albo do 500 ms od jego ostatniego zdarzenia.
 - K2 [A] Po pierwszym użyciu rysika w sesji pojedynczy palec nie rysuje (tylko gesty), zgodnie z D4.
-- K3 [R] 1 minuta pisania na tablecie z dłonią opartą o ekran: 0 przypadkowych kresek (R13).
+- K3 [R] 1 minuta pisania na tablecie z dłonią opartą o ekran: 0 przypadkowych kresek (R13; test zastępczy według P33).
 
 ### System warstw
 **WAR-01 Wiele warstw**
@@ -522,7 +522,7 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
   2. zrzut fragmentu ekranu (Windows, Linux, Android MediaProjection),
   3. osadzony YouTube w WebView Tauri (3 platformy),
   4. MP4 H.264 w WebKitGTK (Linux) i Android WebView,
-  5. nacisk i zdarzenia scalone rysika w WebView2, WebKitGTK i Android WebView; pomiar opóźnienia.
+  5. nacisk i zdarzenia scalone rysika w WebView2, WebKitGTK i Android WebView; pomiar opóźnienia. Android bez tabletu z rysikiem: według P33.
 - **Testy:** raport wyników w `docs/etapy/ETAP-1-prototypy.md` (tabela: platforma × funkcja × wynik × ograniczenia).
 - **Warunek ukończenia:** raport gotowy, ADR-010 i ADR-012 zaktualizowane. Jeśli wynik wymaga zmiany wymagania, uruchamiamy `/zmiana-wymagan` przed krokiem 1.10.
 
@@ -739,7 +739,7 @@ Każdy krok to jedna sesja (`/realizuj-krok`), kończy się działającym progra
 
 ### Krok 1.14: Wydanie i wydajność
 - **ID:** NF-02, NF-03, NF-05, domknięcie PLAT-01–03 i NF-01.
-- **Zakres prac:** workflow wydań (T11, podpisywanie APK), lekcja referencyjna i benchmarki, optymalizacje wskazane przez pomiary, test offline, „O programie” z licencjami, pełna regresja, informacja w dokumentacji wydania o dotyku na Windows (WEJ-03 K3, P23) i o włączeniu Windows Ink w sterowniku tabletu graficznego (WEJ-02 K1, P32).
+- **Zakres prac:** workflow wydań (T11, podpisywanie APK), lekcja referencyjna i benchmarki, optymalizacje wskazane przez pomiary, test offline, „O programie” z licencjami, pełna regresja, informacja w dokumentacji wydania o dotyku na Windows (WEJ-03 K3, P23) i o włączeniu Windows Ink w sterowniku tabletu graficznego (WEJ-02 K1, P32) oraz o rysiku na tablecie z Androidem niesprawdzonym na prawdziwym urządzeniu, jeśli R10 i R13 nie wykonano na tablecie z rysikiem (P33).
 - **Warunek ukończenia:** gotowość do `/weryfikuj-etap 1`.
 
 ## 5. Testy ręczne (na urządzeniach)
@@ -750,10 +750,10 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | R01 | PLAT-01 | Windows 10 i 11 | Instalacja z .exe, uruchomienie, odinstalowanie | Bez błędów |
 | R02 | PLAT-02 | Linux właściciela | AppImage i .deb: uruchomienie | Bez błędów |
 | R03 | PLAT-03 | Tablet Android | Instalacja APK, uruchomienie | Bez błędów |
-| R10 | WEJ-01, WEJ-05, RYS-01, NF-04 | Tablet Android + rysik | Pisanie zdania, kreski z różnym naciskiem, gumka rysika | Płynna kreska, nacisk widoczny, brak „ciągnięcia” |
+| R10 | WEJ-01, WEJ-05, RYS-01, NF-04 | Tablet Android + rysik (zastępczo Wacom przez USB, P33) | Pisanie zdania, kreski z różnym naciskiem, gumka rysika | Płynna kreska, nacisk widoczny, brak „ciągnięcia” |
 | R11 | WEJ-02, WEJ-05, NF-04 | Tablet graficzny (Win, Lin) | Jak R10 | Jak R10 |
 | R12 | WEJ-03, RYS-01 | Ekran dotykowy tabletu z Androidem (P23) | Rysowanie palcem, pinch, przesuwanie dwoma palcami | Gesty nie rysują |
-| R13 | WEJ-06 | Tablet Android | Minuta pisania z dłonią na ekranie | 0 przypadkowych kresek |
+| R13 | WEJ-06 | Tablet Android + rysik (zastępczo według P33) | Minuta pisania z dłonią na ekranie | 0 przypadkowych kresek |
 | R20 | TLO-02 | Windows, Linux | Tło przezroczyste nad przeglądarką, rysowanie | Rysunki nad stroną |
 | R21 | TLO-02 | Windows, Linux | Tryb przepuszczania: przewijanie strony, klikanie linków, powrót | Strona reaguje, rysunki widoczne |
 | R22 | TLO-02, INT-01 | Windows | Udostępnianie całego ekranu w komunikatorze | Odbiorca widzi rysunki nad programami |
@@ -799,7 +799,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P9 | Adnotacje na zatrzymanym wideo: po wznowieniu zostają na ekranie czy znikają (i wracają na tej klatce)? | Zostają (prostsze, przewidywalne) | Przyjęto rekomendację |
 | P10 | Wideo osadzać w pliku lekcji (przenośność, duży plik) czy linkować do pliku na dysku? | Osadzać; plik > 200 MB pyta o wybór | Przyjęto rekomendację |
 | P11 | Tryb dwóch monitorów: gdzie rysujesz? Na tablicy (drugi monitor), na podglądzie w oknie sterowania, czy na obu? | Na obu | Przyjęto rekomendację |
-| P12 | Sprzęt testowy: model laptopa (sprzęt referencyjny NF-03), dystrybucja Linuksa i sesja (X11 czy Wayland), tablet z Androidem i wersja systemu, model tabletu graficznego. Minimalna wersja Androida? | Android 10 lub nowszy | Przyjęto: Android 10+. Laptop referencyjny (odczyt z systemu 2026-11-01): Dell Inspiron 15 3535, AMD Ryzen 5 7530U (6 rdzeni / 12 wątków), 16 GB RAM, AMD Radeon (zintegrowana), ekran 1920×1080 120 Hz bez obsługi dotyku, NVMe 512 GB, Windows 11 Home 25H2 (build 26200). Odpowiedź właściciela (2026-12-25): Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Modele tabletów Wacom nie są potrzebne (właściciel, 2026-12-27; P32). **Do podania przez właściciela:** tablet z Androidem 10+ i rysikiem do R10 i R13 (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23) |
+| P12 | Sprzęt testowy: model laptopa (sprzęt referencyjny NF-03), dystrybucja Linuksa i sesja (X11 czy Wayland), tablet z Androidem i wersja systemu, model tabletu graficznego. Minimalna wersja Androida? | Android 10 lub nowszy | Przyjęto: Android 10+. Laptop referencyjny (odczyt z systemu 2026-11-01): Dell Inspiron 15 3535, AMD Ryzen 5 7530U (6 rdzeni / 12 wątków), 16 GB RAM, AMD Radeon (zintegrowana), ekran 1920×1080 120 Hz bez obsługi dotyku, NVMe 512 GB, Windows 11 Home 25H2 (build 26200). Odpowiedź właściciela (2026-12-25): Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Modele tabletów Wacom nie są potrzebne (właściciel, 2026-12-27; P32). Tabletu z Androidem i rysikiem właściciel nie ma (2026-12-27; R10 i R13: P33). **Do podania przez właściciela:** dowolny tablet z Androidem 10+ (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23) |
 | P13 | Nazwa i właściciel repozytorium GitHub (adres katalogu warstw i wydań)? Klucz podpisu APK utworzysz według instrukcji w kroku 1.14? | `ArturWnuk/tablica` | Przyjęto: `ArturMWnuk/tablica` (poprawka 2026-11-01: faktyczna nazwa konta GitHub; identyfikator aplikacji `io.github.arturmwnuk.tablica`); klucz APK właściciel tworzy w kroku 1.14 |
 | P14 | Instalacja warstwy z pliku: wystarczy ostrzeżenie, czy blokować pakiety spoza katalogu? | Ostrzeżenie | Przyjęto rekomendację |
 | P16 | WAR-06 K1 wymaga testu gumki i zaznaczania, które powstają dopiero w kroku 1.6. Kiedy domknąć WAR-06? | W kroku 1.2 mechanizm izolacji sprawdzony narzędziem wtyczki testowej; test K1 z gumką i zaznaczaniem w kroku 1.6, wtedy WAR-06 dostaje ZAIMPL. | Przyjęto rekomendację (2026-11-19) |
@@ -819,6 +819,7 @@ Szczegółowe procedury audytor przeniesie do raportu weryfikacji.
 | P30 | Pytania kroku 1.8: (1) TLO-08 na nieskończonym płótnie: do czego odnoszą się tryby „rozciągnij, dopasuj, wypełnij, środek”? (2) OBS-02: co widać poza krawędzią strony? (3) Czy można usunąć stronę, gdy na zablokowanej warstwie jest na niej treść? | (1) Obraz przyklejony do tablicy: zajmuje obszar widoczny w chwili ustawienia, przesuwa się i skaluje z rysunkami; poza nim kolor tła; kafelki wypełniają całe płótno; w trybie stron obraz odnosi się do strony. (2) Przyciemnione otoczenie. (3) Można usunąć, operację da się cofnąć | Przyjęto rekomendacje (właściciel, 2026-12-26). Realizacja: krok 1.8 |
 | P31 | OBS-01 K2: co ma robić „Pokaż całość”, gdy treść nie mieści się na ekranie przy 10 % (raport 1.8, U1)? | Zejść poniżej 10 %, żeby zawsze pokazać całą treść; ręczne powiększanie zostaje w zakresie 10–1000 % (D5) | Przyjęto rekomendację (właściciel, 2026-12-26). Realizacja: krok 1.8-poprawka |
 | P32 | Właściciel (2026-12-27): „Program powinien działać ze wszystkimi tabletami Wacom”. Które tablety obsługujemy i na czym wykonać R11 (WEJ-02)? | Każdy tablet Wacom, którego sterownik przekazuje rysik przez system (na Windows przez Windows Ink), bez kodu zależnego od modelu; bez obsługi sterowników działających wyłącznie przez Wintab. R11 na jednym dowolnym tablecie Wacom właściciela, na Windows i na Linuksie, z modelem zapisanym przy wyniku. Wymóg włączenia Windows Ink opisać w dokumentacji wydania (krok 1.14). Nacisk na Linuksie rozstrzyga krok 1.1 | Przyjęto rekomendację (właściciel, 2026-12-27) |
+| P33 | Właściciel nie ma tabletu z Androidem i rysikiem (2026-12-27), a R10 (WEJ-01 K2, WEJ-05 K5, NF-04) i R13 (WEJ-06 K3) oraz część kroku 1.1 (rysik w Android WebView) wymagają takiego urządzenia. Jak je sprawdzić? | (1) Krok 1.1: tablet Wacom podłączony do zwykłego tabletu z Androidem przez USB (OTG), jeśli model działa z Androidem; w przeciwnym razie symulowane zdarzenia rysika z komputera, które sprawdzają samo rozpoznawanie rysika, a nie pisanie. (2) R10 na Wacomie podłączonym do tabletu, jeśli zadziała. (3) R13: testy automatyczne (WEJ-06 K1, K2) i próba, w której właściciel pisze na Wacomie i dotyka ekranu dłonią; nie zastępuje to pisania z dłonią opartą obok rysika. (4) Jeśli przed krokiem 1.14 uda się pożyczyć tablet z rysikiem, wykonać na nim R10 i R13; jeśli nie, dokumentacja wydania podaje, że rysik na tablecie z Androidem nie był sprawdzony na prawdziwym urządzeniu. Pozostałe testy Androida (R03, R12, zrzut ekranu, YouTube, MP4) na zwykłym tablecie z Androidem 10+ | Przyjęto rekomendację (właściciel, 2026-12-27) |
 
 ### Tabela D: parametry domyślne (zatwierdzone 2026-11-01)
 | Nr | Dotyczy | Propozycja |
