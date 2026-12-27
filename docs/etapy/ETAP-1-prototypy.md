@@ -70,7 +70,7 @@ Legenda: ✅ działa, ⚠️ działa z ograniczeniem, ❌ nie działa, ⏳ nie s
 4. Na Windows żaden wynik nie wymaga zmiany wymagań (`/zmiana-wymagan` niepotrzebne).
 
 ## Do zrobienia (po uzupełnieniu P12)
-- Linux X11 i Wayland: prototypy 1–5 (`cargo run -- --auto` sprawdza część bez wstrzykiwania wejścia; resztę ręcznie z okna głównego). Największe ryzyko: przepuszczanie kliknięć i zrzuty na Wayland (xdg-desktop-portal), nacisk tabletu w WebKitGTK.
+- Linux X11 i Wayland: prototypy 1–5. Przygotowane 2026-12-27, jeszcze nieuruchomione na Linuksie: `spikes/platform/run-linux.sh` wykonuje sprawdzenie automatyczne i ankietę ręczną osobno dla okien Wayland i XWayland (instrukcja: `spikes/platform/README.md`, sekcja „Linux”). Największe ryzyko: przepuszczanie kliknięć i zrzuty na Wayland (xdg-desktop-portal), nacisk tabletu w WebKitGTK.
 - Android: prototyp MediaProjection (wtyczka Kotlin, D17), YouTube, MP4, rysik i opóźnienie na tablecie.
 - Tablet graficzny (R11) i ekran dotykowy (R12) na Windows.
 - Po tych pomiarach: ADR-010 i ADR-012 do stanu ostatecznego, krok 1.1 do statusu UKOŃCZONY.

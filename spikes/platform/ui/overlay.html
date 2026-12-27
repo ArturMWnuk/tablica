@@ -26,16 +26,27 @@
   <body class="drawing">
     <canvas id="ink"></canvas>
     <script type="module">
-      import { listen, params, report } from './common.js';
+      import { invoke, listen, params, report } from './common.js';
 
       const canvas = document.getElementById('ink');
       const ctx = canvas.getContext('2d');
-      const dpr = window.devicePixelRatio;
-      canvas.width = innerWidth * dpr;
-      canvas.height = innerHeight * dpr;
-      ctx.scale(dpr, dpr);
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#ff0000';
+      // On Linux the window reaches the full-screen size only after the page is loaded.
+      const fit = () => {
+        const dpr = window.devicePixelRatio;
+        canvas.width = innerWidth * dpr;
+        canvas.height = innerHeight * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#ff0000';
+        if (params.get('auto')) {
+          // A fixed "drawing" the automatic run looks for in the screen capture.
+          ctx.fillStyle = '#ff0000';
+          ctx.fillRect(20, 20, 80, 80);
+        }
+        report('size', { w: innerWidth, h: innerHeight, dpr });
+      };
+      fit();
+      addEventListener('resize', fit);
 
       let last = null;
       canvas.addEventListener('pointerdown', (e) => {
@@ -58,11 +69,10 @@
 
       listen('mode', (e) => document.body.classList.toggle('drawing', !e.payload));
 
-      if (params.get('auto')) {
-        // A fixed "drawing" the automatic run looks for in the screen capture.
-        ctx.fillStyle = '#ff0000';
-        ctx.fillRect(20, 20, 80, 80);
-      }
+      // A way out when the mini-bar ends up under the overlay.
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') invoke('close_overlay');
+      });
       requestAnimationFrame(() => requestAnimationFrame(() => report('ready')));
     </script>
   </body>

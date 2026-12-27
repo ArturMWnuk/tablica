@@ -5,12 +5,10 @@
 use std::time::{Duration, Instant};
 
 use serde_json::json;
-use tauri::{
-    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
-};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use xcap::image::{imageops, ImageFormat, RgbaImage};
 
-use crate::Shared;
+use crate::{overlay, Shared};
 
 /// Windows hidden while the screen is captured.
 pub const TABLICA_WINDOWS: [&str; 3] = ["main", "overlay", "minibar"];
@@ -23,10 +21,12 @@ pub struct Captured {
 pub fn capture_primary() -> Result<(RgbaImage, f64), String> {
     let started = Instant::now();
     let monitors = xcap::Monitor::all().map_err(|e| e.to_string())?;
+    // Without a primary monitor (Wayland) the first one is used.
     let monitor = monitors
-        .into_iter()
+        .iter()
         .find(|m| m.is_primary().unwrap_or(false))
-        .ok_or("no primary monitor")?;
+        .or(monitors.first())
+        .ok_or("no monitor")?;
     let image = monitor.capture_image().map_err(|e| e.to_string())?;
     Ok((image, started.elapsed().as_secs_f64() * 1000.0))
 }
@@ -81,7 +81,7 @@ pub fn start_region_capture(app: &AppHandle) -> tauri::Result<()> {
     );
     *state.capture.lock().expect("capture lock") = Some(Captured { image });
 
-    let monitor = app.primary_monitor()?.ok_or(tauri::Error::WindowNotFound)?;
+    let monitor = overlay::main_monitor(app)?;
     let select = WebviewWindowBuilder::new(app, "select", WebviewUrl::App("select.html".into()))
         .title("Tablica: zaznacz fragment")
         .decorations(false)
@@ -89,14 +89,7 @@ pub fn start_region_capture(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .visible(false)
         .build()?;
-    select.set_position(PhysicalPosition::new(
-        monitor.position().x,
-        monitor.position().y,
-    ))?;
-    select.set_size(PhysicalSize::new(
-        monitor.size().width,
-        monitor.size().height,
-    ))?;
+    overlay::cover_monitor(&select, &monitor)?;
     select.show()?;
     select.set_focus()?;
     Ok(())

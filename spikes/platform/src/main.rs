@@ -6,6 +6,7 @@
 
 mod auto;
 mod capture;
+mod environment;
 #[cfg(windows)]
 mod input;
 mod overlay;
@@ -47,9 +48,13 @@ impl Shared {
     }
 }
 
-/// Directory where the prototypes write their results.
+/// Directory where the prototypes write their results: `SPIKE_RESULTS` when set (a binary built
+/// on another machine), otherwise `results` in the crate directory.
 pub fn results_dir() -> std::path::PathBuf {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("results");
+    let dir = std::env::var_os("SPIKE_RESULTS").map_or_else(
+        || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("results"),
+        std::path::PathBuf::from,
+    );
     let _ = std::fs::create_dir_all(&dir);
     dir
 }
@@ -61,7 +66,7 @@ fn report(window: tauri::Window, state: State<'_, Shared>, kind: String, data: V
 
 #[tauri::command]
 fn open_overlay(app: AppHandle) -> Result<(), String> {
-    overlay::open_fullscreen(&app).map_err(|e| e.to_string())
+    overlay::open_fullscreen(&app, false).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -125,6 +130,25 @@ fn save_result(name: String, base64_data: String) -> Result<String, String> {
     Ok(path.display().to_string())
 }
 
+/// Saves the answers of the manual check together with everything the pages reported.
+#[tauri::command]
+fn save_answers(state: State<'_, Shared>, answers: Value) -> Result<String, String> {
+    let report = serde_json::json!({
+        "environment": environment::describe(),
+        "answers": answers,
+        "events": *state.events.lock().expect("events lock"),
+    });
+    let path = results_dir().join(format!("manual-{}.json", environment::run_name()));
+    let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
+    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+fn get_run_name() -> String {
+    environment::run_name()
+}
+
 /// Ctrl+Shift+Space switches between drawing and pass-through (D9).
 fn mode_shortcut() -> Shortcut {
     Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::Space)
@@ -162,10 +186,18 @@ fn main() {
             get_capture_image,
             finish_region_capture,
             open_probe,
-            save_result
+            save_result,
+            save_answers,
+            get_run_name
         ])
         .setup(move |app| {
-            app.global_shortcut().register(mode_shortcut())?;
+            // On Wayland the shortcut may be unavailable; that is a result, not a reason to stop.
+            let registered = app.global_shortcut().register(mode_shortcut());
+            app.state::<Shared>().push(
+                "rust",
+                "shortcut-registered",
+                serde_json::json!({ "error": registered.err().map(|e| e.to_string()) }),
+            );
             if auto_run {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {

@@ -85,7 +85,13 @@
         // A sample file shipped with the prototypes (recorded on Windows), for Linux / Android.
         const bundled = await fetch('media/sample-h264.mp4').catch(() => null);
         const isVideo = bundled?.ok && bundled.headers.get('content-type')?.startsWith('video/');
-        if (isVideo) result.bundled = await play('media/sample-h264.mp4');
+        if (isVideo) {
+          result.bundled = await play('media/sample-h264.mp4');
+          // WebKitGTK may refuse media from the application protocol but play the same bytes.
+          const bytes = await (await fetch('media/sample-h264.mp4')).arrayBuffer();
+          const blob = new Blob([bytes], { type: 'video/mp4' });
+          result.bundledBlob = await play(URL.createObjectURL(blob));
+        }
 
         const recorded = await recordMp4();
         result.recorderType = recorded.recorderType;
@@ -97,7 +103,9 @@
           }).catch((e) => String(e));
           result.recorded = await play(URL.createObjectURL(recorded.blob));
         }
-        result.played = Boolean(result.bundled?.played || result.recorded?.played);
+        result.played = Boolean(
+          result.bundled?.played || result.bundledBlob?.played || result.recorded?.played,
+        );
         out.textContent = JSON.stringify(result, null, 1);
         report('result', result);
       }

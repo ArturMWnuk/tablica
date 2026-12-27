@@ -1,0 +1,53 @@
+# Builds the step 1.1 prototypes for Linux, so they can be run on the owner's computer without
+# a Rust toolchain. Not part of the application or its releases.
+name: Prototypes (Linux)
+
+on:
+  push:
+    paths:
+      - 'spikes/platform/**'
+      - '.github/workflows/spike-linux.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spike-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build the prototypes
+    # Pop!_OS 24.04 is based on Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: spikes/platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: spikes/platform
+      - name: System libraries
+        run: >-
+          sudo apt-get update && sudo apt-get install -y build-essential pkg-config
+          libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev libclang-dev libxcb1-dev libxrandr-dev
+          libdbus-1-dev libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - name: Package
+        run: |
+          mkdir tablica-prototypy
+          cp target/debug/tablica-spike-platform run-linux.sh tablica-prototypy/
+          strip --strip-debug tablica-prototypy/tablica-spike-platform
+          chmod +x tablica-prototypy/*
+          tar -czf tablica-prototypy.tar.gz tablica-prototypy
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tablica-prototypy-linux
+          path: spikes/platform/tablica-prototypy.tar.gz
+          if-no-files-found: error

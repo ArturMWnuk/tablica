@@ -10,7 +10,7 @@
 | Bieżący etap | 1 |
 | Status etapu | REALIZACJA |
 | Plan etapu | `docs/etapy/ETAP-1-plan.md` (ZATWIERDZONY 2026-11-01) |
-| Bieżący krok | 1.8-poprawka-3 UKOŃCZONY (weryfikacja: WARUNKOWO); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux i Android: P12 częściowo uzupełnione, brakuje danych tabletu z Androidem) |
+| Bieżący krok | 1.8-poprawka-3 UKOŃCZONY (weryfikacja: WARUNKOWO); 1.9 i 1.10 dopiero po domknięciu 1.1; 1.1 W TOKU (Linux: prototypy przygotowane, czekają na uruchomienie na Pop!_OS; Android: brakuje danych tabletu, P12) |
 | Gałąź robocza | `etap-1` |
 
 ## Etapy
@@ -62,14 +62,15 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 | 1.14 | Wydanie i wydajność | NF-02, NF-03, NF-05, domknięcie PLAT-01–03, NF-01 | OCZEKUJE | |
 
 ## Następne działania
-1. Właściciel: podać brakujące szczegóły sprzętu (P12, punkt 7). Bez nich nie da się domknąć kroku 1.1 ani zacząć kroków 1.9 i 1.10.
-2. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75–H78 (raport 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
-3. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
-4. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
-5. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
-6. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
-7. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
-8. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
+1. Właściciel: uruchomić prototypy kroku 1.1 na komputerze z Pop!_OS (`spikes/platform/README.md`, sekcja „Linux”) i przekazać `wyniki-linux.tar.gz`. Potem w kroku 1.1: raport prototypów, ADR-010 i ADR-012 dla Linuksa.
+2. Właściciel: podać brakujące szczegóły sprzętu (P12, punkt 8). Bez nich nie da się domknąć kroku 1.1 ani zacząć kroków 1.9 i 1.10.
+3. Właściciel: potwierdzić interpretacje kroku 1.8 (otwarte pytania) i wykonać testy ręczne na Windows: H62–H72 (raport 1.8; H71 już po poprawce: ma być widać całą lekcję), H75–H78 (raport 1.8-poprawka), H44–H49, H51–H53 (raport 1.7) i H57–H59 (raport 1.7-poprawka).
+4. **Przed krokiem 1.12:** uzgodnić z właścicielem, jak usunąć przewijanie paneli w prawej kolumnie (plan, krok 1.12; UI-05 K1).
+5. **Przed krokiem 1.13:** zalecenie 2 z raportu weryfikacji kroku 1.5 — ograniczyć `lesson_write` / `lesson_read` (pliki `.tablica`, ścieżki z okna dialogowego lub listy ostatnich plików albo zakresy `tauri-plugin-fs`) i zapisać decyzję w ADR (model zaufania do wtyczek, P14). Decyzja właściciela z 2026-12-02.
+6. Testy ręczne kroków 1.3–1.6 na Windows wykonał automatycznie Claude 2026-12-25 (`docs/raporty/ETAP-1-testy-automatyczne-2026-12-25.md`): po kroku 1.6-poprawka-4 38 zgodnych, 1 zgodny z uwagą (W5f), 1 obserwacja (F7). Właściciel: przejrzeć i zaakceptować wyniki, ocenić na oko płynność lasera (H5) i sprawdzić H18 prawdziwym rysikiem. Testy na Linuksie i Androidzie po P12.
+7. Środowisko laptopa: naprawa Build Tools nie jest potrzebna (`oldnames.lib` jest na miejscu, aplikacja kompiluje się i linkuje lokalnie, sprawdzone 2026-12-25). Playwright Chromium naprawiony 2026-11-21 (`playwright install chromium --force`). Polecenia projektu uruchamiać Node 26 z `C:\Users\artur\AppData\Local\Programs\nodejs-portable\node-v26.13.0-win-x64` (Node w PATH to 20.12.2, za stary: pnpm pomija wtedy natywne bindingi).
+8. Właściciel: podać brakujące szczegóły sprzętu (P12, lista w otwartych pytaniach), potem dokończyć krok 1.1 (Linux, Android, tablet graficzny).
+9. Po P12: `/realizuj-krok 1.1` (Linux, Android, tablet graficzny); kroki 1.9 i 1.10 dopiero po domknięciu 1.1.
 
 ## Otwarte pytania
 - P12 (sprzęt testowy), podano 2026-12-25: Linux Pop!_OS 24.04 z pulpitem COSMIC (sesja Wayland, wynika z COSMIC; do potwierdzenia przez `echo $XDG_SESSION_TYPE` w kroku 1.1), tablety graficzne Wacom, różne tablety z Androidem. Modele tabletów Wacom nie są potrzebne: R11 na jednym dowolnym (P32, 2026-12-27). Tabletu z Androidem i rysikiem właściciel nie ma: R10 i R13 zastępczo (P33, 2026-12-27). Część otwarta: dowolny tablet z Androidem 10+ (model, wersja). Urządzenia z Windows i ekranem dotykowym właściciel nie ma (R12: P23). Laptop referencyjny zapisany w planie (P12). **Potrzebne do dokończenia kroku 1.1** (część Windows wykonana 2026-11-10 za zgodą właściciela).
@@ -86,6 +87,13 @@ Statusy: OCZEKUJE, W TOKU, UKOŃCZONY.
 Brak.
 
 ## Dziennik sesji
+### 2026-12-27: Krok 1.1, przygotowanie części linuksowej
+- Decyzja właściciela („Zacznij od Linuksa”): najpierw Pop!_OS, potem Android. Krok 1.1 pozostaje W TOKU.
+- `spikes/platform/` dostosowane do Wayland: nakładka i okno zaznaczania przez tryb pełnoekranowy (Wayland nie pozwala programowi ustawić położenia okna), wyszukiwanie kolorów na całym zrzucie, ekran bez oznaczenia „główny”, brak skrótu globalnego jako wynik zamiast błędu startu, Esc zamyka nakładkę. MP4 sprawdzane też jako blob, rysik: nachylenie i kody przycisków (WEJ-02, R11).
+- Ankieta w oknie głównym (14 pytań) i `run-linux.sh`: sprawdzenie automatyczne i ręczne, osobno Wayland i XWayland; wynik w `wyniki-linux.tar.gz` (tylko JSON, bez zrzutów i bez nazwy komputera).
+- `.github/workflows/spike-linux.yml`: buduje prototypy na Ubuntu 24.04, żeby na Pop!_OS nie trzeba było instalować Rusta. Uruchomi się dopiero po wypchnięciu.
+- Kontrole na Windows: clippy, cargo test (3/3), rustfmt, licencje Rust, ESLint, Prettier, składnia skryptu; strony prototypów w Chromium i WebKit z podstawionym API Tauri. **Nie sprawdzono:** kompilacji i działania na Linuksie ani okien prototypów na Windows po zmianach. Kod programu bez zmian.
+- Uwaga dla kroku 1.10: opis xcap podaje, że zrzut na Wayland nie jest wspierany, choć biblioteka próbuje portalu xdg; rozstrzygnie to przebieg na Pop!_OS.
 ### 2026-12-27: Brak tabletu z Androidem i rysikiem (P12), decyzja P33
 - Właściciel nie ma tabletu z Androidem i rysikiem i przyjął testy zastępcze (P33): Wacom podłączony do zwykłego tabletu przez USB, a gdy to nie zadziała, symulowane zdarzenia rysika; R10 i R13 na pożyczonym tablecie, jeśli uda się go zdobyć przed krokiem 1.14, w przeciwnym razie zapis w dokumentacji wydania.
 - Zapisano w planie (P12, P33, WEJ-01 K2, WEJ-05 K5, WEJ-06 K3, R10, R13, kroki 1.1 i 1.14) i w otwartych pytaniach. Do kroku 1.1 nadal potrzebne: dowolny tablet z Androidem 10+ (model, wersja) i dostęp do komputera z Pop!_OS na czas testów.

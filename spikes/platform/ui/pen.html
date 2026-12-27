@@ -85,6 +85,9 @@
           coalesced: 0,
           predicted: 0,
           pressures: [e.pressure],
+          tiltsX: [e.tiltX],
+          tiltsY: [e.tiltY],
+          buttons: [e.buttons],
           latency: [],
           frameLatency: [],
         };
@@ -101,12 +104,15 @@
           segment(stroke.last, to, p.pressure || 0.5);
           stroke.last = to;
           stroke.pressures.push(p.pressure);
+          stroke.tiltsX.push(p.tiltX);
+          stroke.tiltsY.push(p.tiltY);
         }
         if (caps.getPredictedEvents) stroke.predicted += e.getPredictedEvents().length;
         // NF-04 K1: time from the pointer event to the drawn segment in the buffer.
         stroke.latency.push(performance.now() - e.timeStamp);
         pending.push(e.timeStamp);
         stroke.events += 1;
+        stroke.buttons.push(e.buttons);
         stroke.coalesced += points.length;
       });
 
@@ -121,6 +127,11 @@
           predictedPoints: s.predicted,
           pressureMin: Math.min(...s.pressures),
           pressureMax: Math.max(...s.pressures),
+          // WebKit reports tiltX 90 for a pen without tilt data (WEJ-05, R11).
+          tiltX: [Math.min(...s.tiltsX), Math.max(...s.tiltsX)],
+          tiltY: [Math.min(...s.tiltsY), Math.max(...s.tiltsY)],
+          // Pen buttons: 1 tip, 2 first side button, 32 eraser; others are the point of R11.
+          buttons: [...new Set(s.buttons)],
           latencyP50: percentile(s.latency, 50),
           latencyP95: percentile(s.latency, 95),
           latencyMax: percentile(s.latency, 100),

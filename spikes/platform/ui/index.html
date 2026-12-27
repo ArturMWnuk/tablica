@@ -25,6 +25,18 @@
       small {
         color: #555;
       }
+      fieldset {
+        margin: 0 0 8px;
+        border: 1px solid #bbb;
+      }
+      fieldset label {
+        margin-right: 14px;
+      }
+      fieldset input[type='text'] {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 6px;
+      }
     </style>
   </head>
   <body>
@@ -39,7 +51,7 @@
         Tryb: <strong id="mode">—</strong>.
         <small
           >Przełączanie: przycisk na mini-pasku albo Ctrl+Shift+Spacja. W trybie rysowania rysuj
-          myszą lub rysikiem po ekranie.</small
+          myszą lub rysikiem po ekranie. Esc zamyka nakładkę.</small
         >
       </p>
     </section>
@@ -61,6 +73,18 @@
       <button data-probe="pen.html">Rysik: nacisk i opóźnienie</button>
     </section>
 
+    <section>
+      <h2>Ankieta: <span id="run"></span></h2>
+      <p>
+        <small
+          >Odpowiedzi zapisują się od razu. Uwaga jest nieobowiązkowa. Pytania można pominąć.</small
+        >
+      </p>
+      <div id="questions"></div>
+      <p id="saved"></p>
+    </section>
+
+    <script type="module" src="survey.js"></script>
     <script type="module">
       import { invoke, listen, report } from './common.js';
 
